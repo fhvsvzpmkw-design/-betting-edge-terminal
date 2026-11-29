@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "kind": "graham-ats-closeout-receipt",
+  "runId": "20261129T141900Z-week11-live-readback-recheck",
+  "status": "PARTIAL",
+  "noOp": true,
+  "startedAt": "2026-11-29T14:19:00Z",
+  "completedAt": "2026-11-29T14:19:00Z",
+  "season": 2026,
+  "completedWeek": 11,
+  "timezone": "America/Vancouver",
+  "sourceWeeks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "reason": "Sunday recheck of the named outstanding Week 11 closeout. Reused the saved official final facts and latest published comparison; no handicapping, market viewing, ratings, snapshots or numerical writers were run. All 13 exact Week 11 final rows and scores reconcile. Current comparison generated Nov28 is present on main; public live readback failed DNS again. The prior immutable receipt discrepancy 5-7-1 versus deterministic 7-5-1 remains unresolved, so PARTIAL.",
+  "inputs": {
+    "finalFactsPath": "data/walters/nfl/2026/week-11-final-facts-20261124.json",
+    "finalFactsBlobSha": "ea76997ceb365dae43f080b5b50c4ed936e4490d",
+    "finalGames": 13,
+    "ledgerPath": "data/walters/nfl/2026/week-11-daily-market-ledger.json",
+    "ledgerBlobSha": "4d19a004d05c973aedde85f06b71a89ed7dc5fe8",
+    "marketViewedForResults": false,
+    "conflicts": [],
+    "missingCompletedGames": []
+  },
+  "output": {
+    "path": "data/history/graham-pinnacle-value.json",
+    "outputBlobSha": "624fc936d44e2fbc9119de65a4c0d2f8b20e9f5c",
+    "generatedAt": "2026-11-28T15:03:49.086Z",
+    "repositoryReadback": {
+      "matched": true,
+      "week11Rows": 13,
+      "week11FinalRows": 13,
+      "gameLevelScoreIdentityMismatches": 0,
+      "latestMainBlobSha": "624fc936d44e2fbc9119de65a4c0d2f8b20e9f5c"
+    },
+    "coverage": {
+      "games": 178,
+      "settled": 162,
+      "pending": 16,
+      "excluded": 1,
+      "recordedCloses": 0,
+      "sameLines": 6,
+      "quoteProvenance": "LAST_SAVED_PREGAME"
+    },
+    "week11": {
+      "graham": {
+        "wins": 7,
+        "losses": 5,
+        "pushes": 1,
+        "winPctExcludingPushes": 58.333333333333336
+      },
+      "pinnacleFavorites": {
+        "wins": 6,
+        "losses": 6,
+        "pushes": 1,
+        "winPctExcludingPushes": 50
+      },
+      "pinnacleUnderdogs": {
+        "wins": 6,
+        "losses": 6,
+        "pushes": 1,
+        "winPctExcludingPushes": 50
+      },
+      "sameLineSelections": 2
+    },
+    "season": {
+      "graham": {
+        "wins": 76,
+        "losses": 81,
+        "pushes": 5,
+        "winPctExcludingPushes": 48.40764331210191
+      },
+      "pinnacleFavorites": {
+        "wins": 80,
+        "losses": 77,
+        "pushes": 5,
+        "winPctExcludingPushes": 50.955414012738856
+      },
+      "pinnacleUnderdogs": {
+        "wins": 77,
+        "losses": 80,
+        "pushes": 5,
+        "winPctExcludingPushes": 49.044585987261144
+      }
+    }
+  },
+  "workflows": {
+    "comparisonRefresh": {
+      "status": "Existing publication reused; no new workflow requested"
+    },
+    "pagesDeployment": {
+      "status": "Latest deployment status unavailable through connected Actions read; no new deployment claimed"
+    }
+  },
+  "liveReadback": {
+    "checkedAt": "2026-11-29T14:19:00Z",
+    "canonicalPage": "https://vigwirelabs.com/vigscope",
+    "dataUrl": "https://vigwirelabs.com/data/history/graham-pinnacle-value.json",
+    "configuredPagesOriginUrl": "https://fhvsvzpmkw-design.github.io/-betting-edge-terminal/data/history/graham-pinnacle-value.json",
+    "status": "UNAVAILABLE",
+    "matchedCurrentMain": null,
+    "attempts": [
+      {
+        "method": "container curl",
+        "url": "https://vigwirelabs.com/data/history/graham-pinnacle-value.json",
+        "result": "curl error 6: Could not resolve host: vigwirelabs.com"
+      },
+      {
+        "method": "container curl",
+        "url": "https://fhvsvzpmkw-design.github.io/-betting-edge-terminal/data/history/graham-pinnacle-value.json",
+        "result": "curl error 6: Could not resolve host: fhvsvzpmkw-design.github.io"
+      }
+    ]
+  },
+  "excluded": [
+    {
+      "gameKey": "2026-W08-LAC-LAR",
+      "reason": "No timestamped pre-kickoff Graham/Pinnacle pair"
+    }
+  ],
+  "pendingNextWeek": {
+    "season": 2026,
+    "week": 12,
+    "state": "AWAITING_SEPARATE_WEEK_CLOSEOUT",
+    "games": 16
+  },
+  "outstanding": [
+    {
+      "code": "PUBLIC_LIVE_READBACK_UNVERIFIED",
+      "reason": "Exact live JSON could not resolve on either configured host."
+    },
+    {
+      "code": "WEEK11_RECEIPT_RECORD_MISMATCH",
+      "reason": "Prior durable receipt states 5-7-1; current deterministic grade is 7-5-1 and season total reconciles to 7-5-1. Preserve both; do not overwrite."
+    }
+  ]
+}
