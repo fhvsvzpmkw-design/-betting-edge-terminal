@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "state": "PARTIAL",
+  "task": "Graham ATS historical closeout",
+  "runId": "20261202T151523Z-week12-fact-persist",
+  "startedAt": "2026-12-02T15:15:23Z",
+  "completedAt": null,
+  "sourceWeeks": [
+    12
+  ],
+  "targetWeek": 12,
+  "finalFacts": {
+    "path": "data/walters/nfl/2026/week-12-final-facts-20261201.json",
+    "blobSha": "03f3400b0609ba6d934cf2d2521a2b794b110711",
+    "commitSha": "bde0c192f124e3c5e1083db49ddf6bcd0d3313b0",
+    "rows": 16,
+    "finalRows": 16,
+    "marketViewed": false,
+    "identityChecks": "All 16 ordered team pairs and saved kickoff times matched exact archived 2026-W12 gameKeys; final scores cross-checked against ESPN Week 12 final scoreboard and available official NFL/team/AP game reports.",
+    "sourceIdCaveat": "For 15 ESPN scoreboard rows, no numeric provider event ID was exposed in the rendered source. sourceEventId is the exact repository gameKey, not a guessed ESPN numeric ID. CAR-TB retains verified ESPN native event ID 401873094."
+  },
+  "comparison": {
+    "path": "data/history/graham-pinnacle-value.json",
+    "lastKnownBlobSha": "d2a143f5e66b596424662adb0a85d2677c46c514",
+    "lastKnownGeneratedAt": "2026-12-01T14:19:10.338Z",
+    "lastKnownCoverage": {
+      "settled": 163,
+      "pending": 15,
+      "excluded": 1,
+      "sameLines": 6,
+      "recordedCloses": 0
+    },
+    "currentWeek12Readback": "All 16 rows were still PENDING in the last fetched comparison; new facts have not yet appeared in its output."
+  },
+  "workflow": {
+    "name": ".github/workflows/results-index.yml",
+    "triggerCommit": "bde0c192f124e3c5e1083db49ddf6bcd0d3313b0",
+    "status": "UNVERIFIED",
+    "runId": null,
+    "success": false,
+    "reason": "Connected GitHub Actions run-list/status read did not expose the push-triggered run; commit combined status returned no checks. Do not count queued execution as publication."
+  },
+  "liveReadback": {
+    "attempted": true,
+    "success": false,
+    "urls": [
+      "https://vigwirelabs.com/data/history/graham-pinnacle-value.json",
+      "https://fhvsvzpmkw-design.github.io/-betting-edge-terminal/data/history/graham-pinnacle-value.json"
+    ],
+    "reason": "Web reader reported both URLs inaccessible; exact live bytes could not be compared to current main."
+  },
+  "exceptions": [
+    "Builder workflow success and output commit/readback not verified.",
+    "Public live comparison readback unavailable.",
+    "Prior immutable Week 11 receipt's 5-7-1 conflicts with deterministic current regrade 7-5-1; preserved without overwrite.",
+    "Week 8 LAC-LAR remains excluded for missing timestamped pre-kickoff Graham/Pinnacle pair."
+  ]
+}
