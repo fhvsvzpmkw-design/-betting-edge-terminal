@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "kind": "graham-ats-closeout-receipt",
+  "runId": "20261202T141523Z-week12-closeout-partial",
+  "status": "PARTIAL",
+  "noOp": false,
+  "startedAt": "2026-12-02T14:15:23Z",
+  "completedAt": "2026-12-02T14:26:54Z",
+  "season": 2026,
+  "completedWeek": 12,
+  "sourceWeeks": [
+    12
+  ],
+  "reason": "All 16 Week 12 final rows are present in the published Graham/Pinnacle comparison on main, and the comparison is independently read back. The exact workflow run/test log and public live bytes could not be verified because the Actions run ID was not exposed and both deployed hosts failed DNS resolution. Retain PARTIAL rather than infer workflow success from queued work.",
+  "inputs": {
+    "finalFactsPath": "data/walters/nfl/2026/week-12-final-facts-20261201.json",
+    "finalFactsBlobSha": "ba76fa4108ec71a8c4d3d1d050a8c683690f22f5",
+    "finalFactsCommitSha": "5d0e3a3ff9670ec4257eeb87fccf1e5ee9b3543f",
+    "finalFactsVerifiedAt": "2026-12-02T14:20:33Z",
+    "finalGames": 16,
+    "ledgerPath": "data/walters/nfl/2026/week-12-daily-market-ledger.json",
+    "ledgerBlobSha": "8cccfdd16aa505fd581a53cae6cc2f9f74a4d7ca",
+    "marketViewedForResults": false,
+    "conflicts": [],
+    "missingCompletedGames": [],
+    "sourceEventIdAudit": "All 16 exact gameKeys, ordered teams and kickoff matched. The ESPN-rendered Week 12 scoreboard did not expose native numeric event IDs for 15 games; those sourceEventId fields use the immutable exact repository gameKey, not guessed numeric provider IDs. CAR-TB has native ESPN event 401873094."
+  },
+  "output": {
+    "path": "data/history/graham-pinnacle-value.json",
+    "outputBlobSha": "db4bbdc8898604201abbd56ab01aedc646da5569",
+    "outputCommitSha": null,
+    "generatedAt": "2026-12-02T14:26:05.614Z",
+    "repositoryReadback": {
+      "matched": true,
+      "week12Rows": 16,
+      "week12FinalRows": 16,
+      "gameLevelMismatches": 0,
+      "allRowsSourceFactsPath": "data/walters/nfl/2026/week-12-final-facts-20261201.json"
+    },
+    "coverage": {
+      "games": 178,
+      "settled": 178,
+      "pending": 0,
+      "excluded": 1,
+      "recordedCloses": 0,
+      "sameLines": 6,
+      "week12SameLineSelections": 0
+    },
+    "quoteProvenance": {
+      "LAST_SAVED_PREGAME": 178
+    },
+    "records": {
+      "week12": {
+        "graham": {
+          "wins": 10,
+          "losses": 6,
+          "pushes": 0,
+          "winPctExcludingPushes": 62.5
+        },
+        "pinnacleFavorites": {
+          "wins": 8,
+          "losses": 8,
+          "pushes": 0,
+          "winPctExcludingPushes": 50
+        },
+        "pinnacleUnderdogs": {
+          "wins": 8,
+          "losses": 8,
+          "pushes": 0,
+          "winPctExcludingPushes": 50
+        },
+        "sameLineSelections": 0
+      },
+      "season": {
+        "graham": {
+          "wins": 86,
+          "losses": 87,
+          "pushes": 5,
+          "winPctExcludingPushes": 49.71098265895954
+        },
+        "pinnacleFavorites": {
+          "wins": 88,
+          "losses": 85,
+          "pushes": 5,
+          "winPctExcludingPushes": 50.86705202312138
+        },
+        "pinnacleUnderdogs": {
+          "wins": 85,
+          "losses": 88,
+          "pushes": 5,
+          "winPctExcludingPushes": 49.13294797687861
+        },
+        "sameLineSelections": 6
+      },
+      "illustrativeMinus110": {
+        "label": "Illustrative only at -110; not issued-bet P&L",
+        "graham": {
+          "netUnits": -8.818181818181852,
+          "roiPct": -4.954034729315647
+        },
+        "pinnacleFavorites": {
+          "netUnits": -5.000000000000021,
+          "roiPct": -2.808988764044956
+        },
+        "pinnacleUnderdogs": {
+          "netUnits": -10.727272727272736,
+          "roiPct": -6.026557711950975
+        }
+      }
+    }
+  },
+  "workflows": {
+    "builderPublisher": {
+      "runId": null,
+      "headSha": "5d0e3a3ff9670ec4257eeb87fccf1e5ee9b3543f",
+      "status": "OUTPUT_PUBLISHED_ON_MAIN; RUN_STATUS_UNVERIFIED",
+      "conclusion": null,
+      "validationStep": null,
+      "publicationStep": "Output blob changed after final-facts input commit and was read back from main; exact run ID/log unavailable."
+    }
+  },
+  "liveReadback": {
+    "canonicalPage": "https://vigwirelabs.com/vigscope",
+    "dataUrl": "https://vigwirelabs.com/data/history/graham-pinnacle-value.json",
+    "checkedAt": "2026-12-02T14:26:54Z",
+    "success": false,
+    "matchedCurrentMain": false,
+    "reason": "urllib.error.URLError [Errno -3] Temporary failure in name resolution for vigwirelabs.com and fhvsvzpmkw-design.github.io; no live bytes/ETag received."
+  },
+  "excluded": [
+    {
+      "gameKey": "2026-W08-LAC-LAR",
+      "reason": "No timestamped pre-kickoff Graham / Pinnacle pair"
+    }
+  ],
+  "pendingNextWeek": {
+    "season": 2026,
+    "week": 13,
+    "state": "NOT_YET_ACTIVE",
+    "reason": "Leave next-week games separately pending; no week-13 ledger was processed."
+  },
+  "outstanding": [
+    "Exact current builder workflow run ID and validation/build job results unavailable; main output publication is verified independently.",
+    "Public live Value readback unavailable due DNS.",
+    "Prior immutable Week 11 receipt says 5-7-1 while deterministic current regrade says 7-5-1; preserved, not overwritten.",
+    "15 native numeric ESPN event IDs were not exposed by the rendered scoreboard; exact gameKey identity retained and caveat recorded."
+  ]
+}
