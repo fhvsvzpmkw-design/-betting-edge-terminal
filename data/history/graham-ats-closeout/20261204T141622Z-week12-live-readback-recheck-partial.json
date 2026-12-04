@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "kind": "graham-ats-closeout-receipt",
+  "runId": "20261204T141622Z-week12-live-readback-recheck-partial",
+  "status": "PARTIAL",
+  "noOp": true,
+  "startedAt": "2026-12-04T14:14:25Z",
+  "completedAt": "2026-12-04T14:16:22Z",
+  "season": 2026,
+  "completedWeek": 12,
+  "sourceWeeks": [
+    12
+  ],
+  "reason": "Named Week 12 closeout recheck. The current main comparison remains complete and unchanged: all 16 Week 12 games are FINAL, exact game identities/scores reconcile, and the existing published output blob is still the latest main blob. No builder, handicapping, market or numerical writer was rerun. Keep PARTIAL because the canonical public Value page/data URL still returns no readable bytes, and the historical immutable Week 11 receipt discrepancy remains unresolved.",
+  "inputs": {
+    "finalFactsPath": "data/walters/nfl/2026/week-12-final-facts-20261201.json",
+    "finalFactsBlobSha": "ba76fa4108ec71a8c4d3d1d050a8c683690f22f5",
+    "finalFactsCommitSha": "5d0e3a3ff9670ec4257eeb87fccf1e5ee9b3543f",
+    "finalFactsVerifiedAt": "2026-12-02T14:20:33Z",
+    "finalGames": 16,
+    "ledgerPath": "data/walters/nfl/2026/week-12-daily-market-ledger.json",
+    "ledgerBlobSha": "8cccfdd16aa505fd581a53cae6cc2f9f74a4d7ca",
+    "marketViewedForResults": false,
+    "conflicts": [],
+    "missingCompletedGames": [],
+    "sourceEventIdAudit": "All 16 exact gameKeys, ordered teams and kickoff matched. ESPN-rendered Week 12 scoreboard did not expose native numeric provider IDs for 15 games; exact immutable repository gameKeys are retained rather than guessing IDs. CAR-TB has native ESPN event 401873094."
+  },
+  "output": {
+    "path": "data/history/graham-pinnacle-value.json",
+    "outputBlobSha": "db4bbdc8898604201abbd56ab01aedc646da5569",
+    "outputCommitSha": "4dea5f235b74fe67e69bef936e6e184048900db3",
+    "generatedAt": "2026-12-02T14:26:05.614Z",
+    "repositoryReadback": {
+      "matched": true,
+      "week12Rows": 16,
+      "week12FinalRows": 16,
+      "gameLevelMismatches": 0,
+      "publicationCommit": "4dea5f235b74fe67e69bef936e6e184048900db3",
+      "blobAtPublicationCommit": "db4bbdc8898604201abbd56ab01aedc646da5569",
+      "blobAtLatestMain": "db4bbdc8898604201abbd56ab01aedc646da5569",
+      "matchedLatestMain": true,
+      "checkedAt": "2026-12-04T14:16:22Z"
+    },
+    "coverage": {
+      "games": 178,
+      "settled": 178,
+      "pending": 0,
+      "excluded": 1,
+      "recordedCloses": 0,
+      "sameLines": 6,
+      "week12SameLineSelections": 0
+    },
+    "quoteProvenance": {
+      "LAST_SAVED_PREGAME": 178
+    },
+    "records": {
+      "week12": {
+        "graham": {
+          "wins": 10,
+          "losses": 6,
+          "pushes": 0,
+          "winPctExcludingPushes": 62.5
+        },
+        "pinnacleFavorites": {
+          "wins": 8,
+          "losses": 8,
+          "pushes": 0,
+          "winPctExcludingPushes": 50
+        },
+        "pinnacleUnderdogs": {
+          "wins": 8,
+          "losses": 8,
+          "pushes": 0,
+          "winPctExcludingPushes": 50
+        },
+        "sameLineSelections": 0
+      },
+      "season": {
+        "graham": {
+          "wins": 86,
+          "losses": 87,
+          "pushes": 5,
+          "winPctExcludingPushes": 49.71098265895954
+        },
+        "pinnacleFavorites": {
+          "wins": 88,
+          "losses": 85,
+          "pushes": 5,
+          "winPctExcludingPushes": 50.86705202312138
+        },
+        "pinnacleUnderdogs": {
+          "wins": 85,
+          "losses": 88,
+          "pushes": 5,
+          "winPctExcludingPushes": 49.13294797687861
+        },
+        "sameLineSelections": 6
+      }
+    }
+  },
+  "workflows": {
+    "builderPublisher": {
+      "runId": 46902396517,
+      "status": "completed",
+      "conclusion": "success",
+      "publishedCommit": "4dea5f235b74fe67e69bef936e6e184048900db3",
+      "testsAndPublication": "successful; reused, not rerun in this recheck"
+    }
+  },
+  "liveReadback": {
+    "attemptedAt": "2026-12-04T14:16:22Z",
+    "canonicalPage": "https://vigwirelabs.com/vigscope",
+    "dataUrl": "https://vigwirelabs.com/data/history/graham-pinnacle-value.json",
+    "githubPagesFallback": "https://fhvsvzpmkw-design.github.io/-betting-edge-terminal/data/history/graham-pinnacle-value.json",
+    "result": "UNAVAILABLE",
+    "reason": "Both the canonical custom-domain page/data URL and the repository GitHub Pages fallback were inaccessible to the live reader. No response bytes or ETag were obtained; live deployment/readback remains unverified."
+  },
+  "excluded": [
+    {
+      "gameKey": "2026-W08-LAC-LAR",
+      "reason": "No timestamped pre-kickoff Graham / Pinnacle pair"
+    }
+  ],
+  "pendingNextWeek": {
+    "season": 2026,
+    "week": 13,
+    "state": "NOT_YET_ACTIVE",
+    "reason": "No Week 13 closeout performed in this named Week 12 recheck."
+  },
+  "outstanding": [
+    "Public live Value page/data readback unavailable; no response bytes or ETag.",
+    "Prior immutable Week 11 receipt says 5–7–1 while deterministic current regrade says 7–5–1; preserved, not overwritten.",
+    "15 native numeric ESPN event IDs were not exposed by the rendered scoreboard; exact archived gameKey identity retained and caveat recorded."
+  ]
+}
