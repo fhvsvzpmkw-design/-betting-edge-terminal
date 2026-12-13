@@ -10,7 +10,7 @@ import {grahamWeekPaths} from './graham-active-week.mjs';
 import {verifyFinalSlate,loadFinalSlate} from './graham-final-slate.mjs';
 import {rolloverLearningHandoff} from './graham-weekly-completion.mjs';
 import {roundHalf,synchronizeGrahamFairBoard,POLICY_ID,POLICY_PATH} from './graham-fair-decomposition.mjs';
-import {loadGrahamScheduleAuthority,synchronizeGrahamScheduleMetadata,
+import {GRAHAM_SCHEDULE_MANIFEST,loadGrahamScheduleAuthority,synchronizeGrahamScheduleMetadata,
   synchronizeGrahamResearchLedgerScheduleMetadata} from './graham-schedule-authority.mjs';
 
 const NFL='data/walters/nfl', POWER='data/walters/nfl-power-ratings-ledger.json';
@@ -25,11 +25,13 @@ const identity=({gameKey,away,home,startTimePacific})=>({gameKey,away,home,start
 
 function loadInputs(root,now){
   const sources={};
-  function read(file){
+  function bind(file){
     const bytes=fs.readFileSync(path.join(root,file));
     sources[file]=blob(bytes);
-    return JSON.parse(bytes);
+    return bytes;
   }
+  const read=file=>JSON.parse(bind(file));
+  bind(GRAHAM_SCHEDULE_MANIFEST);
   const active=verifyGrahamIndependentPreflight({root});
   const manifest=read(active.manifestPath);
   check(active.season===season&&[12,13].includes(active.week)&&manifest.week===active.week&&
@@ -58,7 +60,7 @@ function loadInputs(root,now){
     teamVenueBlanketEnabled:false,unresolvedVenueAction:'FAIL_CLOSED_EXPLICIT_REVIEW'};
   const staging=read(NFL+'/carried-rating-audit-staging.json');
   const board=read(active.paths.currentNumbers),research=read(active.paths.researchLedger);
-  return {root,read,sources,active,board,research,power,teams,homeFieldProduction,staging,policy,now,
+  return {root,read,bind,sources,active,board,research,power,teams,homeFieldProduction,staging,policy,now,
     cadence:loadGrahamScheduleAuthority({root})};
 }
 
@@ -100,6 +102,11 @@ function proposal(ctx,prior){
   const {root,read,sources,power,staging,now,homeFieldProduction,cadence,policy}=ctx;
   const week=prior.week+1,paths=grahamWeekPaths(season,week,{root});
   for(const file of Object.values(paths.absolute))check(!fs.existsSync(file),'EXISTING_TARGET:'+file);
+  if(prior.week===13){
+    const previous=read(NFL+'/2026/week-13-schedule-facts-20261213.json');
+    check(sources[NFL+'/2026/week-13-schedule-facts-20261213.json']===schedules[13]&&
+      JSON.stringify(previous.games.map(identity))===JSON.stringify(prior.games.map(identity)),'PRIOR_SCHEDULE');
+  }
   const activeFinals=loadFinalSlate({root,board:prior,effectiveAt:now});
   const handoff=rolloverLearningHandoff({active:{season,week:prior.week},board:prior,power,staging,activeFinals,effectiveAt:now});
   check(handoff.state==='COMPLETE'&&handoff.historicalLearning.publicationVerified,'HANDOFF:'+prior.week);
@@ -107,6 +114,10 @@ function proposal(ctx,prior){
   const prefix=NFL+'/'+season+'/week-'+week, schedulePath=prefix+'-schedule-facts-20261213.json';
   const schedule=read(schedulePath),facts=read(prefix+'-final-facts-20261213.json');
   check(sources[schedulePath]===schedules[week]&&Date.parse(schedule.verifiedAt)<=Date.parse(now),'SCHEDULE_BINDING');
+  const venue=schedule.venueClassification;
+  ctx.bind(venue.snapshotPath);
+  ctx.bind(venue.policyPath);
+  check(sources[venue.snapshotPath]===venue.snapshotBlobSha&&sources[venue.policyPath]===venue.policyBlobSha,'VENUE_SOURCE_CHANGED');
   const finalKeys=new Set(facts.weeks[0].games.map(g=>g.gameKey));
   const finalGames=schedule.games.filter(g=>finalKeys.has(g.gameKey));
   check(verifyFinalSlate({board:{season,week,games:finalGames},facts,effectiveAt:now}).state==='COMPLETE','FINAL_IDENTITY');
@@ -174,6 +185,7 @@ export function prepareGrahamRollover({root=process.cwd(),out}){
       receipt.files[file]=blob(bytes);
     }
   }
+  for(const file of Object.keys(receipt.files))check(!fs.existsSync(path.join(root,file)),'TARGET_CHANGED:'+file);
   for(const [file,sha] of Object.entries(receipt.sources))check(blob(fs.readFileSync(path.join(root,file)))===sha,'STALE:'+file);
   check(receipt.weeks.every(w=>!w.expiresAt||Date.parse(w.expiresAt)>Date.now()),'KICKOFF_DURING_STAGING');
   fs.writeFileSync(path.join(target,'receipt.json'),JSON.stringify(receipt,null,2)+'\n',{flag:'wx'});

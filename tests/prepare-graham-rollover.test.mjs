@@ -22,6 +22,7 @@ function fixture(t,at='2026-12-13T21:12:00Z'){
   fs.mkdirSync(path.join(root,season),{recursive:true});
   for(const file of [nfl+'home-field/home-field-production-current.json',nfl+'home-field/h4-current.json',
     nfl+'graham-schedule-authority-v1.json',nfl+'graham-fair-decomposition-policy-v1.json',
+    nfl+'home-field/h3-shadow-contract-v1.json',nfl+'home-field/source/nflverse-schedules-hfa-snapshot-2026-09-01.csv',
     board(12),season+'week-12-research-ledger.json',season+'week-12-final-facts-20261201.json',
     ...[13,14].flatMap(w=>['final','schedule'].map(k=>season+'week-'+w+'-'+k+'-facts-20261213.json'))]){
     const dest=path.join(root,file);
@@ -103,6 +104,7 @@ test('After a separate W13 activation the fresh prepare withholds games at kicko
 for(const [name,file,change,reason] of [
   ['wrong kickoff',season+'week-12-final-facts-20261201.json',x=>{x.weeks[0].games[0].startTimePacific='2026-10-10T00:00:00Z';},/HANDOFF/],
   ['unverified next schedule',season+'week-14-schedule-facts-20261213.json',x=>{x.games.pop();},/SCHEDULE_BINDING/],
+  ['changed venue proof',nfl+'home-field/h3-shadow-contract-v1.json',x=>{x.marketViewed=true;},/VENUE_SOURCE_CHANGED/],
   ['market exposure',nfl+'home-field/h4-current.json',x=>{x.marketViewed=true;},/H4_AUTHORITY/],
   ['unsupported team rating',power,x=>{x.teams[0].currentRating++;},/TEAM_BINDING/],
   ['unverified final',season+'week-13-final-facts-20261213.json',x=>{x.weeks[0].games.pop();},/INCOMPLETE_MISSED_WEEK/],
