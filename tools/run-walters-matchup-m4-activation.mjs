@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {isDeepStrictEqual} from 'node:util';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -25,7 +26,7 @@ const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex
 const fail=msg=>{throw new Error(`M4_ACTIVATION_FAILED:${msg}`);};
 
 const ACTIVE=resolveGrahamActiveWeek({root:ROOT,requireFiles:true});
-for(const p of [CONTRACT,M3_RESULT,M3_CURRENT,BASE_PROD,MATCHUP,COMMITTEE2,MULTIROLE,CALCULATOR,PROD_WORKFLOW,POWER,REGISTRY,ACTIVE.absolutePaths.currentNumbers,ACTIVE.absolutePaths.personnelLedger])if(!fs.existsSync(p))fail(`MISSING:${path.relative(ROOT,p)}`);
+for(const p of [CONTRACT,M3_RESULT,M3_CURRENT,BASE_PROD,MATCHUP,COMMITTEE2,MULTIROLE,CALCULATOR,PROD_WORKFLOW,POWER,REGISTRY,ACTIVE.absolutePaths.currentNumbers])if(!fs.existsSync(p))fail(`MISSING:${path.relative(ROOT,p)}`);
 const contract=read(CONTRACT),m3=read(M3_RESULT),m3Current=read(M3_CURRENT),baseProd=read(BASE_PROD),matchup=read(MATCHUP),committee2=read(COMMITTEE2),multirole=read(MULTIROLE);
 
 if(contract.stage!=='M4'||contract.state!=='READY_FOR_ACTIVATION'||contract.productionAuthority!==false||contract.liveBoardMutationAllowed!==false||contract.marketViewed!==false)fail('CONTRACT_BOUNDARY');
@@ -38,7 +39,7 @@ if(ACTIVE.manifest?.authority!=='GRAHAM_WEEK_ROLLOVER'||ACTIVE.manifest?.state!=
 
 const protectedBefore={
   currentNumbers:hash(ACTIVE.absolutePaths.currentNumbers),
-  personnelLedger:hash(ACTIVE.absolutePaths.personnelLedger),
+  personnelLedger:fs.existsSync(ACTIVE.absolutePaths.personnelLedger)?hash(ACTIVE.absolutePaths.personnelLedger):null,
   powerRatings:hash(POWER),
   playerValueRegistry:hash(REGISTRY)
 };
@@ -98,11 +99,27 @@ const current={
     'After M5, update recurring Graham research tasks so future accepted committee cases stage through the M4 production path.'
   ]
 };
-write(OUT,manifest);write(CURRENT,current);
+// A weekly rollover can precede the first personnel batch. Revalidate the
+// original activation without moving its clock or claiming a new activation.
+if(fs.existsSync(OUT)||fs.existsSync(CURRENT)){
+  if(!fs.existsSync(OUT)||!fs.existsSync(CURRENT))fail('INCOMPLETE_ACTIVATION');
+  const prior=read(OUT),status=read(CURRENT);
+  const {activatedAt,activeWeekAtActivation,activationProtectedArtifactSha256}=prior;
+  if(!Number.isFinite(Date.parse(activatedAt))||activeWeekAtActivation?.season!==ACTIVE.season||
+    !Number.isInteger(activeWeekAtActivation.week)||activeWeekAtActivation.week<1||
+    activeWeekAtActivation.week>ACTIVE.week||activeWeekAtActivation.authority!==ACTIVE.manifest.authority||
+    !Object.keys(protectedBefore).every(k=>/^[a-f0-9]{64}$/.test(activationProtectedArtifactSha256?.[k]))||
+    !isDeepStrictEqual(prior,{...manifest,activatedAt,activeWeekAtActivation,activationProtectedArtifactSha256})||
+    !isDeepStrictEqual(status,{...current,week:activeWeekAtActivation.week,updatedAt:activatedAt}))
+    fail('EXISTING_ACTIVATION_DRIFT');
+}else{
+  if(!protectedBefore.personnelLedger)fail('INITIAL_PERSONNEL_LEDGER_REQUIRED');
+  write(OUT,manifest);write(CURRENT,current);
+}
 
 const protectedAfter={
   currentNumbers:hash(ACTIVE.absolutePaths.currentNumbers),
-  personnelLedger:hash(ACTIVE.absolutePaths.personnelLedger),
+  personnelLedger:fs.existsSync(ACTIVE.absolutePaths.personnelLedger)?hash(ACTIVE.absolutePaths.personnelLedger):null,
   powerRatings:hash(POWER),
   playerValueRegistry:hash(REGISTRY)
 };
