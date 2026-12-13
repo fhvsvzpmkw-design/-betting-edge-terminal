@@ -11,7 +11,7 @@ export function buildComparison(ledgers,factFiles,{generatedAt=new Date().toISOS
     if(g.state!=='FINAL'||!A.finite(g.homeScore)||!A.finite(g.awayScore))continue;
     const p=facts.get(g.gameKey);
     if(p&&['away','home','homeScore','awayScore','startTimePacific'].some(k=>p.game[k]!==g[k]))conflicts.add(g.gameKey);
-    facts.set(g.gameKey,{game:g,path:file.path,verifiedAt:file.data.verifiedAt});
+    facts.set(g.gameKey,{game:g,path:file.path,verifiedAt:file.data.verifiedAt,season:file.data.season,week:week.week});
   }
   const rows=[],excluded=[];
   for(const file of ledgers)for(const g of file.data.games||[]){
@@ -29,6 +29,16 @@ export function buildComparison(ledgers,factFiles,{generatedAt=new Date().toISOS
       quoteKind:s.type==='CLOSE'?'RECORDED_CLOSE':'LAST_SAVED_PREGAME',pinnacleObservedAt:s.pinnacleObservedAt,grahamAsOf:s.grahamAsOf,
       hoursBeforeKickoff:(kickoff-stamp(s.pinnacleObservedAt))/3600000,recordedHomeOdds:s.pinnacleHomePriceAmerican||null,
       ledgerPath:file.path,snapshotSequence:s.sequence,sourceRefs:s.sourceRefs||[]});
+  }
+  // A missed weekly ledger must remain visible without creating retrospective picks.
+  const accounted=new Set([...rows,...excluded].map(g=>g.gameKey));
+  for(const [gameKey,{game:g,path:factsPath,season,week,verifiedAt}] of facts){
+    if(accounted.has(gameKey)||conflicts.has(gameKey))continue;
+    if(!Number.isInteger(season)||!Number.isInteger(week)||
+       gameKey!==`${season}-W${String(week).padStart(2,'0')}-${g.away}-${g.home}`||
+       ![g.awayScore,g.homeScore].every(v=>Number.isInteger(v)&&v>=0)||
+       !(stamp(g.startTimePacific)<stamp(verifiedAt))||!/^https:\/\//.test(g.sourceUrl||''))continue;
+    excluded.push({gameKey,season,week,factsPath,reason:'Verified final without a saved Graham / Pinnacle ledger entry'});
   }
   rows.sort((a,b)=>stamp(a.startTime)-stamp(b.startTime)||a.gameKey.localeCompare(b.gameKey));
   const settled=rows.filter(r=>r.resultState==='FINAL'),strategies=Object.fromEntries(['graham','favorites','dogs'].map(key=>[key,A.summary(A.strategyRows(settled,key))]));

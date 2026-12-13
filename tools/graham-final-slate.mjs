@@ -4,15 +4,18 @@ import path from 'node:path';
 // A timestamp or a Tuesday is not evidence that a slate finished.
 export function verifyFinalSlate({board, facts, effectiveAt}) {
   const invalid = reason => ({state:'UNVERIFIED', reason, gamesVerified:0, gamesExpected:board.games?.length||0});
-  if(facts?.schema!==1 || facts.season!==board.season || facts.marketViewed!==false ||
+  if(!Number.isFinite(Date.parse(effectiveAt)) || facts?.schema!==1 || facts.season!==board.season || facts.marketViewed!==false ||
       !Number.isFinite(Date.parse(facts.verifiedAt)) || Date.parse(facts.verifiedAt)>Date.parse(effectiveAt)) return invalid('FINAL_SOURCE_IDENTITY_OR_TIME');
-  const rows=facts.weeks?.find(w=>w.week===board.week)?.games;
-  if(!Array.isArray(rows)||!board.games?.length||rows.length!==board.games.length||new Set(rows.map(g=>g.gameKey)).size!==rows.length) return invalid('EXACT_FINAL_SLATE_REQUIRED');
+  const weeks=Array.isArray(facts.weeks)?facts.weeks.filter(w=>w?.week===board.week):[];
+  if(weeks.length!==1) return invalid('EXACT_FINAL_SLATE_REQUIRED');
+  const rows=weeks[0].games;
+  if(!Array.isArray(rows)||!board.games?.length||new Set(board.games.map(g=>g.gameKey)).size!==board.games.length||rows.length!==board.games.length||new Set(rows.map(g=>g.gameKey)).size!==rows.length) return invalid('EXACT_FINAL_SLATE_REQUIRED');
   for(const game of board.games){
     const row=rows.find(r=>r.gameKey===game.gameKey);
     if(!row||row.away!==game.away||row.home!==game.home||row.state!=='FINAL'||
         ![row.awayScore,row.homeScore].every(n=>Number.isInteger(n)&&n>=0)||
         !/^https:\/\//.test(row.sourceUrl||'')||!Number.isFinite(Date.parse(game.startTimePacific))||
+        Date.parse(row.startTimePacific)!==Date.parse(game.startTimePacific)||
         Date.parse(game.startTimePacific)>=Date.parse(facts.verifiedAt)) return invalid('FINAL_GAME_IDENTITY_OR_SOURCE:'+game.gameKey);
   }
   return {state:'COMPLETE',gamesVerified:rows.length,gamesExpected:rows.length,verifiedAt:facts.verifiedAt};
