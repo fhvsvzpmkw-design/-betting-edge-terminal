@@ -1,6 +1,6 @@
 # Adaptive recovery and development plan
 
-Authorized 2026-12-13. Status: PLANNED; no phase is complete without evidence. This plan does not supersede production writer, staffing, scheduling or publication authorities until corresponding changes are tested and approved for deployment.
+Authorized 2026-12-13. Status: PARTIAL — [December 13 implementation and verification](ADAPTIVE_RECOVERY_2026-12-13.md). Current-week Graham production and live VigScope publication remain open; no phase is complete without evidence. This plan does not supersede production writer, staffing, scheduling or publication authorities until corresponding changes are tested and approved for deployment.
 
 ## Execution order
 1. Inventory current production receipts, historical coverage, deployed outputs and open failures since November 17; record exact gaps.
