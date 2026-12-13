@@ -17,6 +17,12 @@ All other enabled predecessors are paused, not deleted. Original prompts/schedul
 
 The three VigScope lanes keep BETTING_EDGE_SCHEDULED_REPORT_AUTHORITY.md and their existing exact report times, controller, odds request/reuse, full supported inventory, shared game evidence, useful cards, American odds and three meters. Morning establishes the slate; Main updates changed evidence/prices and relevant Syndicate selections; Late focuses on unstarted games and named rechecks. Preserve supported opinion routes and Pinnacle display as context. Canonical 1/3 remain historical compatibility lanes, with no active producer or scheduled odds request. Do not introduce extra odds pulls for this consolidation. Shared research never grants stale price/personnel clearance.
 
+### VigScope collection handoff
+
+A queued collection is still in progress. During this run, follow its exact workflow through completion and fetch current main. Check the matching receipt, feed hash and acquisition before research. For an accepted scheduled pull, use Node 24 and run `node tools/start-slot-report.mjs --report-time HH:MM` with this lane's scheduled time. The command uses the actual clock and invokes report-inputs. If the receipt is already bound, reopen the checkpoint. For eligible manual feeds use the existing controller path in docs/REPORT_RUN_CONTROLLER.md. Never request another pull to resolve an intake or research error.
+
+Save the initial checkpoint once, verify its remote hash, then execute the printed next command and the normal event reviews through publication and readback. An unfinished contract must stay unfinished until reviewed. A draft is never a public result. If a full clone is slow, begin acquiring the checkout while the existing collection runs. Preserve the original clocks and the independent quote and personnel checks.
+
 ## Graham dispatcher
 
 This is a scheduler merger, not a merger of numerical writers or market contexts. Read GRAHAM_SCHEDULED_TASK_AUTHORITY.md, GRAHAM_WEEKLY_PRODUCTION.md, the schedule/binding manifests and only the applicable task-specific authority.
