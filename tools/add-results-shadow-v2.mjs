@@ -72,17 +72,15 @@ if(!index||!Array.isArray(index.cards)){
   process.exit(1);
 }
 
-const runCache=new Map();
-function sourceRun(card){
+// Decisions can revisit a report. Only retain the numeric bankroll.
+const bankrollCache=new Map();
+function frozenUnitCad(card){
   const source=cleanText(card?.sourceRun);
   if(!source)return null;
-  if(runCache.has(source))return runCache.get(source);
-  const run=readJson(path.join(ROOT,source));
-  runCache.set(source,run||null);
-  return run||null;
-}
-function frozenUnitCad(card){
-  const bankroll=Number(sourceRun(card)?.bankroll);
+  if(!bankrollCache.has(source)){
+    bankrollCache.set(source,Number(readJson(path.join(ROOT,source))?.bankroll));
+  }
+  const bankroll=bankrollCache.get(source);
   return Number.isFinite(bankroll)&&bankroll>0?bankroll*UNIT_BASE_PCT:null;
 }
 function enrichDecision(card){

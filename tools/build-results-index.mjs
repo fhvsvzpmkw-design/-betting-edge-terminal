@@ -99,8 +99,7 @@ function bookNames(text) {
 
 const oddsIndex = readJson(ODDS_INDEX) || { entries: [] };
 const oddsByGenerated = new Map((oddsIndex.entries || []).filter(x => x?.generatedAt).map(x => [x.generatedAt, x]));
-const blobCache = new Map();
-function snapshotBlob(blobSha) {
+function snapshotBlob(blobSha, blobCache) {
   if (!blobSha) return null;
   if (blobCache.has(blobSha)) return blobCache.get(blobSha);
   try {
@@ -117,7 +116,7 @@ function snapshotBlob(blobSha) {
     return null;
   }
 }
-function exactAnalysisPrice(run, rec, obsRec) {
+function exactAnalysisPrice(run, rec, obsRec, blobCache) {
   const issued = obsRec?.issued || {};
   if (issued.analysisPriceState === 'exact' && Number(issued.analysisPriceDecimal) > 1 && Number.isFinite(Number(issued.analysisPriceDecimal))) {
     return {
@@ -135,7 +134,7 @@ function exactAnalysisPrice(run, rec, obsRec) {
 
   const entry = oddsByGenerated.get(run?.feedGeneratedAt);
   if (!entry) return { state: 'unavailable', reason: 'issued_snapshot_not_indexed' };
-  const snapshot = snapshotBlob(entry.snapshotBlobSha);
+  const snapshot = snapshotBlob(entry.snapshotBlobSha, blobCache);
   if (!snapshot) return { state: 'unavailable', reason: 'issued_snapshot_blob_unavailable' };
 
   const eventId = String(rec?.feed?.eventId || '');
@@ -204,13 +203,9 @@ function exactAnalysisPrice(run, rec, obsRec) {
   };
 }
 
-const runCache = new Map();
 function loadRun(sourceRun) {
   if (!sourceRun) return null;
-  if (runCache.has(sourceRun)) return runCache.get(sourceRun);
-  const run = readJson(path.join(ROOT, sourceRun));
-  runCache.set(sourceRun, run);
-  return run;
+  return readJson(path.join(ROOT, sourceRun));
 }
 
 const cards = [];
@@ -240,11 +235,14 @@ function forecastAttribution(rec) {
     forecastEvidenceIds, adoptedForecastRecordIds};
 }
 function addRunCards(sourceRun, run, obs = null, obsFile = null) {
+  // Each run binds one snapshot. Share it across cards, then release both
+  // large inputs. observedRuns already skips covered publication entries.
+  const blobCache = new Map();
   run.recs.forEach((rec, index) => {
     const o = obs?.recommendations?.[index] || {};
     const hasObservation = Boolean(obs?.recommendations?.[index]);
     const completion = o?.completion || {};
-    const price = exactAnalysisPrice(run, rec, o);
+    const price = exactAnalysisPrice(run, rec, o, blobCache);
     const grade = cleanText(completion.grade).toUpperCase() || null;
     const units = completion.state === 'complete' ? settledUnits(grade, price.decimal) : null;
     const presentation = reviewedPresentation(rec, completion, sourceRun, index);

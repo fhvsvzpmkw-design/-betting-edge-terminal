@@ -48,6 +48,8 @@ function runRec(card,runCache){
   let run=runCache.get(sourceRun);
   if(run===undefined){
     run=readJson(path.join(ROOT,sourceRun));
+    // Index cards are ordered by run. Keep only the current report.
+    runCache.clear();
     runCache.set(sourceRun,run||null);
   }
   if(!run||!Array.isArray(run.recs))return {run,rec:null};
