@@ -16,6 +16,7 @@ import {execFileSync} from 'node:child_process';
 import {isDeepStrictEqual} from 'node:util';
 import {serializeReportDocument,parseReportDocument} from './report-document-transport.mjs';
 import {producerExecutionFor} from './report-producer-progress.mjs';
+import {reconcileIntake,contractTriage} from './report-intake.mjs';
 import {bindReportSnapshot} from './report-snapshot.mjs';
 import {reportRunHealth,reportEventFeedback} from './report-run-health.mjs';
 import {rememberEventAssessment,SLATE_FOCUSED_FROM} from './report-workload.mjs';
@@ -105,8 +106,8 @@ export function runCommand({command,root=process.cwd(),checkpoint,report,sidecar
   root=fs.realpathSync(root);
   if(!checkpoint)throw new Error('--checkpoint is required');
   const file=path.resolve(root,checkpoint);safeCheckpoint(root,file);
-  const readonly=['status','next','export','diagnose'].includes(command);
-  const mutating=['start','checkpoint','retime','prepare','freeze','stage','readback'].includes(command);
+  const readonly=['status','next','triage','export','diagnose'].includes(command);
+  const mutating=['start','checkpoint','retime','retime-intake','prepare','freeze','stage','readback'].includes(command);
   if(!readonly&&!mutating)throw new Error('Unknown run command');
   fs.mkdirSync(path.dirname(file),{recursive:true});
   const lockFile=checkpointLockPath(file);
@@ -144,15 +145,16 @@ export function runCommand({command,root=process.cwd(),checkpoint,report,sidecar
       for(const key of ['report','sidecar'])atomic(path.join(dir,`${key}.json`),json(state[key]));
       return {...summary(state),outputDir:dir};
     }
-    if(command==='next'){
+    if(command==='next'||command==='triage'){
       const audit=buildEvidenceAudit({root,report:state.report,sidecar:state.sidecar});
+      if(command==='triage')return {run:state.identity,revision:state.revision,...contractTriage(audit.eventResearchPlan)};
       const intelligence=audit.gameIntelligence;
       return {...summary(state),workPlan:buildResearchWorkPlan(audit.eventResearchPlan,{eventId:eventId||null}),
         gameIntelligence:intelligence?(eventId?projectGameIntelligence(intelligence,eventId):
           {asOf:intelligence.asOf,collectedAt:intelligence.collectedAt,counts:intelligence.counts,sources:intelligence.sources,
             games:intelligence.games.map(g=>({eventId:g.eventId,label:g.label,...g.summary}))}):null,warnings:audit.warnings};
     }
-    if(['checkpoint','retime','prepare'].includes(command)&&!['DRAFT','PREPARED'].includes(state.phase))throw new Error('Frozen runs cannot be edited; start a new actual-time run');
+    if(['checkpoint','retime','retime-intake','prepare'].includes(command)&&!['DRAFT','PREPARED'].includes(state.phase))throw new Error('Frozen runs cannot be edited; start a new actual-time run');
     if(command==='checkpoint'){
       if(!report||!sidecar)throw new Error('checkpoint requires updated draft files');
       let r=read(path.resolve(report)),s=read(path.resolve(sidecar));
@@ -167,12 +169,22 @@ export function runCommand({command,root=process.cwd(),checkpoint,report,sidecar
       ({report:r,sidecar:s}=captureForecastEvidenceDraft({root,report:r,sidecar:s}));
       state.report=r;state.sidecar=s;state.phase='DRAFT';delete state.validation;delete state.preparation;
     }
-    if(command==='retime'){
+    let removed;
+    if(command==='retime'||command==='retime-intake'){
       const old=state.report.ts;
       const localDate=value=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
       if(!at||!/(Z|[+-]\d\d:\d\d)$/.test(at)||!Number.isFinite(Date.parse(at))||Date.parse(at)<Date.parse(old)||localDate(at)!==localDate(old))throw new Error('Retime must advance within the same Vancouver operating date');
       // Issued paths use the established local ISO representation; preserve its offset/date.
       if(at.slice(0,10)!==old.slice(0,10)||at.match(/(Z|[+-]\d\d:\d\d)$/)[1]!==old.match(/(Z|[+-]\d\d:\d\d)$/)[1])throw new Error('Retime must preserve the local ISO date and timezone representation');
+      if(command==='retime-intake'){
+        if(Date.parse(at)>commandStarted)throw Error('Intake retime cannot advance to a future time');
+        const sha=state.identity.feedBlobSha;
+        const bytes=execFileSync('git',['cat-file','blob',sha],{cwd:root,maxBuffer:64*1024*1024,stdio:['ignore','pipe','pipe']});
+        if(blobSha(bytes)!==sha)throw Error('Pinned intake feed mismatch');
+        const policyPath='data/major-sport-market-coverage-v1.json',policyBytes=fs.readFileSync(path.join(root,policyPath));
+        removed=reconcileIntake({state,at,feed:JSON.parse(bytes),policy:JSON.parse(policyBytes),
+          binding:{path:policyPath,blobSha:blobSha(policyBytes)},root});
+      }
       state.report.ts=at;
       const stem=`${state.report.slot}-${at.slice(11,19).replaceAll(':','')}`;
       Object.assign(state.sidecar.reportReference,{ts:at,reportPath:`data/history/runs/${at.slice(0,10)}/${stem}.json`,researchFitPath:`data/history/research-fit/${at.slice(0,10)}/${stem}.json`});
@@ -241,7 +253,7 @@ export function runCommand({command,root=process.cwd(),checkpoint,report,sidecar
         delete state.workloadWarning;
       }catch(error){state.workloadWarning=error.message;}
     }
-    state.events.push({command,at:new Date(command==='start'?commandStarted:Date.now()).toISOString(),revision:state.revision,phase:state.phase,durationMs:Date.now()-commandStarted,
+    state.events.push({command,...(removed?{removed}:{}),at:new Date(command==='start'?commandStarted:Date.now()).toISOString(),revision:state.revision,phase:state.phase,durationMs:Date.now()-commandStarted,
       ...(command==='checkpoint'&&eventId?{eventId:String(eventId)}:{})});
     atomic(file,serializeReportDocument(state,'REPORT_CHECKPOINT'));
     return {...summary(state),checkpoint:within(root,file),

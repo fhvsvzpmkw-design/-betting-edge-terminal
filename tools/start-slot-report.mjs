@@ -11,7 +11,8 @@ import {slotForFeed} from './odds-slot-state.mjs';
 import {plannedMainPulse} from './main-schedule.mjs';
 import {blobSha} from './extract-staged-report.mjs';
 import {loadRuntime} from './core-v14-publication-gate.mjs';
-import {activeReportScope,derivePrimarySelectionInventory,validateCoverageAudit} from './major-sport-market-coverage-gate.mjs';
+import {coverage} from './report-intake.mjs';
+import {derivePrimarySelectionInventory,validateCoverageAudit} from './major-sport-market-coverage-gate.mjs';
 import {runCommand} from './report-run.mjs';
 
 function localTimestamp(now) {
@@ -32,27 +33,6 @@ export function verifySlot({feed,sha,pulse,receipt,now,root}) {
     row.triggerSource===feed.scheduleMeta.triggerSource && row.generatedAt===feed.generatedAt &&
     row.feedBlobSha===sha && /^[1-9]\d*$/.test(row.workflowRunId),'Missing or mismatched slot receipt');
   return row;
-}
-
-function coverage(report,inventory,policy,binding) {
-  const sports={},totals={gamesInScope:0,gamesEvaluated:0,primaryRequired:0,primaryAvailable:0,primaryEvaluated:0,
-    primaryBlocked:0,primaryUnavailable:0,propsReturned:0,propsScreened:0,seriousPropsDeepReviewed:0,propsExcludedByScope:0};
-  for(const [sport,{gamesInScope,primary,propsReturned}] of Object.entries(inventory.sports)){
-    sports[sport]={gamesInScope,gamesEvaluated:gamesInScope,primary:{...primary,evaluated:0,blocked:primary.available},
-      props:{state:'PAUSED_BY_SCOPE',returned:propsReturned,screened:0,seriousDeepReviewed:0,excludedByScope:propsReturned}};
-    totals.gamesInScope+=gamesInScope; totals.gamesEvaluated+=gamesInScope;
-    totals.primaryRequired+=primary.required; totals.primaryUnavailable+=primary.unavailable;
-    totals.primaryAvailable+=primary.available; totals.primaryBlocked+=primary.available;
-    totals.propsReturned+=propsReturned; totals.propsExcludedByScope+=propsReturned;
-  }
-  const availabilityLimitations=Array.from(inventory.limitations,([id,reason])=>{
-    const [sport,eventId,marketDetail,side]=id.split('|');
-    return {sport,eventId,marketDetail,selections:[side],reason};
-  });
-  return {schema:1,authorityId:policy.authorityId,authorityPath:binding.path,authorityBlobSha:binding.blobSha,
-    state:policy.coverageAudit.state,complete:true,evaluationOrder:policy.principles.evaluationOrder,
-    scope:activeReportScope(report,policy),feedGeneratedAt:report.feedGeneratedAt,
-    presentation:{mode:'UNBOUNDED_ANALYSIS_OUTPUT',allEvaluatedPublished:true,fillerAdded:0},sports,availabilityLimitations,totals};
 }
 
 export function startSlotReport({root=process.cwd(),reportTime}) {

@@ -42,6 +42,19 @@ Main starts with the coordinator and zero workers at every slot. Up to six price
 
 Use the existing event facts across moneyline/spread/total and Guy's relevant shortlist. Open another source for a specific consequential gap or conflict. Keep the full current inventory and source-bound exact decisions; a source catalogue is not a compulsory research queue.
 
+## Delayed intake and contract triage
+
+For an untouched draft delayed before its first event review, reconcile already-started games once before reviewing the remaining slate. Use actual Vancouver time with the same ISO offset representation as the initial timestamp.
+
+```
+node tools/report-run.mjs retime-intake --checkpoint <checkpoint> --expected-revision <revision> --at <actual-local-ISO-timestamp>
+node tools/report-run.mjs triage --checkpoint <checkpoint>
+```
+
+The optional first command validates the old and retained inventories against the exact saved feed. It records excluded event IDs and the number of removed selections, preserves source clocks and snapshot acceptance, and refuses reviewed or decided work. Persist and verify the updated checkpoint. After any event review use ordinary `retime` with manual reconciliation as described below.
+
+Read-only `triage` groups pending source checks by event and lists the bound American prices, exact contract identifiers and pending source matches. Spread lines are home-oriented. Its started list uses the actual clock. No source match grants current applicability, settlement compatibility, personnel clearance, or price confirmation. Use `next --event-id` and record genuine reviews before preparing.
+
 ## Work one event and save
 
 `completion.continuationRequired` distinguishes unfinished producer reviews and undocumented blockers from recorded source shortfalls. Publication does not clear it. Read `remainingWork` by sport and the exact next event plan before stopping. `prepare` returns `preparation.workPlan`, including the next event, so fixing the first event's schema does not hide the unreviewed slate. These are diagnostics and routing instructions; all existing evidence and publication gates still apply.
