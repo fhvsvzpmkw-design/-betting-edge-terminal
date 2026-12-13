@@ -24,7 +24,7 @@ export function weeklyCompletion({active,board,power,staging,effectiveAt=new Dat
   const limitation={gameKey:g.gameKey,personnelCases:g.personnelUnresolvedCases?.map(c=>c.caseKey)||[],blockedGroups:g.personnelBlockedGroups||[],qbStatus:g.qbPerformanceStatus};
   if(Number.isFinite(Date.parse(g.startTimePacific))&&Date.parse(g.startTimePacific)<=Date.parse(effectiveAt)){
    frozenStartedGames.push(g.gameKey);
-   if(ratingStale||numericUnresolved)frozenIssuedGameLimitations.push({...limitation,state:'PRESERVED_AS_ISSUED',ratingInputsMatchCurrentLedger:!ratingStale,numericInputsUnresolved:numericUnresolved});
+   if(ratingStale||numericUnresolved)frozenIssuedGameLimitations.push({...limitation,state:g.numberStatus==='MISSED_PREGAME'?'MISSED_PREGAME':'PRESERVED_AS_ISSUED',ratingInputsMatchCurrentLedger:!ratingStale,numericInputsUnresolved:numericUnresolved});
    continue;
   }
   if(ratingStale){

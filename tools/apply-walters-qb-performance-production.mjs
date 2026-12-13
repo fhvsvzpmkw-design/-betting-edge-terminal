@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {resolveGrahamActiveWeek} from './graham-active-week.mjs';
-import {roundHalf, synchronizeGrahamFairBoard} from './graham-fair-decomposition.mjs';
+import {roundHalf, synchronizeGrahamFairBoard, missedPregame} from './graham-fair-decomposition.mjs';
 import {synchronizePersonnelInputStatus,synchronizePersonnelBoardStatus} from './graham-current-personnel-estimates.mjs';
 import {productionQbScope, validateProductionQbScope} from './walters-qb-production-scope.mjs';
 import {confirmedStarterPrior,validatePriorEstimateBinding,PRIOR_ESTIMATE_METHOD} from './walters-qb-prior-estimate.mjs';
@@ -426,6 +426,10 @@ function applyProductionToBoard(board, production, contract, effectiveAt) {
     const awayBinding = bindings.get(game.away);
     const homeBinding = bindings.get(game.home);
     if (!awayBinding || !homeBinding) fail(`ACTIVE_BOARD_TEAM_BINDING_MISSING:${game.gameKey}`);
+    if(missedPregame(board,game)){
+      gameResults.push({gameKey:game.gameKey,status:'MISSED_PREGAME',displayedChanged:false});
+      continue;
+    }
     const sharedVenueFailClosed = game.numberStatus === 'FAIL_CLOSED_H4_SHARED_VENUE_METHOD_REQUIRED';
     const priorExact = sharedVenueFailClosed ? null : Number(game.grahamExactFairHome);
     const priorDisplayed = sharedVenueFailClosed ? null : Number(game.grahamFairHome);
@@ -605,7 +609,7 @@ function applyProductionToBoard(board, production, contract, effectiveAt) {
     marketViewed: false,
     postActivationCanaryState: production.postActivationCanary.state,
   };
-  for (const game of board.games) synchronizePersonnelInputStatus(game);
+  for (const game of board.games) if(!missedPregame(board,game)) synchronizePersonnelInputStatus(game);
   synchronizePersonnelBoardStatus(board);
   synchronizeGrahamFairBoard(board, {write: true});
   return gameResults;
@@ -638,6 +642,7 @@ function validateBoard(board, production, contract) {
   ) fail('ACTIVE_BOARD_PRODUCTION_METADATA_INVALID');
   const bindings = new Map(production.teamBindings.map(binding => [binding.team, binding]));
   for (const game of board.games) {
+    if(missedPregame(board,game))continue;
     const away = bindings.get(game.away);
     const home = bindings.get(game.home);
     const adjustments = (game.adjustments || []).filter(adjustment => adjustment.type === QB_ADJUSTMENT_TYPE);

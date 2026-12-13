@@ -4,7 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {resolveGrahamActiveWeek} from './graham-active-week.mjs';
 import {currentReceiverClusterMultiplier} from './graham-current-personnel-estimates.mjs';
-import {sharedVenueFairWithheld} from './graham-fair-decomposition.mjs';
+import {sharedVenueFairWithheld,missedPregame} from './graham-fair-decomposition.mjs';
 import {assertPersonnelCaseOrder,latestRecordTime} from './graham-personnel-input-order.mjs';
 
 const ROOT=process.cwd();
@@ -148,6 +148,7 @@ const affectedGames=new Set(input.cases.map(c=>c.gameKey));
 const matchupChanges=[];
 for(const gameKey of affectedGames){
   const game=boardGames.get(gameKey);if(!game)fail(`GAME_NOT_FOUND:${gameKey}`);
+  if(missedPregame(numbers,game))throw Error('MISSED_GAME_IMMUTABLE:'+gameKey);
   const withheld=sharedVenueFairWithheld(game);
   const priorOverlay=Number(game.personnelOverlayPointsToHomeSpread||0);
   if(!withheld&&(!finite(game.grahamExactFairHome)||!finite(game.grahamFairHome)))fail(`FAIR_MISSING:${gameKey}`);
@@ -216,7 +217,7 @@ research.sweeps=[...(research.sweeps||[]),sweep];research.updatedAt=latestRecord
 numbers.updatedAt=latestRecordTime(numbers.updatedAt,input.effectiveAt);numbers.lastResearchAt=latestRecordTime(numbers.lastResearchAt,input.effectiveAt);
 numbers.matchupExpansionProduction={state:'OPERATIONAL_SCOPED',productionId:prod.productionId,lastBatchId:input.batchId,lastAppliedAt:latestRecordTime(numbers.matchupExpansionProduction?.lastAppliedAt,input.effectiveAt),marketViewed:false,nonzeroOpponentMatchupAuthority:false};
 
-const validateFairs=board=>{for(const game of board.games)if(!sharedVenueFairWithheld(game)&&(!finite(game.grahamExactFairHome)||!finite(game.grahamFairHome)))fail(`INVALID_GRAHAM_FAIR:${game.gameKey}`);};
+const validateFairs=board=>{for(const game of board.games)if(!missedPregame(board,game)&&!sharedVenueFairWithheld(game)&&(!finite(game.grahamExactFairHome)||!finite(game.grahamFairHome)))fail(`INVALID_GRAHAM_FAIR:${game.gameKey}`);};
 validateFairs(numbers);
 write(ledgerPath,ledger);write(researchPath,research);write(numbersPath,numbers);
 const vLedger=read(ledgerPath),vResearch=read(researchPath),vNumbers=read(numbersPath);

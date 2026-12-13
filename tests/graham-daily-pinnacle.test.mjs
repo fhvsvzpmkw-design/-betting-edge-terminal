@@ -93,7 +93,7 @@ try{
   for(const rel of copyPaths){const dest=path.join(tmp,rel);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,rel),dest);}
   const write=(rel,value)=>{const file=path.join(tmp,rel);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(value));};
   const board=JSON.parse(fs.readFileSync(path.join(tmp,active.paths.currentNumbers),'utf8'));
-  board.games=[{...board.games[0],...game}];write(active.paths.currentNumbers,board);
+  board.games=[{...sample().numbers.games[0]}];write(active.paths.currentNumbers,board);
   const ledger={season:active.season,week:active.week,games:[{...game,dailySnapshots:[
     {...baseline,pinnacleSpreadHome:-3.5},
     {...unavailable,sequence:baseline.sequence+1}

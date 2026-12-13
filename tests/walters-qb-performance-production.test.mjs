@@ -428,11 +428,21 @@ test('reconciliation is byte-idempotent', () => {
   }
 });
 
+// Exercise actual issued numbers even when every game in the active week was missed.
+function issuedFixture(root){
+  const base='data/walters/nfl/2026/week-12-';
+  for(const suffix of ['current-numbers','research-ledger','daily-market-ledger'])copy(root,base+suffix+'.json');
+  writeJson(root,'data/walters/nfl/active-week.json',{...active,season:2026,week:12});
+  run(root,['--reconcile']);
+  return base+'current-numbers.json';
+}
+
 test('a newly unresolved starter fails closed without guessing or removing the last approved term', () => {
   const root = sandbox();
   try {
+    const issuedBoard=issuedFixture(root);
     const stagingPath = 'data/walters/nfl/qb-production-staging.json';
-    const liveBoard = readJson(root, activePaths.board);
+    const liveBoard = readJson(root, issuedBoard);
     const bindingByTeam = new Map(production.teamBindings.map(item => [item.team, item]));
     const targetGame = liveBoard.games.find(item =>
       bindingByTeam.get(item.away)?.bindingStatus === TOKEN && bindingByTeam.get(item.home)?.bindingStatus === TOKEN,
@@ -446,7 +456,7 @@ test('a newly unresolved starter fails closed without guessing or removing the l
       batchId: 'test-sea-unresolved-v1',
       effectiveAt: '2026-09-03T08:00:00-07:00',
       season: Number(active.season),
-      week: Number(active.week),
+      week: 12,
       sourceTask: 'TEST',
       marketViewed: false,
       cases: [{
@@ -457,9 +467,9 @@ test('a newly unresolved starter fails closed without guessing or removing the l
         sourceRefs: ['https://example.com/non-market-fixture'],
       }],
     }, null, 2)}\n`);
-    const before = readJson(root, activePaths.board).games.find(item => item.gameKey === targetGame.gameKey);
+    const before = readJson(root, issuedBoard).games.find(item => item.gameKey === targetGame.gameKey);
     run(root, ['--staging', stagingPath]);
-    const after = readJson(root, activePaths.board).games.find(item => item.gameKey === targetGame.gameKey);
+    const after = readJson(root, issuedBoard).games.find(item => item.gameKey === targetGame.gameKey);
     assert.equal(after.qbPerformanceStatus, 'FAIL_CLOSED_GAME_PRESERVED');
     assert.deepEqual(after.qbPerformanceFailClosedTeams, [targetTeam]);
     assert.ok(close(after.grahamExactFairHome, before.grahamExactFairHome));
@@ -476,9 +486,10 @@ test('a newly unresolved starter fails closed without guessing or removing the l
 test('market-contaminated staging is rejected before any board write', () => {
   const root = sandbox();
   try {
+    const issuedBoard=issuedFixture(root);
     const stagingPath = 'data/walters/nfl/qb-production-staging.json';
-    const boardPath = path.join(root, activePaths.board);
-    const liveBoard = readJson(root, activePaths.board);
+    const boardPath = path.join(root, issuedBoard);
+    const liveBoard = readJson(root, issuedBoard);
     const bindingByTeam = new Map(production.teamBindings.map(item => [item.team, item]));
     const targetGame = liveBoard.games.find(item =>
       bindingByTeam.get(item.away)?.bindingStatus === TOKEN && bindingByTeam.get(item.home)?.bindingStatus === TOKEN,
@@ -491,7 +502,7 @@ test('market-contaminated staging is rejected before any board write', () => {
       batchId: 'test-market-contamination-v1',
       effectiveAt: '2026-09-03T08:00:00-07:00',
       season: Number(active.season),
-      week: Number(active.week),
+      week: 12,
       sourceTask: 'TEST',
       marketViewed: false,
       cases: [{

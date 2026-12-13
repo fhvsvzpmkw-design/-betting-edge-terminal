@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {prepareGrahamRollover} from '../tools/prepare-graham-rollover.mjs';
+import {synchronizeGrahamFairBoard} from '../tools/graham-fair-decomposition.mjs';
+import {loadFinalSlate} from '../tools/graham-final-slate.mjs';
+import {verifyGrahamIndependentPreflight} from '../tools/graham-independent-preflight.mjs';
+
+const nfl='data/walters/nfl/',season=nfl+'2026/',power='data/walters/nfl-power-ratings-ledger.json';
+const manifest=nfl+'active-week.json';
+const read=(root,file)=>JSON.parse(fs.readFileSync(path.join(root,file)));
+const write=(root,file,data)=>fs.writeFileSync(path.join(root,file),JSON.stringify(data));
+const board=w=>season+'week-'+w+'-current-numbers.json';
+
+function fixture(t,at='2026-12-13T21:12:00Z'){
+  t.mock.timers.enable({apis:['Date'],now:Date.parse(at)});
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'graham-recovery-'));
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}));
+  const root=path.join(tmp,'checkout'),out=path.join(tmp,'stage');
+  fs.mkdirSync(path.join(root,season),{recursive:true});
+  for(const file of [nfl+'home-field/home-field-production-current.json',nfl+'home-field/h4-current.json',
+    nfl+'graham-schedule-authority-v1.json',nfl+'graham-fair-decomposition-policy-v1.json',
+    board(12),season+'week-12-research-ledger.json',season+'week-12-final-facts-20261201.json',
+    ...[13,14].flatMap(w=>['final','schedule'].map(k=>season+'week-'+w+'-'+k+'-facts-20261213.json'))]){
+    const dest=path.join(root,file);
+    fs.mkdirSync(path.dirname(dest),{recursive:true});
+    fs.copyFileSync(file,dest);
+  }
+  write(root,manifest,{schema:1,state:'ACTIVE',season:2026,week:12,authority:'GRAHAM_WEEK_ROLLOVER',
+    rolloverPolicy:{maxAdvancePerRun:1},history:[{season:2026,week:12}]});
+  write(root,season+'week-12-daily-market-ledger.json',{season:2026,week:12,games:[]});
+  const receipt={season:2026,sourceWeek:8,targetWeek:9,state:'PARTIAL_BLOCKED',marketViewed:false};
+  const {teams,sourceUpdatedAt}=read(root,season+'week-12-research-ledger.json').carriedRatings;
+  write(root,power,{schema:1,season:2026,state:'ACTIVE_BASELINE',updatedAt:sourceUpdatedAt,weekly90_10:receipt,
+    teams:teams.map(t=>({...t,history:[{auditId:'test',marketViewed:false,effectiveAt:sourceUpdatedAt,toRating:t.currentRating}]}))});
+  write(root,nfl+'carried-rating-audit-staging.json',{state:'APPLIED',auditType:'WALTERS_WEEKLY_90_10',result:{receipt}});
+  return {root,out};
+}
+
+test('Closed reconstruction preserves existing history and separates the next-week preview',t=>{
+  const {root,out}=fixture(t),before=fs.readFileSync(path.join(root,manifest));
+  const result=prepareGrahamRollover({root,out});
+  assert.equal(result.state,'STAGED_ONLY');
+  assert.deepEqual(result.weeks.map(w=>[w.week,w.previewOnly,w.missed,w.provisional]),[[13,false,14,0],[14,true,11,4]]);
+  assert.equal(result.weeks[1].expiresAt,'2026-12-13T21:25:00.000Z');
+  assert.deepEqual(fs.readFileSync(path.join(root,manifest)),before);
+  assert.equal(fs.existsSync(path.join(out,manifest)),false);
+  assert.equal(fs.existsSync(path.join(root,board(13))),false);
+  assert.throws(()=>prepareGrahamRollover({root,out}),/SCRATCH_DIRECTORY/);
+  assert.throws(()=>prepareGrahamRollover({root,out:path.join(root,'stage')}),/SCRATCH_DIRECTORY/);
+  const closed=read(out,board(13));
+  assert.equal(closed.state,'CLOSED');
+  assert.equal(closed.baselineStatus,'NEVER_ISSUED');
+  assert.equal(loadFinalSlate({root,board:closed}).gamesVerified,14);
+  for(const w of [13,14]){
+    const b=read(out,board(w));
+    synchronizeGrahamFairBoard(b);
+    const ledger=read(out,b.marketComparisonLedgerPath),research=read(out,b.researchLedgerPath);
+    assert.deepEqual(ledger.games.map(g=>g.gameKey),b.games.map(g=>g.gameKey));
+    assert.ok(ledger.games.every(g=>g.dailySnapshots.length===0));
+    assert.deepEqual(research.sweeps,[]);
+    assert.equal(research.carriedRatings.teams.length,32);
+    for(const g of b.games){
+      if(Date.parse(g.startTimePacific)<=Date.now()){
+        assert.equal(g.numberStatus,'MISSED_PREGAME');
+        assert.equal(g.issued,false);
+        assert.equal(g.grahamFairHome,null);
+        assert.equal(g.grahamExactFairHome,null);
+        assert.equal(g.grahamAsOf,null);
+        assert.equal(g.fairDecomposition,null);
+        assert.equal(g.ratingCarryForward,undefined);
+        assert.deepEqual(g.adjustments,[]);
+      }else{
+        assert.deepEqual(g.adjustments.map(a=>a.type),['HOME_FIELD']);
+        assert.equal(g.grahamAsOf,b.createdAt);
+        assert.equal(g.qbPerformanceStatus,'PENDING_PRODUCTION');
+        assert.equal(g.fairDecomposition.arithmeticVerified,true);
+        const ratings=Object.fromEntries(research.carriedRatings.teams.map(t=>[t.abbr,t.currentRating]));
+        assert.equal(g.grahamExactFairHome,Number((ratings[g.away]-ratings[g.home]-2.082).toFixed(3)));
+      }
+    }
+  }
+});
+
+test('After a separate W13 activation the fresh prepare withholds games at kickoff',t=>{
+  const {root,out}=fixture(t);
+  const staged=prepareGrahamRollover({root,out});
+  for(const file of Object.keys(staged.files).filter(f=>f.includes('week-13-'))){
+    fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});
+    fs.copyFileSync(path.join(out,file),path.join(root,file));
+  }
+  const m=read(root,manifest);
+  m.week=13;m.history.push({season:2026,week:13});write(root,manifest,m);
+  assert.equal(verifyGrahamIndependentPreflight({root}).week,13);
+  t.mock.timers.setTime(Date.parse('2026-12-13T21:25:00Z'));
+  const next=prepareGrahamRollover({root,out:out+'-next'});
+  assert.deepEqual(next.weeks.map(w=>[w.week,w.previewOnly,w.missed,w.provisional]),[[14,false,13,2]]);
+  assert.equal(read(root,manifest).week,13);
+});
+
+for(const [name,file,change,reason] of [
+  ['wrong kickoff',season+'week-12-final-facts-20261201.json',x=>{x.weeks[0].games[0].startTimePacific='2026-10-10T00:00:00Z';},/HANDOFF/],
+  ['unverified next schedule',season+'week-14-schedule-facts-20261213.json',x=>{x.games.pop();},/SCHEDULE_BINDING/],
+  ['market exposure',nfl+'home-field/h4-current.json',x=>{x.marketViewed=true;},/H4_AUTHORITY/],
+  ['unsupported team rating',power,x=>{x.teams[0].currentRating++;},/TEAM_BINDING/],
+  ['unverified final',season+'week-13-final-facts-20261213.json',x=>{x.weeks[0].games.pop();},/INCOMPLETE_MISSED_WEEK/],
+  ['existing board',board(13),()=>{},/EXISTING_TARGET/]
+]){
+  test('Refuses '+name+' without writing artifacts',t=>{
+    const {root,out}=fixture(t);
+    const data=file===board(13)?{}:read(root,file);
+    change(data);write(root,file,data);
+    assert.throws(()=>prepareGrahamRollover({root,out}),reason);
+    assert.equal(fs.existsSync(out),false);
+  });
+}

@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {resolveGrahamActiveWeek} from './graham-active-week.mjs';
-import {roundHalf, synchronizeGrahamFairBoard} from './graham-fair-decomposition.mjs';
+import {roundHalf, synchronizeGrahamFairBoard, missedPregame} from './graham-fair-decomposition.mjs';
 import {productionQbScope, validateProductionQbScope} from './walters-qb-production-scope.mjs';
 import {validatePriorEstimateBinding} from './walters-qb-prior-estimate.mjs';
 
@@ -106,12 +106,14 @@ if (
 
 synchronizeGrahamFairBoard(board, {write: false});
 const bindingByTeam = new Map(teams.map(item => [item.team, item]));
+let missedGames = 0;
 let appliedGames = 0;
 let failClosedGames = 0;
 for (const game of board.games || []) {
   const away = bindingByTeam.get(game.away);
   const home = bindingByTeam.get(game.home);
   if (!away || !home) fail(`GAME_BINDING_MISSING:${game.gameKey}`);
+  if(missedPregame(board,game)){missedGames++;continue;}
   const qbAdjustments = (game.adjustments || []).filter(item => item.type === QB_TYPE);
   const eligible = away.bindingStatus === TOKEN && home.bindingStatus === TOKEN;
   if (!eligible) {
@@ -160,10 +162,11 @@ for (const game of board.games || []) {
 const expectedFailClosedGames = (board.games || []).filter(game => {
   const away = bindingByTeam.get(game.away);
   const home = bindingByTeam.get(game.home);
+  if(missedPregame(board,game))return false;
   return away?.bindingStatus !== TOKEN || home?.bindingStatus !== TOKEN;
 }).length;
 if (
-  appliedGames + failClosedGames !== (board.games || []).length ||
+  missedGames + appliedGames + failClosedGames !== (board.games || []).length ||
   failClosedGames !== expectedFailClosedGames ||
   board.qbPerformanceProduction?.failClosedGameCount !== failClosedGames
 ) fail(`ACTIVE_WEEK_SCOPE_INVALID:${appliedGames}:${failClosedGames}`);

@@ -134,11 +134,43 @@ export function formatGrahamFairSummary(d){
 
 function sameJson(a,b){return JSON.stringify(a)===JSON.stringify(b);}
 
+// A recovered schedule may contain games already started before its first board.
+// Null is intentional here. Neither numeric coercion nor overlays may create a line.
+export function missedPregame(board,game){
+  if(game.numberStatus!=='MISSED_PREGAME'){
+    if(game.issued===false&&game.informationStatus==='MISSED_PREGAME_WINDOW')
+      throw Error('MISSED_PREGAME_STATUS_LOST:'+game.gameKey);
+    return false;
+  }
+  const started=Date.parse(game.startTimePacific),created=Date.parse(board.createdAt);
+  const key=board.season+'-W'+String(board.week).padStart(2,'0')+'-'+game.away+'-'+game.home;
+  if(!(started<=created&&created<=Date.now())||game.gameKey!==key||game.away===game.home||
+    game.issued!==false||game.informationStatus!=='MISSED_PREGAME_WINDOW'||
+    !['STARTED','FINAL'].includes(game.status)||game.grahamAsOf!==null||
+    game.grahamExactFairHome!==null||game.grahamFairHome!==null||game.neutralBaseHome!==null||
+    !Array.isArray(game.adjustments)||game.adjustments.length||
+    ['priorGrahamFairHome','ratingCarryForward','proposedWager','waltersVerdict','spreadVsMoneyline',
+     'qbPerformanceBaseExactFairHome','qbPerformancePointsToHomeSpread','homeFieldPointsToHomeSpread',
+     'personnelBaselineExactFairHome','matchupOverlayPointsToHomeSpread','personnelOverlayPointsToHomeSpread']
+      .some(k=>game[k]!=null))throw Error('INVALID_MISSED_PREGAME:'+game.gameKey);
+  return true;
+}
+
 export function synchronizeGrahamFairBoard(board,{write=false,policy}={}){
   if(!board||!Array.isArray(board.games))throw new Error('GRAHAM_FAIR_BOARD_INVALID');
   const activePolicy=policy||loadPolicy();
   let changed=0;
   for(const game of board.games){
+    if(missedPregame(board,game)){
+      const summary='No pregame number was issued before kickoff. Excluded from ATS results.';
+      if(game.fairDecomposition!=null)throw Error('MISSED_GAME_HAS_DECOMPOSITION:'+game.gameKey);
+      if(write){
+        if(game.researchSummary!==summary||game.fairDecomposition!==null)changed++;
+        game.researchSummary=summary;
+        game.fairDecomposition=null;
+      }else if(game.researchSummary!==summary||game.fairDecomposition!==null)throw Error('MISSED_GAME_SUMMARY_STALE:'+game.gameKey);
+      continue;
+    }
     const decomposition=deriveGrahamFairDecomposition(game,activePolicy);
     const summary=formatGrahamFairSummary(decomposition);
     if(write){

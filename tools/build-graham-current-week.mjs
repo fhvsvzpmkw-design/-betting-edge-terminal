@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {missedPregame} from './graham-fair-decomposition.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {matchNflFixture,extractPinnacleHomeSpread,extractPinnacleMoneyline} from './graham-market-utils.mjs';
@@ -45,8 +46,9 @@ const marketStatus=String(observer?.status||'unavailable');
 const fixtures=marketStatus==='ok'&&Array.isArray(observer.fixtures)?observer.fixtures:[];
 
 const games=(numbers.games||[]).map(game=>{
-  const awayRating=ratingByAbbr.get(game.away)||null;
-  const homeRating=ratingByAbbr.get(game.home)||null;
+  const missed=missedPregame(numbers,game);
+  const awayRating=missed?null:ratingByAbbr.get(game.away)||null;
+  const homeRating=missed?null:ratingByAbbr.get(game.home)||null;
   // Keep each issued game's displayed inputs bound to the fair that used them.
   // The separate ratings table below continues to show the latest team ratings.
   const awayCurrent=numeric(game.ratingCarryForward?.awayRating??awayRating?.currentRating);
@@ -55,8 +57,8 @@ const games=(numbers.games||[]).map(game=>{
   const awayFpi=numeric(awayRating?.externalComparisons?.espnFpi?.rating);
   const homeFpi=numeric(homeRating?.externalComparisons?.espnFpi?.rating);
   const espnNeutralHome=awayFpi!==null&&homeFpi!==null?roundHalf(awayFpi-homeFpi):null;
-  const official=latestSnapshot(marketByKey.get(game.gameKey));
-  const matched=matchNflFixture(game,fixtures);
+  const official=missed?null:latestSnapshot(marketByKey.get(game.gameKey));
+  const matched=missed?null:matchNflFixture(game,fixtures);
   const livePinnacle=matched?extractPinnacleHomeSpread(matched.fixture,observer?.generatedAt):null;
   const liveMoneyline=matched?extractPinnacleMoneyline(matched.fixture,observer?.generatedAt):null;
   const officialPinnacle=numeric(official?.pinnacleSpreadHome);
