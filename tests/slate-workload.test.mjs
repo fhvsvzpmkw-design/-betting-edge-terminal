@@ -115,3 +115,21 @@ test('loading skips corrupt, future and wrong-binding checkpoints and uses the l
     fs.writeFileSync(path.join(dir,'2026-11-13-late.json'),JSON.stringify(state));assert.equal(loadGameAssessments(root,report).assessments.size,0);
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
+
+test('UTC midnight preserves the Vancouver Main review for Late, never the next operating day',()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'late-review-'));
+  try {
+    const dir=path.join(root,'data/report-production/checkpoints');
+    fs.mkdirSync(dir,{recursive:true});
+    const f=fixture(),ts='2026-11-12T22:15:00Z',feedBlobSha='c'.repeat(40),candidateId=ts+'|4';
+    const row={...f.prior,candidateId,feedBlobSha,reportTs:ts,reviewedAt:'2026-11-12T22:26:00Z'};
+    const state={identity:{ts,feedBlobSha,candidateId},report:{ts},sidecar:{provenance:{feedBlobSha}},
+      gameAssessments:{[row.eventKey]:row},events:[{command:'checkpoint',eventId:f.event.eventId}]};
+    fs.writeFileSync(path.join(dir,'20261112-evening.json'),JSON.stringify(state));
+    const prior=loadGameAssessments(root,report).assessments;
+    assert.equal(plan(f,prior).assessments[0].mode,'REVALIDATE');
+    f.quote.priceDecimal=1.95;
+    assert.equal(plan(f,prior).assessments[0].mode,'REPRICE');
+    assert.equal(loadGameAssessments(root,{ts:'2026-11-13T15:00:00Z'}).assessments.size,0);
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+});

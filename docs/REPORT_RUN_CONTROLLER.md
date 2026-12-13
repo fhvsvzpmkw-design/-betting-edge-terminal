@@ -4,7 +4,15 @@ Operational entry point: `tools/report-run.mjs`. Analytical rules live in the sh
 
 ## Start or resume
 
-Use the actual report timestamp and expected Main lane with `report-inputs.mjs`. Construct the initial report/schema-3 sidecar from exact authority, source and ledger bindings. This is still a research producer task; the controller does not invent draft evidence.
+Once the scheduled recovery collection has landed on authoritative main and its workflow succeeds, use the lane's actual scheduled time in a current Node 24 checkout. For example, for Morning run
+
+```
+node tools/start-slot-report.mjs --report-time 08:00
+```
+
+Use 15:15 for Main and 18:15 for Late. The helper reads committed inputs, checks the exact same-day receipt and actual snapshot age, runs the workload projection, and starts a local controller draft. Each available contract starts unfinished. This command spends no odds quota and makes no remote write. Immediately persist and remotely verify the returned checkpoint, then run the printed `next` command and complete the event reviews below. Repeating intake with the same bound feed reopens the saved checkpoint without refreshing it. After a feed change, use `status` and `next` directly for a previously accepted checkpoint. Keep the original snapshot clock and retime to actual issuance before validation. A mismatch requires checking the existing request and workflow before any further collection.
+
+For an eligible manual feed or a custom draft, retain the following standard controller path. Use the actual report timestamp and expected Main lane with `report-inputs.mjs`. Construct the initial report/schema-3 sidecar from exact authority, source and ledger bindings. This is still a research producer task; the controller does not invent draft evidence.
 
 ```
 node tools/report-inputs.mjs --at <actual-ISO-timestamp> --report-time <HH:MM>

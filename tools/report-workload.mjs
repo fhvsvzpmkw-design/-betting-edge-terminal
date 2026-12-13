@@ -84,19 +84,24 @@ export function rememberEventAssessment(state,eventId,inventory,{reviewedAt,obse
 export function loadGameAssessments(root,report,{excludeCheckpoint}={}) {
   const assessments=new Map(),warnings=[],dir=path.join(root,'data/report-production/checkpoints');
   if(!fs.existsSync(dir))return {assessments,warnings};
-  const day=report.ts.slice(0,10),compact=day.replaceAll('-','');
-  for(const name of fs.readdirSync(dir).filter(name=>/\.json$/.test(name)&&(name.includes(day)||name.includes(compact)))){
+  // A Late run can cross UTC midnight on the same Vancouver slate.
+  // Accept operating-date and UTC filenames, then check the embedded clock.
+  const calendar=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'});
+  const day=calendar.format(new Date(report.ts));
+  const tomorrow=new Date(Date.parse(day+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+  const dates=[day,tomorrow].flatMap(date=>[date,date.replaceAll('-','')]);
+  for(const name of fs.readdirSync(dir).filter(name=>/\.json$/.test(name)&&dates.some(date=>name.includes(date)))){
     const file=path.join(dir,name);
     if(excludeCheckpoint&&path.resolve(file)===path.resolve(excludeCheckpoint))continue;
     try{
       const state=parseReportDocument(fs.readFileSync(file),'REPORT_CHECKPOINT');
-      if(state.report?.ts?.slice(0,10)!==day||stamp(state.report.ts)>=stamp(report.ts)||
+      if(!Number.isFinite(stamp(state.report?.ts))||calendar.format(new Date(state.report.ts))!==day||stamp(state.report.ts)>=stamp(report.ts)||
         state.identity?.ts!==state.report.ts||state.identity?.feedBlobSha!==state.sidecar?.provenance?.feedBlobSha)continue;
       for(const row of Object.values(state.gameAssessments || {})){
-        if(!row.eventKey||!row.signatures||!['REVIEWED','UNFINISHED'].includes(row.state)||
+        if(!state.identity.feedBlobSha||!row.eventKey||!row.signatures||!['REVIEWED','UNFINISHED'].includes(row.state)||
           !Number.isFinite(stamp(row.reviewedAt))||stamp(row.reviewedAt)>stamp(report.ts)||
           row.feedBlobSha!==state.identity.feedBlobSha||row.eventKey!==keyOf(row)||
-          !Number.isFinite(stamp(row.reportTs))||stamp(row.reportTs)>stamp(state.report.ts)||
+          !Number.isFinite(stamp(row.reportTs))||calendar.format(new Date(row.reportTs))!==day||stamp(row.reportTs)>stamp(state.report.ts)||
           !list(state.events).some(trace=>trace.command==='checkpoint'&&String(trace.eventId)===row.eventId))continue;
         const prior=assessments.get(row.eventKey);
         if(!prior||stamp(row.reviewedAt)>stamp(prior.reviewedAt))assessments.set(row.eventKey,{...row,checkpointPath:path.relative(root,file).split(path.sep).join('/')});
