@@ -1,0 +1,31 @@
+name: Graham deployed terminal readback
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/graham-deployed-readback.yml
+      - docs/ADAPTIVE_RECOVERY_PROGRESS.md
+permissions:
+  contents: read
+jobs:
+  readback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/graham-independent-readback.test.mjs
+      - name: Compare public football fields against this commit
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if node tools/graham-independent-readback.mjs --deployed-url https://vigwirelabs.com/data/walters/nfl/current-week-terminal.json; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 5 ]; then sleep 30; fi
+          done
+          exit 1
