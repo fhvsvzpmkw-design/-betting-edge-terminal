@@ -1,6 +1,10 @@
 name: Refresh Betting Edge odds
 
 on:
+  # Vancouver UTC-7. Recheck real local clock and ownership before spending.
+  schedule:
+    - cron: '7,32 15 * * *'
+    - cron: '22,47 22,1 * * *'
   push:
     branches: [main]
     paths:
@@ -32,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - name: Accept report requests or explicit manual pulls only
+      - name: Accept report requests, bounded watchdog or explicit manual pulls
         id: entry
         env:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
@@ -40,7 +44,7 @@ jobs:
           SCHEDULED_AT: ${{ inputs.scheduled_at || '' }}
         run: |
           case "${GITHUB_EVENT_NAME}" in
-            push)
+            push|schedule)
               ;;
             workflow_dispatch)
               if [ "${TRIGGER_MODE:-manual}" != "manual" ] || [ -n "${SCHEDULED_AT}" ]; then
@@ -58,7 +62,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up the current timezone-aware Node runtime
         uses: actions/setup-node@v4
@@ -75,7 +79,11 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: |
           if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            git cat-file -e "$GITHUB_SHA^{commit}" || git fetch --depth=1 origin "$GITHUB_SHA"
             node tools/odds-run-request.mjs resolve >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            node --test tests/slot-watchdog.test.mjs
+            node tools/slot-watchdog.mjs >> "$GITHUB_OUTPUT"
           else
             export EVENT_NAME=workflow_dispatch
             node tools/main-schedule.mjs resolve-workflow >> "$GITHUB_OUTPUT"
@@ -194,7 +202,7 @@ jobs:
           elif [ "${TRIGGER_MODE}" = "cloudflare_scheduled" ]; then
             trigger_source="retired-cloudflare-rejected"
           elif [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
-            trigger_source="retired-github-cron-rejected"
+            trigger_source="slot-watchdog"
           else
             trigger_source="manual"
           fi
@@ -213,5 +221,5 @@ jobs:
             echo "- Pinnacle: official non-executable sharp benchmark via OddsPapi; 7 charged requests/day, 5-request monthly reserve"
             node tools/oddspapi-usage-summary.mjs
             echo "- Five-pull daily cap: unchanged"
-            echo "- Automatic entry: scheduled report-task request; legacy scheduler dispatches rejected"
+            echo "- Automatic entry: report task or guarded missing slot"
           } >> "$GITHUB_STEP_SUMMARY"
