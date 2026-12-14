@@ -118,3 +118,26 @@ for(const [name,file,change,reason] of [
     assert.equal(fs.existsSync(out),false);
   });
 }
+
+test('final coverage selects one validated snapshot and never combines partial slates',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'partial-finals-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,season),{recursive:true});
+  const games=['A','B','C'].map(away=>({away,home:'D',gameKey:away+'-D',startTimePacific:'2026-12-10T17:00:00-08:00'}));
+  const board={week:14,season:2026,games};
+  const readback=()=>loadFinalSlate({root,board,effectiveAt:'2026-12-14T01:00:00Z'});
+  const rows=games.map(game=>({...game,state:'FINAL',homeScore:3,awayScore:7,sourceUrl:'https://example.org'}));
+  const put=(id,subset,verifiedAt='2026-12-12T12:00:00Z')=>write(root,season+'week-14-final-facts-'+id+'.json',
+    {schema:1,season:2026,marketViewed:false,verifiedAt,weeks:[{week:14,games:subset}]});
+  put('one',rows.slice(2));
+  put('two',rows.slice(0,2));
+  put('future',rows,'2026-12-15T01:00:00Z');
+  put('duplicate',[rows[0],rows[0],rows[1]]);
+  put('wrong',[rows[0],{...rows[1],home:'X'},rows[2]]);
+  const partial=readback();
+  assert.equal(partial.state,'UNVERIFIED');
+  assert.equal(partial.gamesVerified,2);
+  assert.match(partial.path,/two.json$/);
+  put('complete',rows);
+  assert.equal(readback().state,'COMPLETE');
+});
