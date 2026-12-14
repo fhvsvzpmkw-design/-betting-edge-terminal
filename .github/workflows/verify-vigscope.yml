@@ -1,0 +1,35 @@
+name: Verify VigScope delivery
+on:
+  schedule:
+    - cron: '51 15 * * *'
+    - cron: '6 23,2 * * *'
+  workflow_run:
+    workflows: [Report history staged publication, Refresh Betting Edge odds]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/verify-vigscope.yml
+      - tools/verify-vigscope.mjs
+      - assets/report-dashboard-vigscope.js
+permissions:
+  contents: read
+  actions: write
+jobs:
+  verify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/slot-watchdog.test.mjs
+      - run: node tools/verify-vigscope.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
