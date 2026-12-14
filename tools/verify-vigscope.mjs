@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {verifySelectedReport,needsBuild} from './vigscope-delivery-check.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {plannedMainPulse} from './main-schedule.mjs';
@@ -22,8 +23,7 @@ async function remote(path){
 async function verify(){
   const index=JSON.parse(await remote('run-history.json'));
   const latest=history.at(-1);
-  const row=index.runs.find(r=>r.id===latest.id);
-  assert.deepEqual(row,latest,'Public index differs from latest issued history');
+  const row=verifySelectedReport(index,latest);
   for(const path of [row.path,row.researchFitPath,'data/live-odds.json','assets/report-dashboard-vigscope.js']){
     assert.equal(blobSha(await remote(path)),blobSha(fs.readFileSync(path)),path+' differs on public site');
     console.log('Verified public bytes',path);
@@ -67,20 +67,24 @@ function recoverDeployment(){
   if(!['workflow_run','schedule'].includes(process.env.GITHUB_EVENT_NAME))return;
   const base='repos/'+process.env.GITHUB_REPOSITORY;
   const main=JSON.parse(api(base+'/commits/main')).sha;
-  if(main!==execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim())return;
+  const head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+  if(main!==head)return;
   const last=JSON.parse(api(base+'/pages/builds/latest'));
-  if(!['built','errored'].includes(last.status)||last.commit===main)return;
+  if(!needsBuild({main,head,last}))return;
+  buildRequested=true;
   const result=JSON.parse(api('-X','POST',base+'/pages/builds'));
   console.log('Requested Pages refresh',result.status);
 }
-for(let attempt=0;attempt<12;attempt++){
+let buildRequested=false;
+const deadline=Date.now()+12*60_000;
+for(let attempt=0;;attempt++){
   try{await verify();break}
   catch(error){
     console.warn(error.message);
-    if(attempt===2 && /differs/.test(error.message)){
+    if(!buildRequested && attempt%3===2 && /differs|HTTP 404/.test(error.message)){
       try{recoverDeployment()}catch{console.warn('Pages refresh unavailable. Continuing independent checks.')}
     }
-    if(attempt===11)throw error;
+    if(Date.now()+30000>=deadline)throw error;
     await new Promise(resolve=>setTimeout(resolve,30000));
   }
 }

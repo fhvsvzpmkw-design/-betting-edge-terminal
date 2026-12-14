@@ -12,6 +12,9 @@ on:
     paths:
       - .github/workflows/verify-vigscope.yml
       - tools/verify-vigscope.mjs
+      - tools/vigscope-delivery-check.mjs
+      - tests/vigscope-delivery-check.test.mjs
+      - tests/current-dashboard.test.mjs
       - assets/report-dashboard-vigscope.js
 permissions:
   contents: read
@@ -21,7 +24,7 @@ jobs:
   verify:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,7 +33,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/slot-watchdog.test.mjs
+      - run: node --test tests/slot-watchdog.test.mjs tests/vigscope-delivery-check.test.mjs tests/current-dashboard.test.mjs
       - run: node tools/verify-vigscope.mjs
         env:
           GH_TOKEN: ${{ github.token }}
