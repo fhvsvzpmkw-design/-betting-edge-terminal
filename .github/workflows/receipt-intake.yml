@@ -1,5 +1,8 @@
 name: Prepare unissued report draft
 on:
+  schedule:
+    - cron: '39 15 * * *'
+    - cron: '54 22,1 * * *'
   workflow_run:
     workflows: [Refresh Betting Edge odds]
     types: [completed]
@@ -15,7 +18,7 @@ permissions:
   contents: read
 jobs:
   intake:
-    if: github.event_name == 'push' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    if: github.event_name != 'workflow_run' || (contains(fromJSON('["push","schedule"]'), github.event.workflow_run.event) && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     permissions:
       contents: write
     timeout-minutes: 10
@@ -29,7 +32,7 @@ jobs:
           node-version: '24'
       - run: node --test tests/start-slot-report.test.mjs
       - name: Save only a new receipt-bound draft and verify remote bytes
-        if: github.event_name == 'workflow_run'
+        if: github.event_name != 'push'
         env:
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
@@ -39,6 +42,20 @@ jobs:
           for attempt in 1 2 3; do
             git fetch --depth=1 origin main
             git checkout --detach FETCH_HEAD
+            git reset --hard FETCH_HEAD
+            if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+              RUN_ID=$(node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {due} from './tools/slot-watchdog.mjs';
+          const lane=due(new Date());
+          if(lane){
+            const path='data/odds-pull-receipts/'+lane.operatingDate+'.json';
+            if(fs.existsSync(path))console.log(JSON.parse(fs.readFileSync(path)).slots?.[lane.canonicalSlot]?.workflowRunId||'');
+          }
+          JS
+              )
+              if [ -z "$RUN_ID" ]; then echo "No matching receipt"; exit 0; fi
+            fi
             file=$(node tools/receipt-intake.mjs "$RUN_ID")
             if [ -z "$file" ]; then echo "No new eligible intake"; exit 0; fi
             git add -- "$file"
