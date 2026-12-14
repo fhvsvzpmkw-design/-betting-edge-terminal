@@ -1,8 +1,8 @@
 # Default report-start odds workflow
 
-All five Main report tasks launch their normal odds pull through the connected GitHub tools by committing `data/odds-run-request.json` on `main`. This is the default entry point to the existing `Refresh Betting Edge odds` collector. Do not wait for a separate odds timer or a user to press Run workflow. GitHub cron is retired and legacy Cloudflare scheduled dispatches are rejected before collection.
+The three active report tasks and the scheduled collector share one attempt per slot through `data/odds-run-request.json` on `main`. This is the default entry point to the existing `Refresh Betting Edge odds` collector. Do not wait for a separate odds timer or a user to press Run workflow. Legacy Cloudflare scheduled dispatches are rejected before collection.
 
-The five report times remain 06:00, 08:00, 09:30, 15:15 and 18:15 America/Vancouver. Canonical pulse times in `data/main-schedule.json` remain slot identity anchors; the primary pull now starts with its report task. Keep actual request, start, save and issue timestamps. This avoids GitHub cron delay; report-task start time and Actions runner availability still affect completion.
+Active reports are 08:00, 15:15 and 18:15 America/Vancouver. GitHub checks at the canonical pulse ten minutes before each report, then 7 and 32 minutes after report time. The report task still requests collection if unclaimed. Check main for an existing reservation, manual feed, receipt and active job first. Follow an existing reservation through collection and intake. Keep actual request, start, save and issue timestamps. Retired slots remain inactive.
 
 ## Default first step for each report
 
@@ -24,7 +24,7 @@ Use a fresh `requestedAt` and a unique `requestId`. Resolve `scheduledAt` as tha
 }
 ```
 
-Create the file if absent; otherwise fetch its current blob SHA and replace it with the connected GitHub file tool. The workflow validates exact request bytes from the triggering commit. Requests must be at most 10 minutes old when resolved; scheduled requests must match a current-day canonical pulse within 75 minutes. Concurrency and durable slot receipts suppress duplicate collection. Preserve the five primary slots, quote freshness, exact identity, provider budgets, research and publication gates.
+Create the file if absent; otherwise fetch its current blob SHA and replace it with the connected GitHub file tool. The workflow validates exact request bytes from the triggering commit. Requests must be at most 10 minutes old when resolved; scheduled requests must match a current-day canonical pulse within 75 minutes. Concurrency and durable slot receipts suppress duplicate collection. Preserve the three active slots and two historical identities, quote freshness, exact identity, provider budgets, research and publication gates.
 
 Inspect the Actions run for the exact request commit and wait in bounded checks. Never submit another request while that run is queued or running. Independently verify saved feed bytes/blob SHA, actual `generatedAt`, date, canonical slot, provider errors/coverage, and matching slot receipt/workflow run ID before rebuilding report inputs. If deduplication skips collection, verify the fulfilled feed is usable. An accepted request, green skipped job or saved partial snapshot alone is not a complete pull.
 

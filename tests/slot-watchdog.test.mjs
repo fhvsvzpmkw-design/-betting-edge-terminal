@@ -21,6 +21,24 @@ test('never repeat an owned attempt or override manual data',()=>{
   assert.match(plan({history:{runs:[{date:'2026-12-14',slot:'main'}]}}),/issued/);
   assert.throws(()=>plan({feed:{}}));
 });
+test('opening schedules acquire once at the Vancouver pulse, including UTC rollover',()=>{
+  for(const [time,cron,slot] of [['14:50','50 14 * * *',2],['22:05','5 22,1 * * *',4],['01:05','5 22,1 * * *',5]]){
+    const at=new Date('2026-12-'+(slot===5?'15':'14')+'T'+time+':00Z');
+    assert.equal(due(new Date(+at-1),cron),undefined);
+    assert.equal(due(at),undefined);
+    const {request,resolved}=plan({now:at,cron});
+    assert.equal(request.operatingDate,'2026-12-14');
+    assert.equal(request.scheduledAt,at.toISOString());
+    assert.equal(request.canonicalSlot,slot);
+    assert.equal(resolved.requestTriggerSource,'report-task-recovery');
+    for(const offset of [0,17,42]){
+      const later=new Date(+at+offset*60000);
+      assert.match(plan({now:later,cron:offset?'':cron,previous:request}),/owns/);
+    }
+    assert.equal(due(new Date(+at+66*60000),cron),undefined);
+    assert.match(plan({now:at,cron,previous:{mode:'manual',requestedAt:at.toISOString()}}),/manual/);
+  }
+});
 test('existing slot receipt blocks spending',()=>{
   fs.mkdirSync(root+'/data/odds-pull-receipts',{recursive:true});
   fs.writeFileSync(root+'/data/odds-pull-receipts/2026-12-14.json',JSON.stringify({schema:1,operatingDate:'2026-12-14',slots:{2:{}}}));

@@ -7,15 +7,17 @@ import {shouldCollect} from './odds-slot-state.mjs';
 
 const requestPath='data/odds-run-request.json';
 const read=p=>JSON.parse(fs.readFileSync(p));
-export function due(now){
+export function due(now,cron=''){
+  const opening = cron==='50 14 * * *' || cron==='5 22,1 * * *';
   for(const reportTime of ['08:00','15:15','18:15']){
     const pulse=plannedMainPulse({now,reportTime});
     const minutes=(now-Date.parse(pulse.scheduledAt))/60000-10;
-    if(minutes>=5 && minutes<=55)return {...pulse,reportTime,minutes};
+    if(opening && (reportTime==='08:00') !== (cron==='50 14 * * *'))continue;
+    if(minutes>=(opening?-10:5) && minutes<=55)return {...pulse,reportTime,minutes};
   }
 }
-export function reserve({now,previous,feed,history,root=process.cwd()}){
-  const lane=due(now);
+export function reserve({now,cron,previous,feed,history,root=process.cwd()}){
+  const lane=due(now,cron);
   if(!lane)return 'no eligible active slot';
   const {operatingDate,canonicalSlot,slot,reportTime}=lane;
   if(history.runs.some(r=>r.date===operatingDate && r.slot===slot))return 'already issued';
@@ -31,7 +33,7 @@ export function reserve({now,previous,feed,history,root=process.cwd()}){
 }
 function claim(){
   const now=new Date();
-  const decision=reserve({now,previous:read(requestPath),feed:read('data/live-odds.json'),history:read('run-history.json')});
+  const decision=reserve({now,cron:process.env.ODDS_CRON,previous:read(requestPath),feed:read('data/live-odds.json'),history:read('run-history.json')});
   if(typeof decision==='string'){
     console.error(decision);
     console.log('should_run=false');

@@ -3,6 +3,9 @@ name: Refresh Betting Edge odds
 on:
   # Vancouver UTC-7. Recheck real local clock and ownership before spending.
   schedule:
+    # Open the existing collection window independently of the report session.
+    - cron: '50 14 * * *'
+    - cron: '5 22,1 * * *'
     - cron: '7,32 15 * * *'
     - cron: '22,47 22,1 * * *'
   push:
@@ -76,6 +79,7 @@ jobs:
       - name: Resolve permanent Main Betting Edge schedule
         id: schedule
         env:
+          ODDS_CRON: ${{ github.event.schedule || '' }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: |
           if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
