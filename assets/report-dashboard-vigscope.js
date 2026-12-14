@@ -348,48 +348,95 @@
 (()=>{
   const board=document.getElementById('board');
   if(!board||document.getElementById('vigCurrentSlate'))return;
-  const panel=document.createElement('details');
-  panel.id='vigCurrentSlate';
-  panel.style.cssText='margin:8px 0 14px;padding:12px;border:1px solid var(--line,#345);border-radius:8px;font-size:13px;line-height:1.5';
+  const css=document.createElement('style');
+  css.textContent=`
+    .vigArchiveClosed > :is(#runnerLive,#runnerPrior,#runnerMarket){display:none!important}
+    .vigToday{margin:8px 0 14px;font-size:13px;line-height:1.5}
+    .vigToday summary,.vigToday button{cursor:pointer;font-weight:800;color:var(--cyan,#6de6dc)}
+    .vigToday button,.vigToday article{border:1px solid var(--line,#345);border-radius:8px;padding:12px;background:rgba(12,36,48,.45)}
+    .vigToday button{margin-top:12px;font-family:inherit}
+    .vigTodayGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin-top:12px}
+    .vigToday small{color:var(--cyan,#6de6dc)}
+  `;
+  document.head.append(css);
+  const views=[board,document.getElementById('market')].filter(Boolean).map(root=>{
+    const section=document.createElement('section'),panel=document.createElement('details');
+    section.className='vigToday';
+    panel.id=root===board?'vigCurrentSlate':'vigCurrentMarket';
+    section.append(panel);
+    const toggle=add(section,'button','');
+    toggle.type='button';
+    toggle.hidden=true;
+    toggle.onclick=()=>{
+      root.classList.toggle('vigArchiveClosed');
+      panel.open=root.classList.contains('vigArchiveClosed');
+      updateToggle();
+    };
+    function updateToggle(){
+      const closed=root.classList.contains('vigArchiveClosed');
+      toggle.setAttribute('aria-expanded',String(!closed));
+      toggle.textContent=(closed?'Show archived report · ':'Hide archived report · ')+section.dataset.archive;
+    }
+    function position(){
+      if(root.firstElementChild!==section)root.prepend(section);
+      if(section.style.display==='none')section.style.removeProperty('display');
+      const stamp=Date.parse(board.querySelector('.runnerIssuedTime')?.dateTime);
+      const archive=Number.isFinite(stamp)&&day(stamp)!==day(Date.now())?day(stamp):'';
+      if(section.dataset.archive!==archive){
+        section.dataset.archive=archive;
+        root.classList.toggle('vigArchiveClosed',!!archive);
+        toggle.hidden=!archive;
+        panel.open=!!archive;
+        updateToggle();
+        const label=root.querySelector('#runnerMarket .sectiontitle');
+        if(label&&archive)label.textContent='ARCHIVE // MARKET SNAPSHOT';
+      }
+    }
+    if(root!==board)new MutationObserver(position).observe(root,{childList:true});
+    return {panel,position};
+  });
   const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
   const clock=t=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Vancouver',hour:'numeric',minute:'2-digit'}).format(t);
   const price=n=>n>=2?'+'+Math.round((n-1)*100):String(-Math.round(100/(n-1)));
-  let feed,latest,initialized=false,loading=false;
+  let feed,latest,loading=false;
   function add(parent,tag,copy){
     const node=document.createElement(tag);node.textContent=copy;parent.append(node);return node;
   }
-  function position(){
-    if(board.firstElementChild!==panel)board.prepend(panel);
-    if(panel.style.display==='none')panel.style.removeProperty('display');
-  }
-  new MutationObserver(position).observe(board,{childList:true});
+  new MutationObserver(()=>views.forEach(v=>v.position())).observe(board,{childList:true});
+  views.forEach(v=>v.position());
   function paint(){
     const now=Date.now(), stamp=Date.parse(feed?.generatedAt);
     const valid=Number.isFinite(stamp)&&stamp<=now&&day(stamp)===day(now);
-    const current=latest&&day(Date.parse(latest.ts))===day(now);
+    const current=Number.isFinite(Date.parse(latest?.ts))&&day(Date.parse(latest.ts))===day(now);
     const upcoming=valid?feed.events.filter(e=>e.status==='pending'&&Date.parse(e.date)>now&&day(Date.parse(e.date))===day(now)&&
       /^usa-(nba|nhl|nfl|mlb|wnba|ncaa|ncaaf|ncaab)$/.test(e.league?.slug)&&
       (!e.league.slug.includes('ncaa')||Object.keys(e.bookmakers||{}).length>0)&&
       ['basketball','american-football','ice-hockey','baseball'].includes(e.sport?.slug))
       .sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)):[];
-    panel.replaceChildren();
-    const title=add(panel,'summary',upcoming.length?'Today’s schedule · '+upcoming.length+' upcoming · '+clock(stamp)+' PT snapshot'+(latest&&!current?' · Reports below are archived':''):'Today’s schedule · '+(valid?'No upcoming games shown':'Snapshot unavailable'));
-    title.style.cssText='cursor:pointer;font-weight:800;color:var(--cyan,#6de6dc)';
-    add(panel,'div',latest?(current?'Latest report issued at '+clock(Date.parse(latest.ts))+' PT.':'No report issued today. Last report '+day(Date.parse(latest.ts))+'.'):'Report status unavailable.');
-    if(upcoming.length)add(panel,'div',now-stamp>4500000?'Prices expired. Schedule only.':'Moneylines at collection · No picks or stakes');
-    for(const e of upcoming){
-      const row=add(panel,'div','');row.style.cssText='border-top:1px solid var(--line,#345);padding:8px 0';
-      add(row,'small',e.league.slug.slice(4).toUpperCase()+' · '+clock(Date.parse(e.date))+' PT');
-      add(row,'div',e.away+' at '+e.home).style.fontWeight='700';
-      for(const book of ['FanDuel','DraftKings']){
-        const m=e.bookmakers?.[book]?.find(x=>x.marketKey==='ml'),q=m?.odds?.[0],t=Date.parse(m?.observedAt);
-        if(!(now-stamp<=4500000&&t<=stamp&&now-t<=4500000&&m.odds.length===1&&q&&!q.draw&&
-          ['away','home'].every(k=>Number.isFinite(+q[k])&&+q[k]>1&&q.selectionKeys?.[k]===e.id+'|ml|'+k+'||')))continue;
-        add(row,'div',book+' · Away '+price(+q.away)+' / Home '+price(+q.home));
+    for(const {panel,position} of views){
+      position();
+      panel.replaceChildren();
+      add(panel,'summary',day(now)+' · '+(upcoming.length?upcoming.length+' upcoming games · '+clock(stamp)+' PT snapshot':valid?'No upcoming games shown':'Schedule unavailable'));
+      add(panel,'div',current?'Latest report issued at '+clock(Date.parse(latest.ts))+' PT.':latest?'No picks published today.':'Report status unavailable.');
+      if(current&&board.classList.contains('vigArchiveClosed')){
+        const reload=add(panel,'button','Load today’s report');
+        reload.onclick=()=>window.top.location.reload();
+      }
+      if(upcoming.length)add(panel,'div',now-stamp>4500000?'Prices expired. Schedule only.':'Moneylines at collection · No picks or stakes');
+      const grid=add(panel,'div','');
+      grid.className='vigTodayGrid';
+      for(const e of upcoming){
+        const row=add(grid,'article','');
+        add(row,'small',e.league.slug.slice(4).toUpperCase()+' · '+clock(Date.parse(e.date))+' PT');
+        add(row,'div',e.away+' at '+e.home).style.fontWeight='700';
+        for(const book of ['FanDuel','DraftKings']){
+          const m=e.bookmakers?.[book]?.find(x=>x.marketKey==='ml'),q=m?.odds?.[0],t=Date.parse(m?.observedAt);
+          if(!(now-stamp<=4500000&&t<=stamp&&now-t<=4500000&&m.odds.length===1&&q&&!q.draw&&
+            ['away','home'].every(k=>Number.isFinite(+q[k])&&+q[k]>1&&q.selectionKeys?.[k]===e.id+'|ml|'+k+'||')))continue;
+          add(row,'div',book+' · Away '+price(+q.away)+' / Home '+price(+q.home));
+        }
       }
     }
-    if(!initialized){panel.open=!current;initialized=true}
-    position();
   }
   async function refresh(){
     if(loading||document.hidden)return;
@@ -406,6 +453,7 @@
       paint();
     }finally{loading=false}
   }
+  paint();
   refresh();
   setInterval(()=>{if(!document.hidden)paint()},30000);
   setInterval(refresh,300000);
