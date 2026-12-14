@@ -3,6 +3,11 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - tools/receipt-intake.mjs
+      - tools/start-slot-report.mjs
+      - tools/report-intake.mjs
+      - tests/start-slot-report.test.mjs
+      - .github/workflows/receipt-intake.yml
       - tools/report-*.mjs
       - tools/event-research-plan.mjs
       - tools/checkpoint-research-leads.mjs
@@ -14,6 +19,11 @@ on:
   push:
     branches: [main]
     paths:
+      - tools/receipt-intake.mjs
+      - tools/start-slot-report.mjs
+      - tools/report-intake.mjs
+      - tests/start-slot-report.test.mjs
+      - .github/workflows/receipt-intake.yml
       - tools/report-run.mjs
       - tools/report-workload.mjs
       - tools/report-inputs.mjs
@@ -55,6 +65,7 @@ jobs:
         run: node tests/report-document-transport.test.mjs
       - name: Controller and shared authority regressions
         run: |
+          node --test tests/start-slot-report.test.mjs
           node tests/report-run-mutex.test.mjs
           node tests/report-producer-progress.test.mjs
           node tests/report-run-health.test.mjs
