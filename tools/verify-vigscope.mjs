@@ -61,11 +61,26 @@ if(lane && process.env.GITHUB_EVENT_NAME==='schedule'){
     retryPublisher();
   }
 }
-for(let attempt=0;attempt<4;attempt++){
+// Bot-written data can land after the last Pages build. Request at most one
+// build, never displace a pending deployment or rebuild a superseded revision.
+function recoverDeployment(){
+  if(!['workflow_run','schedule'].includes(process.env.GITHUB_EVENT_NAME))return;
+  const base='repos/'+process.env.GITHUB_REPOSITORY;
+  const main=JSON.parse(api(base+'/commits/main')).sha;
+  if(main!==execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim())return;
+  const last=JSON.parse(api(base+'/pages/builds/latest'));
+  if(!['built','errored'].includes(last.status)||last.commit===main)return;
+  const result=JSON.parse(api('-X','POST',base+'/pages/builds'));
+  console.log('Requested Pages refresh',result.status);
+}
+for(let attempt=0;attempt<12;attempt++){
   try{await verify();break}
   catch(error){
     console.warn(error.message);
-    if(attempt===3)throw error;
+    if(attempt===2 && /differs/.test(error.message)){
+      try{recoverDeployment()}catch{console.warn('Pages refresh unavailable. Continuing independent checks.')}
+    }
+    if(attempt===11)throw error;
     await new Promise(resolve=>setTimeout(resolve,30000));
   }
 }
