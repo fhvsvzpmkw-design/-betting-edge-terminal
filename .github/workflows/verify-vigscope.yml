@@ -16,11 +16,12 @@ on:
 permissions:
   contents: read
   actions: write
+  pages: write
 jobs:
   verify:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
         with:
