@@ -343,3 +343,71 @@
 })();
 
 
+
+// Current schedule and observed prices stay outside issued history and pick filters.
+(()=>{
+  const board=document.getElementById('board');
+  if(!board||document.getElementById('vigCurrentSlate'))return;
+  const panel=document.createElement('details');
+  panel.id='vigCurrentSlate';
+  panel.style.cssText='margin:8px 0 14px;padding:12px;border:1px solid var(--line,#345);border-radius:8px;font-size:13px;line-height:1.5';
+  const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
+  const clock=t=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Vancouver',hour:'numeric',minute:'2-digit'}).format(t);
+  const price=n=>n>=2?'+'+Math.round((n-1)*100):String(-Math.round(100/(n-1)));
+  let feed,latest,initialized=false,loading=false;
+  function add(parent,tag,copy){
+    const node=document.createElement(tag);node.textContent=copy;parent.append(node);return node;
+  }
+  function position(){
+    if(board.firstElementChild!==panel)board.prepend(panel);
+    if(panel.style.display==='none')panel.style.removeProperty('display');
+  }
+  new MutationObserver(position).observe(board,{childList:true});
+  function paint(){
+    const now=Date.now(), stamp=Date.parse(feed?.generatedAt);
+    const valid=Number.isFinite(stamp)&&stamp<=now&&day(stamp)===day(now);
+    const current=latest&&day(Date.parse(latest.ts))===day(now);
+    const upcoming=valid?feed.events.filter(e=>e.status==='pending'&&Date.parse(e.date)>now&&day(Date.parse(e.date))===day(now)&&
+      /^usa-(nba|nhl|nfl|mlb|wnba|ncaa|ncaaf|ncaab)$/.test(e.league?.slug)&&
+      (!e.league.slug.includes('ncaa')||Object.keys(e.bookmakers||{}).length>0)&&
+      ['basketball','american-football','ice-hockey','baseball'].includes(e.sport?.slug))
+      .sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)):[];
+    panel.replaceChildren();
+    const title=add(panel,'summary',upcoming.length?'Today’s schedule · '+upcoming.length+' upcoming · '+clock(stamp)+' PT snapshot'+(latest&&!current?' · Reports below are archived':''):'Today’s schedule · '+(valid?'No upcoming games shown':'Snapshot unavailable'));
+    title.style.cssText='cursor:pointer;font-weight:800;color:var(--cyan,#6de6dc)';
+    add(panel,'div',latest?(current?'Latest report issued at '+clock(Date.parse(latest.ts))+' PT.':'No report issued today. Last report '+day(Date.parse(latest.ts))+'.'):'Report status unavailable.');
+    if(upcoming.length)add(panel,'div',now-stamp>4500000?'Prices expired. Schedule only.':'Moneylines at collection · No picks or stakes');
+    for(const e of upcoming){
+      const row=add(panel,'div','');row.style.cssText='border-top:1px solid var(--line,#345);padding:8px 0';
+      add(row,'small',e.league.slug.slice(4).toUpperCase()+' · '+clock(Date.parse(e.date))+' PT');
+      add(row,'div',e.away+' at '+e.home).style.fontWeight='700';
+      for(const book of ['FanDuel','DraftKings']){
+        const m=e.bookmakers?.[book]?.find(x=>x.marketKey==='ml'),q=m?.odds?.[0],t=Date.parse(m?.observedAt);
+        if(!(now-stamp<=4500000&&t<=stamp&&now-t<=4500000&&m.odds.length===1&&q&&!q.draw&&
+          ['away','home'].every(k=>Number.isFinite(+q[k])&&+q[k]>1&&q.selectionKeys?.[k]===e.id+'|ml|'+k+'||')))continue;
+        add(row,'div',book+' · Away '+price(+q.away)+' / Home '+price(+q.home));
+      }
+    }
+    if(!initialized){panel.open=!current;initialized=true}
+    position();
+  }
+  async function refresh(){
+    if(loading||document.hidden)return;
+    loading=true;
+    const get=async url=>{
+      const res=await fetch(url+'?slate='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(15000)});
+      if(!res.ok)throw Error('Unavailable');
+      return res.json();
+    };
+    try{
+      const [snapshot,index]=await Promise.all([get('./data/live-odds.json').catch(()=>null),get('./run-history.json').catch(()=>null)]);
+      feed=Array.isArray(snapshot?.events)?snapshot:null;
+      latest=index?.runs?.at(-1);
+      paint();
+    }finally{loading=false}
+  }
+  refresh();
+  setInterval(()=>{if(!document.hidden)paint()},30000);
+  setInterval(refresh,300000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){paint();refresh()}});
+})();
