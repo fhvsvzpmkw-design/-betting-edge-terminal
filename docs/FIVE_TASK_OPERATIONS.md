@@ -21,6 +21,8 @@ The three VigScope lanes keep BETTING_EDGE_SCHEDULED_REPORT_AUTHORITY.md and the
 
 A queued collection is still in progress. During this run, follow its exact workflow through completion and fetch current main. Check the matching receipt, feed hash and acquisition before research. For an accepted scheduled pull, use Node 24 and run `node tools/start-slot-report.mjs --report-time HH:MM` with this lane's scheduled time. The command uses the actual clock and invokes report-inputs. If the receipt is already bound, reopen the checkpoint. For eligible manual feeds use the existing controller path in docs/REPORT_RUN_CONTROLLER.md. Never request another pull to resolve an intake or research error.
 
+After a successful scheduled collection, the receipt-intake workflow can save the same initial draft. Fetch main before saving. If another producer won the push, reopen and verify the matching checkpoint. This workflow neither collects odds nor issues decisions.
+
 Save the initial checkpoint once, verify its remote hash, then execute the printed next command and the normal event reviews through publication and readback. An unfinished contract must stay unfinished until reviewed. A draft is never a public result. If a full clone is slow, begin acquiring the checkout while the existing collection runs. Preserve the original clocks and the independent quote and personnel checks.
 
 ## Graham dispatcher

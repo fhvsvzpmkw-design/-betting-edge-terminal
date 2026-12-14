@@ -1,3 +1,4 @@
+import {receiptIntake} from '../tools/receipt-intake.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import fs from 'node:fs';
@@ -51,7 +52,13 @@ test('real controller produces one bound unfinished draft and reopens without re
   fs.symlinkSync(path.resolve('tools'),path.join(root,'tools'),'dir');
   const opts={root,reportTime:'08:00'};
   assert.throws(()=>startSlotReport({...opts,reportTime:'15:15'}),/Wrong feed/);
+  assert.throws(()=>receiptIntake("invalid",root),/Invalid run ID/);
+  assert.equal(receiptIntake("124",root),null);
+  const initial=receiptIntake("123",root);
+  assert.ok(initial);
+  assert.equal(receiptIntake("123",root),null);
   const started=startSlotReport(opts);
+  assert.equal(started.checkpoint,initial);
   assert.equal(started.phase,'DRAFT');
   assert.equal(started.research.unfinished,2);
   assert.equal(started.research.evaluated,0);
@@ -65,6 +72,7 @@ test('real controller produces one bound unfinished draft and reopens without re
   assert.equal(state.report.oddsSnapshot.feedBlobSha,sha);
   assert.equal(runCommand({root,command:'next',checkpoint:started.checkpoint}).workPlan.events.length,1);
   t.mock.timers.tick(80*60000);
+  assert.equal(receiptIntake("123",root),null);
   assert.equal(startSlotReport(opts).resumed,true);
   assert.deepEqual(fs.readFileSync(file),bytes);
   const triage=runCommand({command:'triage',root,checkpoint:started.checkpoint});

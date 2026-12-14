@@ -1,0 +1,55 @@
+name: Prepare unissued report draft
+on:
+  workflow_run:
+    workflows: [Refresh Betting Edge odds]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/receipt-intake.yml
+      - tools/receipt-intake.mjs
+      - tools/start-slot-report.mjs
+      - tests/start-slot-report.test.mjs
+permissions:
+  contents: read
+jobs:
+  intake:
+    if: github.event_name == 'push' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/start-slot-report.test.mjs
+      - name: Save only a new receipt-bound draft and verify remote bytes
+        if: github.event_name == 'workflow_run'
+        env:
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          git config user.name betting-edge-bot
+          git config user.email actions@users.noreply.github.com
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            git checkout --detach FETCH_HEAD
+            file=$(node tools/receipt-intake.mjs "$RUN_ID")
+            if [ -z "$file" ]; then echo "No new eligible intake"; exit 0; fi
+            git add -- "$file"
+            test "$(git diff --cached --name-status)" = "$(printf 'A\t%s' "$file")"
+            git commit -m "Prepare unissued report draft for collection $RUN_ID" -- "$file"
+            expected=$(git rev-parse "HEAD:$file")
+            if git push origin HEAD:main; then
+              git fetch --depth=1 origin main
+              test "$(git rev-parse "FETCH_HEAD:$file")" = "$expected"
+              echo "Verified unissued draft $file $expected"
+              exit 0
+            fi
+          done
+          exit 1
