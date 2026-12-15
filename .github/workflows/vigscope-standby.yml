@@ -57,15 +57,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
+          failures=0
+          sent=0
           for offset in 12 37; do
             check=$((START+offset*60))
             delay=$((check-$(date +%s)))
             if ((delay>0)); then sleep "$delay"; fi
             if (($(date +%s)>check+600)); then continue; fi
             stamp=$(date -u -d "@$check" +%FT%T.000Z)
-            gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/odds-refresh.yml/dispatches" \
-              -f ref=main -f 'inputs[trigger_mode]=missing_slot_check' -f "inputs[scheduled_at]=$stamp"
+            if gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/odds-refresh.yml/dispatches" \
+              -f ref=main -f 'inputs[trigger_mode]=missing_slot_check' -f "inputs[scheduled_at]=$stamp"; then
+              sent=$((sent+1))
+            else
+              failures=$((failures+1))
+              echo "::warning::Standby dispatch failed at +$offset minutes. Preserve any remaining check."
+            fi
           done
+          echo "Accepted checks: $sent. Failed dispatches: $failures. Verify the receipt separately."
+          if ((sent==0 || failures>0)); then exit 1; fi
       - name: Verify dispatch using read-only closeout
         if: always() && steps.plan.outputs.audit == 'true'
         env:
