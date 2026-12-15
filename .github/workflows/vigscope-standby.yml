@@ -1,0 +1,71 @@
+name: VigScope early standby
+on:
+  schedule:
+    - cron: '2 14 * * *'
+    - cron: '17 21 * * *'
+    - cron: '17 0 * * *'
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/vigscope-standby.yml
+permissions:
+  actions: write
+  contents: read
+jobs:
+  standby:
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    steps:
+      - name: Wait for the exact report window or test closeout only on installation
+        id: plan
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          set -eu
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "audit=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          case "$SCHEDULE" in
+            '2 14 * * *') target=15:00 ;;
+            '17 21 * * *') target=22:15 ;;
+            '17 0 * * *') target=01:15 ;;
+            *) exit 1 ;;
+          esac
+          start=$(date -u -d "today $target" +%s)
+          now=$(date -u +%s)
+          if ((start-now>3600 || now>start+47*60)); then
+            echo "::warning::Missed standby window"
+            exit 0
+          fi
+          echo "start=$start" >> "$GITHUB_OUTPUT"
+          if [ "$target" = '01:15' ]; then echo "audit=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Wake only the shared missing-slot reservation
+        if: steps.plan.outputs.start != ''
+        env:
+          START: ${{ steps.plan.outputs.start }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for offset in 12 37; do
+            check=$((START+offset*60))
+            delay=$((check-$(date +%s)))
+            if ((delay>0)); then sleep "$delay"; fi
+            if (($(date +%s)>check+600)); then continue; fi
+            stamp=$(date -u -d "@$check" +%FT%T.000Z)
+            gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/odds-refresh.yml/dispatches" \
+              -f ref=main -f 'inputs[trigger_mode]=missing_slot_check' -f "inputs[scheduled_at]=$stamp"
+          done
+      - name: Verify dispatch using read-only closeout
+        if: always() && steps.plan.outputs.audit == 'true'
+        env:
+          START: ${{ steps.plan.outputs.start }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if [ -n "$START" ]; then
+            delay=$((START+43*60-$(date +%s)))
+            if ((delay>0)); then sleep "$delay"; fi
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/vigscope-closeout.yml/dispatches" \
+            -f ref=main -f "inputs[scheduled_at]=$(date -u +%FT%T.000Z)"
