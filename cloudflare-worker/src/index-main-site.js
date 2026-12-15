@@ -127,7 +127,7 @@ export default {
     if (!token) throw Error("Missing GitHub recovery binding");
     const workflow = audit ? "vigscope-closeout.yml" : "odds-refresh.yml";
     const response = await fetch("https://api.github.com/repos/fhvsvzpmkw-design/-betting-edge-terminal/actions/workflows/"+workflow+"/dispatches", {
-      method: "POST", redirect: "error",
+      method: "POST", redirect: "manual",
       headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json",
         "Content-Type": "application/json", "User-Agent": "VigScope-Recovery" },
       body: JSON.stringify({ref:"main", inputs:audit?{scheduled_at:at.toISOString()}:{trigger_mode:"missing_slot_check",scheduled_at:at.toISOString()}})
