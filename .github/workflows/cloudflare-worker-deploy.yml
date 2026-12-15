@@ -29,7 +29,9 @@ jobs:
           node --check cloudflare-worker/src/index-main-site.js
           node tests/main-schedule.test.mjs
 
-      - name: Deploy Worker with retired odds timers removed
+          node --test tests/recovery-clock.test.mjs tests/slot-watchdog.test.mjs tests/odds-primary-entry.test.mjs
+
+      - name: Deploy Worker with guarded recovery checks
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -45,7 +47,9 @@ jobs:
           const health=await response.json();
           assert.equal(health.scheduler.mode,'report-owned');
           assert.equal(health.scheduler.scheduledDispatchEnabled,false);
-          console.log('LIVE ODDS CONFIGURATION: report tasks own collection; Cloudflare dispatch retired');
+          assert.deepEqual(health.scheduler.recoveryChecks?.minutesAfterReport,[12,37]);
+          assert.equal(health.scheduler.recoveryChecks.configured,true,'Missing recovery token binding');
+          console.log('Report-owned collection and post-report recovery binding verified');
           NODE
 
       - name: Verify live mutable-file cache policy

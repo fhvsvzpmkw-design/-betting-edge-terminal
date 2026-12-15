@@ -115,6 +115,22 @@ export default {
   },
 
   async scheduled(controller, env, ctx) {
-    return productionWorker.scheduled(controller, env, ctx);
+    // Only the two post-report check schedules can wake the guarded reservation path.
+    const at = new Date(controller.scheduledTime);
+    const h = at.getUTCHours(), m = at.getUTCMinutes();
+    const valid = (controller.cron === "12,37 15 * * *" && h === 15 && [12,37].includes(m)) ||
+      (controller.cron === "27,52 1,22 * * *" && [1,22].includes(h) && [27,52].includes(m));
+    const delay = Date.now() - at.getTime();
+    if (!valid || delay < 0 || delay > 10 * 60000) return { dispatched: false };
+    const token = String(env?.GITHUB_ACTIONS_TOKEN || "").trim();
+    if (!token) throw Error("Missing GitHub recovery binding");
+    const response = await fetch("https://api.github.com/repos/fhvsvzpmkw-design/-betting-edge-terminal/actions/workflows/odds-refresh.yml/dispatches", {
+      method: "POST", redirect: "error",
+      headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json",
+        "Content-Type": "application/json", "User-Agent": "VigScope-Recovery" },
+      body: JSON.stringify({ref:"main", inputs:{trigger_mode:"missing_slot_check",scheduled_at:at.toISOString()}})
+    });
+    if (!response.ok) throw Error("Recovery dispatch rejected: HTTP " + response.status);
+    return { dispatched: true };
   },
 };

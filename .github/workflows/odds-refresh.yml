@@ -18,9 +18,10 @@ on:
         type: choice
         options:
           - manual
+          - missing_slot_check
           - cloudflare_scheduled
       scheduled_at:
-        description: Retired Cloudflare envelope; nonempty values are rejected
+        description: UTC check time for missing_slot_check only
         required: false
         type: string
 
@@ -47,6 +48,9 @@ jobs:
             push|schedule)
               ;;
             workflow_dispatch)
+              if [ "$TRIGGER_MODE" = missing_slot_check ] && [ -n "$SCHEDULED_AT" ]; then
+                exit 0
+              fi
               if [ "${TRIGGER_MODE:-manual}" != "manual" ] || [ -n "${SCHEDULED_AT}" ]; then
                 echo "Retired automatic odds dispatch rejected. Scheduled report tasks own odds requests." >&2
                 exit 1
@@ -76,12 +80,17 @@ jobs:
       - name: Resolve permanent Main Betting Edge schedule
         id: schedule
         env:
+          CHECK_MODE: ${{ inputs.trigger_mode || '' }}
+          CHECK_TIME: ${{ inputs.scheduled_at || '' }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: |
           if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
             git cat-file -e "$GITHUB_SHA^{commit}" || git fetch --depth=1 origin "$GITHUB_SHA"
             node tools/odds-run-request.mjs resolve >> "$GITHUB_OUTPUT"
-          elif [ "$GITHUB_EVENT_NAME" = schedule ]; then
+          elif [ "$GITHUB_EVENT_NAME" = schedule ] || [ "$CHECK_MODE" = missing_slot_check ]; then
+            if [ "$CHECK_MODE" = missing_slot_check ]; then
+              node tools/verify-recovery-clock.mjs
+            fi
             node --test tests/slot-watchdog.test.mjs
             node tools/slot-watchdog.mjs >> "$GITHUB_OUTPUT"
           else
