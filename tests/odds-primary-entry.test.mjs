@@ -22,8 +22,8 @@ function shell(name){
 
 assert.match(workflow,/push:\n\s+branches: \[main\]\n\s+paths:\n\s+- data\/odds-run-request\.json/);
 assert.deepEqual([...workflow.matchAll(/^    - cron: '([^']+)'$/gm)].map(m=>m[1]),
-  ['50 14 * * *','5 22,1 * * *','7,32 15 * * *','22,47 22,1 * * *'],
-  'only active Vancouver pulses and their guarded recovery checks');
+  ['7,32 15 * * *','22,47 22,1 * * *'],
+  'task owns the first pull, only missed-request checks at +7 and +32 are scheduled');
 assert.match(workflow,/^  workflow_dispatch:/m,'explicit manual workflow runs remain available');
 const entryName='Accept report requests, bounded watchdog or explicit manual pulls';
 assert(workflow.indexOf(`- name: ${entryName}`)<workflow.indexOf('- name: Checkout main'),
@@ -61,7 +61,6 @@ assert.equal((resolver.match(/node tools\/odds-run-request\.mjs resolve/g)||[]).
   'push requests resolve their frozen request once');
 assert.doesNotMatch(step(resolveName),/cloudflare_scheduled|SCHEDULED_AT|TRIGGER_MODE/,
   'the resolver cannot reinterpret a manual dispatch as an automatic legacy pulse');
-assert(step(resolveName).includes("ODDS_CRON: ${{ github.event.schedule || '' }}"));
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'odds-primary-entry-'));
 try{
   const output=path.join(temp,'outputs');

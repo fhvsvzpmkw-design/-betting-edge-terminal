@@ -1,8 +1,8 @@
 # Default report-start odds workflow
 
-The three active report tasks and the scheduled collector share one attempt per slot through `data/odds-run-request.json` on `main`. This is the default entry point to the existing `Refresh Betting Edge odds` collector. Do not wait for a separate odds timer or a user to press Run workflow. Legacy Cloudflare scheduled dispatches are rejected before collection.
+Each active ChatGPT report task initiates its own odds collection through `data/odds-run-request.json` on `main`. This is the default entry point to the existing `Refresh Betting Edge odds` collector. Do not wait for a separate odds timer or a user to press Run workflow. Legacy Cloudflare scheduled dispatches are rejected before collection.
 
-Active reports are 08:00, 15:15 and 18:15 America/Vancouver. GitHub checks at the canonical pulse ten minutes before each report, then 7 and 32 minutes after report time. The report task still requests collection if unclaimed. Check main for an existing reservation, manual feed, receipt and active job first. Follow an existing reservation through collection and intake. Keep actual request, start, save and issue timestamps. Retired slots remain inactive.
+Active reports are 08:00, 15:15 and 18:15 America/Vancouver. The canonical pulse identifies the slot only. No scheduled collection runs at the pulse. The report task requests the pull on startup. GitHub checks for a missing request only 7 and 32 minutes after report time. Check main for an existing reservation, manual feed, receipt and active job first. Follow an existing reservation through collection and intake. Keep actual request, start, save and issue timestamps. Retired slots remain inactive.
 
 ## Default first step for each report
 
