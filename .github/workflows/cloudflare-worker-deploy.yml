@@ -41,6 +41,32 @@ jobs:
 
           node --test tests/recovery-clock.test.mjs tests/slot-watchdog.test.mjs tests/odds-primary-entry.test.mjs
 
+      - name: Prepare short-lived read-only closeout verification
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import {randomBytes,createHash} from 'node:crypto';
+          const nonce=randomBytes(32).toString('hex');
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/check-key',nonce,{mode:0o600});
+          const hash=createHash('SHA256').update(nonce).digest('hex');
+          const file='cloudflare-worker/src/index-main-site.js';
+          const source=fs.readFileSync(file,'utf8');
+          const probe=`
+              if(request.method==="GET" && request.headers.has("X-Verify-Closeout") && new URL(request.url).pathname==="/health" && Date.now()<${Date.now()+180000}) {
+                const key=request.headers.get("X-Verify-Closeout")||"";
+                const value=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(key))),x=>x.toString(16).padStart(2,"0")).join("");
+                if(value!=="${hash}")return new Response(null,{status:403});
+                const token=String(env.GITHUB_ACTIONS_TOKEN||env.GITHUB_PRIVATE_TOKEN||"").trim();
+                const r=await fetch("https://api.github.com/repos/fhvsvzpmkw-design/-betting-edge-terminal/actions/workflows/vigscope-closeout.yml/dispatches",{
+                  method:"POST",redirect:"error",headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json","Content-Type":"application/json","User-Agent":"VigScope-Recovery"},
+                  body:JSON.stringify({ref:"main",inputs:{scheduled_at:new Date().toISOString()}})
+                });
+                return new Response("Closeout status "+r.status,{headers:{"Cache-Control":"no-store"}});
+              }`;
+          fs.writeFileSync(file,source.replace('async fetch(request, env, ctx) {','async fetch(request, env, ctx) {'+probe));
+          NODE
+          node --check cloudflare-worker/src/index-main-site.js
+
       - name: Deploy Worker with guarded recovery checks
         uses: cloudflare/wrangler-action@v3
         with:
@@ -102,3 +128,15 @@ jobs:
           verify_url "https://vigwirelabs.com/data/pizza-plays.json" "Pizza Plays JSON"
           verify_url "https://vigwirelabs.com/runner.html" "runner.html"
           verify_url "https://vigwirelabs.com/assets/special-desks-ui.js" "special-desks-ui.js"
+
+      - name: Verify read-only closeout dispatch
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          await new Promise(r=>setTimeout(r,25000));
+          const response=await fetch('https://vigwirelabs.com/health?check='+process.env.GITHUB_SHA,{method:'GET',redirect:'error',headers:{'X-Verify-Closeout':fs.readFileSync(process.env.RUNNER_TEMP+'/check-key','utf8')}});
+          const result=await response.text();
+          if(!/^Closeout status [0-9]{3}$/.test(result))throw Error('Probe unavailable HTTP '+response.status+' bytes '+result.length);
+          console.log(result);
+          if(!result.startsWith('Closeout status 2'))throw Error('Verify Actions write permission');
+          NODE
