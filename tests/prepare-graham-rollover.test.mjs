@@ -141,3 +141,30 @@ test('final coverage selects one validated snapshot and never combines partial s
   put('complete',rows);
   assert.equal(readback().state,'COMPLETE');
 });
+
+test('Week 15 requires all Week 14 finals and carries ratings without claiming baseline or QB review',t=>{
+  const {root,out}=fixture(t,'2026-12-15T23:29:00Z');
+  const m=read(root,manifest);
+  m.week=14;
+  m.history.push({season:2026,week:13},{season:2026,week:14});
+  write(root,manifest,m);
+  for(const f of [board(14),season+'week-14-research-ledger.json',season+'week-15-schedule-facts-20261215.json'])
+    fs.copyFileSync(f,path.join(root,f));
+  write(root,season+'week-14-daily-market-ledger.json',{season:2026,week:14,games:[]});
+  assert.throws(()=>prepareGrahamRollover({root,out}),/HANDOFF/);
+  const finals=season+'week-14-final-facts-20261215T2326Z.json';
+  fs.copyFileSync(finals,path.join(root,finals));
+  const r=prepareGrahamRollover({root,out});
+  assert.deepEqual(r.weeks.map(w=>[w.week,w.missed,w.provisional]),[[15,0,16]]);
+  const b=read(out,board(15));
+  assert.equal(b.baselineStatus,'PENDING_TUESDAY_GRAHAM_BASELINE');
+  assert.equal(b.rolloverProvenance.completionFactsPath,finals);
+  for(const g of b.games){
+    assert.equal(g.weeklyRatingInput.sourceWeek,14);
+    assert.equal(g.weeklyRatingInput.targetWeek,15);
+    assert.equal(g.qbPerformanceStatus,'PENDING_PRODUCTION');
+    assert.equal(g.fairDecomposition.arithmeticVerified,true);
+  }
+  t.mock.timers.setTime(Date.parse('2026-12-18T01:15:00Z'));
+  assert.throws(()=>prepareGrahamRollover({root,out:out+'-late'}),/REQUIRE_CURRENT_FINAL_FACTS/);
+});
