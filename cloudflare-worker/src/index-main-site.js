@@ -123,8 +123,8 @@ export default {
       (controller.cron === "27,52 1,22 * * *" && [1,22].includes(h) && [27,52].includes(m));
     const delay = Date.now() - at.getTime();
     if (!valid || delay < 0 || delay > 10 * 60000) return { dispatched: false };
-    const token = String(env?.GITHUB_ACTIONS_TOKEN || env?.GITHUB_PRIVATE_TOKEN || "").trim();
-    if (!token) throw Error("Missing GitHub recovery binding");
+    const token = String(env?.GITHUB_ACTIONS_TOKEN || "").trim();
+    if (!token) return { dispatched: false, reason: "standby-only" };
     const workflow = audit ? "vigscope-closeout.yml" : "odds-refresh.yml";
     const response = await fetch("https://api.github.com/repos/fhvsvzpmkw-design/-betting-edge-terminal/actions/workflows/"+workflow+"/dispatches", {
       method: "POST", redirect: "manual",
