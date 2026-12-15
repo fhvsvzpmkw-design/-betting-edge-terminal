@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Isolated reconstruction of the two December 2026 slates. No clock override,
+// Isolated reconstruction of verified December 2026 slates. No clock override,
 // no activation, no QB assumptions and no read of market snapshots by this writer.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +18,7 @@ const H4=NFL+'/home-field/home-field-production-current.json', STATUS=NFL+'/home
 const season=2026;
 // These exact market-free schedules were reconciled to the NFL, including
 // venue and kickoff. A new schedule needs fresh verification before use.
-const schedules={13:'a66aa6323beda054a0156aa8bdbb146aa76638cc',14:'463b1b49bde0dca215ca389bf0406ad58431d80a'};
+const schedules={13:'a66aa6323beda054a0156aa8bdbb146aa76638cc',14:'463b1b49bde0dca215ca389bf0406ad58431d80a',15:'0e206804a3e82b7c4042044ae859542ea4bef5cb'};
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 const check=(ok,code)=>{if(!ok)throw Error('GRAHAM_PREPARE:'+code);};
 const identity=({gameKey,away,home,startTimePacific})=>({gameKey,away,home,startTimePacific});
@@ -34,7 +34,7 @@ function loadInputs(root,now){
   bind(GRAHAM_SCHEDULE_MANIFEST);
   const active=verifyGrahamIndependentPreflight({root});
   const manifest=read(active.manifestPath);
-  check(active.season===season&&[12,13].includes(active.week)&&manifest.week===active.week&&
+  check(active.season===season&&[12,13,14].includes(active.week)&&manifest.week===active.week&&
     manifest.rolloverPolicy?.maxAdvancePerRun===1&&manifest.history.at(-1).week===active.week,'ACTIVE_WEEK');
   const power=read(POWER), teams=new Map(power.teams.map(t=>[t.abbr,t]));
   check(power.season===season&&power.state==='ACTIVE_BASELINE'&&power.teams.length===32&&teams.size===32&&
@@ -64,7 +64,7 @@ function loadInputs(root,now){
     cadence:loadGrahamScheduleAuthority({root})};
 }
 
-function makeGame(g,ctx,schedulePath,finalKeys){
+function makeGame(g,ctx,schedulePath,finalKeys,week){
   const {now,teams,homeFieldProduction:h,power,sources}=ctx;
   check(teams.has(g.away)&&teams.has(g.home)&&g.venueClass==='DOMESTIC_HOME'&&
     g.locationState==='RESOLVED'&&g.venueEvidence.marketViewed===false&&
@@ -83,10 +83,10 @@ function makeGame(g,ctx,schedulePath,finalKeys){
   return {...g,status:'SCHEDULED',numberStatus:'PROVISIONAL_BASELINE_PENDING',informationStatus:'ROLLOVER_BASELINE_PENDING',
     grahamFairHome:roundHalf(exact),grahamExactFairHome:exact,grahamAsOf:now,priorGrahamFairHome:null,neutralBaseHome,
     ratingCarryForward:{awayRating,homeRating,...authority},
-    weeklyRatingInput:{state:'PENDING_SOURCE_WEEK_13_LEARNING',sourceWeek:13,targetWeek:14,
+    weeklyRatingInput:{state:'PENDING_SOURCE_WEEK_'+(week-1)+'_LEARNING',sourceWeek:week-1,targetWeek:week,
       awayCurrentRating:awayRating,homeCurrentRating:homeRating,awayUpdateState:'CARRIED_CURRENT_LEDGER',
       homeUpdateState:'CARRIED_CURRENT_LEDGER',blockedTeams:[],appliedToFair:true,
-      applicationStatus:'CARRIED_BASE_VERIFIED_PENDING_SOURCE_WEEK_13_LEARNING',sourceBlobSha:sources[POWER],marketViewed:false},
+      applicationStatus:'CARRIED_BASE_VERIFIED_PENDING_SOURCE_WEEK_'+(week-1)+'_LEARNING',sourceBlobSha:sources[POWER],marketViewed:false},
     adjustments:[{type:'HOME_FIELD',pointsToHomeSpread,homeLocationAdvantagePoints:h.domesticHomeAdvantagePoints,
       homeFieldProductionId:h.productionId,calibrationId:h.calibrationId,venueClass:g.venueClass,effectiveAt:now,
       reason:'Governed H4 domestic home-location baseline.',sourceRefs:[H4,STATUS],marketViewed:false}],
@@ -102,26 +102,27 @@ function proposal(ctx,prior){
   const {root,read,sources,power,staging,now,homeFieldProduction,cadence,policy}=ctx;
   const week=prior.week+1,paths=grahamWeekPaths(season,week,{root});
   for(const file of Object.values(paths.absolute))check(!fs.existsSync(file),'EXISTING_TARGET:'+file);
-  if(prior.week===13){
-    const previous=read(NFL+'/2026/week-13-schedule-facts-20261213.json');
-    check(sources[NFL+'/2026/week-13-schedule-facts-20261213.json']===schedules[13]&&
+  if(prior.week===13||prior.week===14){
+    const previous=read(NFL+'/2026/week-'+prior.week+'-schedule-facts-20261213.json');
+    check(sources[NFL+'/2026/week-'+prior.week+'-schedule-facts-20261213.json']===schedules[prior.week]&&
       JSON.stringify(previous.games.map(identity))===JSON.stringify(prior.games.map(identity)),'PRIOR_SCHEDULE');
   }
   const activeFinals=loadFinalSlate({root,board:prior,effectiveAt:now});
   const handoff=rolloverLearningHandoff({active:{season,week:prior.week},board:prior,power,staging,activeFinals,effectiveAt:now});
   check(handoff.state==='COMPLETE'&&handoff.historicalLearning.publicationVerified,'HANDOFF:'+prior.week);
   read(activeFinals.path);
-  const prefix=NFL+'/'+season+'/week-'+week, schedulePath=prefix+'-schedule-facts-20261213.json';
-  const schedule=read(schedulePath),facts=read(prefix+'-final-facts-20261213.json');
+  const prefix=NFL+'/'+season+'/week-'+week, schedulePath=prefix+'-schedule-facts-'+(week===15?'20261215':'20261213')+'.json';
+  const schedule=read(schedulePath),facts=week===15?null:read(prefix+'-final-facts-20261213.json');
   check(sources[schedulePath]===schedules[week]&&Date.parse(schedule.verifiedAt)<=Date.parse(now),'SCHEDULE_BINDING');
   const venue=schedule.venueClassification;
   ctx.bind(venue.snapshotPath);
   ctx.bind(venue.policyPath);
   check(sources[venue.snapshotPath]===venue.snapshotBlobSha&&sources[venue.policyPath]===venue.policyBlobSha,'VENUE_SOURCE_CHANGED');
-  const finalKeys=new Set(facts.weeks[0].games.map(g=>g.gameKey));
+  const finalKeys=new Set(facts?.weeks[0].games.map(g=>g.gameKey));
   const finalGames=schedule.games.filter(g=>finalKeys.has(g.gameKey));
-  check(verifyFinalSlate({board:{season,week,games:finalGames},facts,effectiveAt:now}).state==='COMPLETE','FINAL_IDENTITY');
-  const games=schedule.games.map(g=>makeGame(g,ctx,schedulePath,finalKeys));
+  if(!facts)check(schedule.games.every(g=>Date.parse(g.startTimePacific)>Date.parse(now)),'REQUIRE_CURRENT_FINAL_FACTS');
+  else check(verifyFinalSlate({board:{season,week,games:finalGames},facts,effectiveAt:now}).state==='COMPLETE','FINAL_IDENTITY');
+  const games=schedule.games.map(g=>makeGame(g,ctx,schedulePath,finalKeys,week));
   const closed=finalGames.length===games.length;
   check(week!==13||closed,'INCOMPLETE_MISSED_WEEK');
   const common={schema:1,publication:'THE PRIVATE LINE',timezone:'America/Vancouver',season,week,
