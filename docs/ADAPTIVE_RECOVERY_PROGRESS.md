@@ -21,3 +21,9 @@ Updated 2026-12-14 UTC. Partial. See [baseline evidence](ADAPTIVE_RECOVERY_2026-
 ## Next action
 
 Do not reactivate Week 14. Check latest follow-up jobs 49209127000 and 49209126976 and the current terminal before retrying. Recover BUF-GB and PIT-JAX only after verified final scores, preserving the partial snapshots. Check current research runtime and pursue the missing current baseline with the existing Graham writer. Keep historical weekly learning separate. Week 7 learning is still 7/14, with seven cases awaiting supported evidence. Never turn missed starts into issued numbers. For report production verify first eligible receipt, unissued checkpoint, reviews and actual public readback. Prioritize incomplete live production over repeat audits.
+
+## December 14 Vancouver scheduled failures
+
+All seven scheduled starts across the five tasks failed in under four seconds per automation history. Six started more than an hour late. The scheduler returned generic failures only. Cause unknown. Independently verified Morning receipt and 11:06:40 issue. Main and Late lack receipts and issues at the evening check. The latest saved feed was collected at 09:02 Vancouver. Do not retry expired pulls or backfill. Verify Graham and Results outputs separately at their next starts.
+
+Late retains 18:15 with the approved 19:15 recovery check starting December 15. New intake rejects populated stale odds before research in 2b8a3de with boundary tests in 4e4afc6. Five local tests passed. Shared cross-task checks added in e8e5adc. Next successful session should report any new failures, verify current acquisition and delivery, and distinguish scheduler startup from actual repository outcomes. Live scheduling and independent backup remain unverified.
