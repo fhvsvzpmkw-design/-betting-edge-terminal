@@ -19,7 +19,7 @@ test('only post-report wakes reach the guarded workflow, including next UTC day'
       await worker.scheduled({...event,scheduledTime:scheduledTime-60000},env);
       assert.equal(calls.length,before);
       await assert.rejects(worker.scheduled(event,{}),/binding/);
-      await worker.scheduled(event,env);
+      await worker.scheduled(event,minute===12?{GITHUB_PRIVATE_TOKEN:'test-only'}:env);
       assert.equal(calls.length,before+1);
       const {url,body}=calls.at(-1);
       assert.match(url,/odds-refresh.yml\/dispatches$/);
@@ -31,9 +31,19 @@ test('only post-report wakes reach the guarded workflow, including next UTC day'
       assert.equal(lane.canonicalSlot,slot);
       for(const offset of [-1,16*60000,24*3600000])assert.throws(()=>verify(at,new Date(scheduledTime+offset)));
       clock.mock.mockImplementation(()=>scheduledTime+11*60000);
-      await worker.scheduled(event,env);
+      await worker.scheduled(event,minute===12?{GITHUB_PRIVATE_TOKEN:'test-only'}:env);
       assert.equal(calls.length,before+1);
     }
   }
   assert.throws(()=>verify('bad'));
+});
+test('closeout can only dispatch the read-only workflow',async t=>{
+  const scheduledTime=Date.parse('2026-12-15T02:58:00Z');
+  t.mock.method(Date,'now',()=>scheduledTime);
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async(url,req)=>{calls.push({url,body:JSON.parse(req.body)});return {ok:true}});
+  await worker.scheduled({scheduledTime,cron:'58 2 * * *'},{GITHUB_PRIVATE_TOKEN:'test-only'});
+  assert.equal(calls.length,1);
+  assert.match(calls[0].url,/vigscope-closeout.yml\/dispatches$/);
+  assert.deepEqual(Object.keys(calls[0].body.inputs),['scheduled_at']);
 });

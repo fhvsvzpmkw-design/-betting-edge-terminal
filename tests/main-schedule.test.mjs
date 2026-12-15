@@ -75,7 +75,7 @@ for(const source of [worker,oddsWorkflow]){
   assert(!source.includes('schedule-profiles.json'),'runtime schedulers must not read seasonal profiles');
   assert(!source.includes('schedule-state.json'),'runtime schedulers must not read retired selection state');
 }
-assert.deepEqual(JSON.parse(wrangler).triggers.crons,["12,37 15 * * *", "27,52 1,22 * * *"],'only post-report recovery checks are enabled');
+assert.deepEqual(JSON.parse(wrangler).triggers.crons,["12,37 15 * * *", "27,52 1,22 * * *", "58 2 * * *"],'only post-report recovery checks are enabled');
 assert(oddsWorkflow.includes('node tools/main-schedule.mjs resolve-workflow'),'odds workflow must use the Main schedule resolver');
 
 // Execute the deployed Worker: a late legacy timer cannot issue a request,

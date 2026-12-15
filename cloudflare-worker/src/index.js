@@ -316,7 +316,7 @@ export default {
               scheduledDispatchEnabled: false,
               requestPath: "data/odds-run-request.json",
               source: "three report tasks; data/main-schedule.json",
-              recoveryChecks: { minutesAfterReport: [12,37], configured: Boolean(String(env?.GITHUB_ACTIONS_TOKEN || "").trim()) },
+              recoveryChecks: { minutesAfterReport: [12,37], configured: Boolean(String(env?.GITHUB_ACTIONS_TOKEN || env?.GITHUB_PRIVATE_TOKEN || "").trim()) },
             },
           },
           { headers: { "Cache-Control": "no-store" } },

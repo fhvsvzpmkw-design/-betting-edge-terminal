@@ -1,0 +1,43 @@
+name: VigScope independent closeout
+on:
+  workflow_dispatch:
+    inputs:
+      scheduled_at:
+        required: true
+        type: string
+        description: Cloudflare closeout UTC timestamp
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /run-history.json
+            /data/odds-pull-receipts/
+      - name: Check delivery independently of report sessions
+        env:
+          CHECK_AT: ${{ inputs.scheduled_at }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const at=Date.parse(process.env.CHECK_AT);
+          if(!Number.isFinite(at)||at>Date.now()||Date.now()-at>3600000)throw Error('Invalid closeout time');
+          const date=new Date(at-7*3600000).toISOString().slice(0,10);
+          const file='data/odds-pull-receipts/'+date+'.json';
+          const receipts=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)).slots:{};
+          const {runs}=JSON.parse(fs.readFileSync('run-history.json'));
+          for(const [id,slot,time] of [[2,'main','08:00'],[4,'evening','15:15'],[5,'late','18:15']]){
+            const issue=runs.some(r=>r.date===date&&r.slot===slot);
+            const collected=Boolean(receipts[id]?.feedBlobSha);
+            const status=date+' '+time+' Vancouver | receipt '+collected+' | issued '+issue;
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'- '+status+'\n');
+            if(!collected&&!issue){console.error('::error::'+status+' — check acquisition');process.exitCode=1}
+            else if(!issue)console.log('::warning::'+status+' — verify empty slate or unfinished review');
+          }
+          JS
