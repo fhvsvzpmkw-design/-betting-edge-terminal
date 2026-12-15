@@ -16,6 +16,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/graham-independent-readback.mjs
+            /tools/graham-active-week.mjs
+            /tests/graham-independent-readback.test.mjs
+            /data/walters/nfl/active-week.json
+            /data/walters/nfl/current-week-terminal.json
+            /data/walters/nfl/*/week-*-current-numbers.json
       - uses: actions/setup-node@v4
         with:
           node-version: '24'

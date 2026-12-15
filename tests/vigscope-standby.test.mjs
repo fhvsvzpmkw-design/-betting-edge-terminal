@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {verify} from '../tools/verify-recovery-clock.mjs';
+
+const yaml=fs.readFileSync('.github/workflows/vigscope-standby.yml','utf8');
+const [plan,wake]=yaml.split('        run: |\n').slice(1,3).map(block=>
+  block.split('\n      - name:')[0].replace(/^          /gm,''));
+const schedules=Array.from(yaml.matchAll(/cron: '([^']+)'/g),m=>m[1]);
+function run(script,epoch,env){
+  // Reproduce runner UTC date on both sides of midnight without a network call.
+  const day=new Date(epoch*1000).toISOString().slice(0,10);
+  return spawnSync('bash',['-c',script.replaceAll('>> "$GITHUB_OUTPUT"','').replaceAll('today ',day+' ')
+    .replaceAll('$(date -u +%s)',String(epoch)).replaceAll('$(date +%s)',String(epoch))],
+    {env:{PATH:process.env.PATH,GITHUB_REPOSITORY:'example/fixture',...env},encoding:'utf8'});
+}
+test('standby clock binds the intended report before or after midnight and rejects expired starts',()=>{
+  for(const [i,time] of ['15:00','22:15','01:15'].entries()){
+    const at='2026-12-16T'+time+'Z',start=Date.parse(at)/1000;
+    for(const delta of [-118,-55,0,15,47,48]){
+      for(const event of ['schedule','push']){
+        const result=run(plan,start+delta*60,{GITHUB_EVENT_NAME:event,SCHEDULE:schedules[i],MESSAGE:'Arm standby '+at});
+        if(delta>47){assert.equal(result.status,1);continue;}
+        assert.equal(result.status,0,result.stderr);
+        assert.ok(result.stdout.includes('start='+start));
+        assert.equal(result.stdout.includes('audit=true'),i===2);
+      }
+    }
+    const plain=run(plan,start,{GITHUB_EVENT_NAME:'push',MESSAGE:'Routine maintenance'});
+    assert.doesNotMatch(plain.stdout,/start=/);
+    const mock='sleep(){ :; }\ngh(){ echo "$@"; }\n';
+    const output=run(mock+wake,start,{START:String(start)});
+    assert.equal(output.status,0,output.stderr);
+    const calls=output.stdout.trim().split('\n');
+    assert.equal(calls.length,2);
+    for(const [n,offset] of [12,37].entries()){
+      const stamp=new Date((start+offset*60)*1000).toISOString();
+      assert.ok(calls[n].includes('inputs[scheduled_at]='+stamp));
+      assert.ok(calls[n].includes('inputs[trigger_mode]=missing_slot_check'));
+      assert.equal(verify(stamp,new Date(stamp)).canonicalSlot,[2,4,5][i]);
+    }
+  }
+});
