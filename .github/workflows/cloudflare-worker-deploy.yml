@@ -63,7 +63,7 @@ jobs:
                 });
                 return new Response("Closeout status "+r.status,{headers:{"Cache-Control":"no-store"}});
               }`;
-          fs.writeFileSync(file,source.replace('async fetch(request, env, ctx) {','      - name: Deploy Worker with guarded recovery checks'+probe));
+          fs.writeFileSync(file,source.replace('async fetch(request, env, ctx) {','async fetch(request, env, ctx) {'+probe));
           NODE
           node --check cloudflare-worker/src/index-main-site.js
 
