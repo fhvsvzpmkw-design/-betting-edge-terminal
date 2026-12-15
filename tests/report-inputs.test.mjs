@@ -52,6 +52,13 @@ try {
   // A projection may inspect stale inputs but must never label them as cleared.
   const stale = buildReportInputs({...options,at:'2026-09-27T12:00:00-07:00'});
   assert.ok(stale.feed.ageMinutesAtReport > 75);
+  assert.equal(stale.acquisition.state, 'STALE_FEED');
+  assert.equal(stale.acquisition.availableSelections, 0);
+  assert.ok(stale.acquisition.snapshotSelections > 0);
+  const boundary = '2026-09-27T17:40:00.000Z';
+  assert.equal(buildReportInputs({...options,at:boundary}).acquisition.state,'PRICES_AVAILABLE');
+  assert.equal(buildReportInputs({...options,at:'2026-09-27T17:40:00.001Z'}).acquisition.state,'STALE_FEED');
+  assert.equal(buildReportInputs({...options,at:'2026-09-27T16:24:59.999Z'}).acquisition.state,'FUTURE_FEED');
   assert.equal(stale.validationState, 'NOT_RUN');
   const finished = buildReportInputs({...options,at:'2026-09-27T14:00:00-07:00'});
   assert.equal(finished.counts.events, 0, 'started events leave inventory');
