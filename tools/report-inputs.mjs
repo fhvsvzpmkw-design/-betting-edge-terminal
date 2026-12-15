@@ -72,9 +72,18 @@ export function buildReportInputs({root = process.cwd(), at, reportTime, eventId
   const sidecar={};
   bindIntelligence({root,report,sidecar,feed:feed.value,universe:inventory});
   const intelligence=buildGameIntelligence({report,sidecar,feed:feed.value,universe:inventory,observer:observer.value});
-  const acquisition=inspectPrimaryFeedHealth(report,feed.value,inventory.selections.length);
+  const diagnostics=inspectPrimaryFeedHealth(report,feed.value,inventory.selections.length);
+  // This projection is for new intake only. Saved runs retain their original acceptance clock.
+  const ageMinutesAtReport=(Date.parse(at)-Date.parse(report.feedGeneratedAt))/60000;
+  const clockError=!Number.isFinite(ageMinutesAtReport)?'INVALID_FEED_TIME':
+    ageMinutesAtReport<0?'FUTURE_FEED':ageMinutesAtReport>75?'STALE_FEED':null;
+  const acquisition=clockError?{...diagnostics,state:clockError,availableSelections:0,
+    snapshotSelections:diagnostics.availableSelections,
+    instruction:'Snapshot counts are diagnostic only. Check existing receipts and accepted drafts before requesting eligible fresh odds. Never use these prices for new intake.'}:diagnostics;
   const prior=Date.parse(at)>=Date.parse(SLATE_FOCUSED_FROM)?loadGameAssessments(root,report):null;
-  const workload=prior?buildSlateWorkload({report,events,inventory,inputs:sidecar.gameIntelligenceInputs,observer:observer.value,previous:prior.assessments,acquisition}):null;
+  const workload=clockError&&prior?{schema:1,mode:'SLATE_FOCUSED_WORKLOAD',decisionAuthority:false,
+    state:'SLATE_UNVERIFIED',games:events.length,pricedGames:0,counts:{},assessments:[],
+    staffing:{initialWorkers:0,routineWorkers:0,maxTargetedWorkers:0},instruction:acquisition.instruction}:prior?buildSlateWorkload({report,events,inventory,inputs:sidecar.gameIntelligenceInputs,observer:observer.value,previous:prior.assessments,acquisition}):null;
   return {
     schema: 1, kind: 'REPORT_INPUT_PROJECTION', decisionAuthority: false,
     validationState: 'NOT_RUN',
@@ -85,7 +94,7 @@ export function buildReportInputs({root = process.cwd(), at, reportTime, eventId
     pinnacleCoverage:buildPinnacleInputCoverage(report,inventory,observer.value,{eventId}),
     acquisition,
     feed: {generatedAt: feed.value.generatedAt,
-      ageMinutesAtReport: (Date.parse(at) - Date.parse(feed.value.generatedAt)) / 60000,
+      ageMinutesAtReport,
       scheduleMeta: feed.value.scheduleMeta ?? null},
     counts: {events: events.length, available: inventory.selections.length,
       unavailable: inventory.limitations.size,
