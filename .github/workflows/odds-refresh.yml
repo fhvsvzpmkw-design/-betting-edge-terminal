@@ -67,6 +67,19 @@ jobs:
         with:
           ref: main
           fetch-depth: 1
+          # Keep request resolution inside the ten-minute window on large histories.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /tests/slot-watchdog.test.mjs
+            /core/pinnacle-sharp-benchmark-v1.4.json
+            /run-history.json
+            /data/main-schedule.json
+            /data/crypto-fight-watch.json
+            /data/live-odds*.json
+            /data/odds-run-request.json
+            /data/odds-pull-receipts/
+            /data/oddspapi-*.json
 
       - name: Set up the current timezone-aware Node runtime
         uses: actions/setup-node@v4
