@@ -45,6 +45,7 @@ const snapshotAgeMinutes=Math.round((+end-Date.parse(feed.generatedAt))/60000);
 const summary={rehearsal,walkForward:walkForward(board,result.records),benchmarkSides:coverage.reduce((n,p)=>n+p.benchmarkSides,0),games:coverage.length,ready,snapshotAgeMinutes,
  pairedMoneylines:coverage.filter(p=>p.forecasts===2).length,
  confirmedGoalies:coverage.flatMap(p=>p.goalies).filter(x=>x.endsWith('(confirmed)')).length,
+ nbaLineups:plan.filter(p=>p.facts.some(f=>f.url.startsWith('https://www.rotowire.com/'))).length,
  personnelPending:coverage.filter(p=>p.unconfirmed.includes('personnel')||p.missing.includes('personnel')).length};
 console.log(JSON.stringify({...summary,coverage,errors,observations:observations.length,publicationState:'RESEARCH_ONLY',feedGeneratedAt:feed.generatedAt},null,2));
 if(!rehearsal||rehearsal.PENDING_REVIEW||!coverage.length||ready!==coverage.length||errors.length)process.exitCode=1;
