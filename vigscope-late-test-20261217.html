@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>VigScope | Late test · Dec 17</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#020906;color:#e2f7ed;--cyan:#5ee8ff;--green:#56ffa1;--white:#eefdf8;--line:#284c3c;--yellow:#ffd96c;--panel:#071911;--muted:#9bb6aa;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}main{max-width:940px;margin:0 auto;padding:24px 18px}header,footer,.strip{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}header{font-size:13px;font-weight:bold;letter-spacing:1px;color:var(--green);border-bottom:1px solid var(--line);padding-bottom:15px}mark{background:#302709;color:var(--yellow);padding:4px 9px;border:1px solid #735d21;font-size:11px}h1{font:700 clamp(25px,4vw,40px)/1.15 system-ui;letter-spacing:-1px;margin:17px 0 6px}p{color:var(--muted);margin:6px 0 17px;font:15px/1.5 system-ui}footer{color:var(--muted);border-top:1px solid var(--line);padding:14px 0;margin-top:20px;font-size:11px}h2{color:var(--cyan);font-size:14px;letter-spacing:1px;margin:24px 0 8px}section{margin:15px 0}a{color:var(--green)}.strip{border:1px solid var(--line);padding:12px 16px;background:var(--panel);font-size:12px}.strip b{color:var(--green)}.eyebrow{font-size:12px;margin-top:23px;color:var(--cyan)}.runnerMeterHelp{font:13px/1.4 system-ui;color:var(--muted);padding:6px}main .instrumentConf{font-size:10px}main .instrumentLabel,main .instrument:last-child .instrumentLabel{font-size:12px}main .instrument{padding:14px 8px}main .instrument svg{max-height:115px}
+<style>:root{--bg:#030811;--panel:#071321;--panel2:#091a2a;--cyan:#39e7ff;--green:#58ff88;--yellow:#ffe96b;--mag:#ff4fd8;--red:#ff6178;--text:#d9f6ff;--muted:#7ea0ad;--line:#16445a;--blue:#2f84ff}*{box-sizing:border-box}body{margin:0;background:#01040a;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.term{max-width:1500px;margin:0 auto;background:var(--bg);min-height:100vh;border-left:2px solid var(--cyan);border-right:2px solid var(--cyan);box-shadow:0 0 40px #00c8ff18;position:relative}.term:after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff05 0,#ffffff05 1px,transparent 1px,transparent 4px);opacity:.22}.pad{padding:12px}.top{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--cyan);padding:13px}.title{color:var(--cyan);font-weight:900;letter-spacing:.08em;font-size:clamp(17px,2vw,25px)}.small{font-size:12px}.muted{color:var(--muted)}.g{color:var(--green)}.y{color:var(--yellow)}.c{color:var(--cyan)}.m{color:var(--mag)}.r{color:var(--red)}.grid{display:grid;gap:8px}.stats{grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--line);padding:8px}.stat,.box{background:var(--panel);border:1px solid var(--line);padding:10px}.stat b{font-size:17px}.key{color:var(--muted);font-size:10px;letter-spacing:.09em;text-transform:uppercase}
+  #runnerLive{margin-top:8px;border:2px solid var(--green);background:#031009;padding:12px}
+  .stats{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  .stats .stat:nth-child(3),.stats .stat:nth-child(4){display:none!important}
+  .runnerHead{display:grid;grid-template-columns:1fr;gap:8px;align-items:stretch}
+  .runnerTitle{font-size:clamp(18px,2.4vw,27px);font-weight:950;letter-spacing:.06em;line-height:1.1;color:var(--cyan);text-shadow:0 0 7px rgba(0,220,255,.16)}
+  .runnerFresh{font-size:10px;border:1px solid var(--green);color:var(--green);padding:5px 7px;display:grid;grid-template-columns:1fr;gap:3px;text-align:center;line-height:1.35}
+  .feedMeta,.marketStateLabel{display:block}
+  .marketStateLabel{order:1;white-space:nowrap}
+  .feedMeta{order:2}
+  .runnerHeadRight{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;width:100%;flex:none}
   .instrumentCluster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;align-items:stretch}
   .instrument{min-width:0;min-height:134px;height:auto;border:1px solid #456e50;background:repeating-linear-gradient(0deg,rgba(0,255,135,.018) 0,rgba(0,255,135,.018) 1px,transparent 1px,transparent 3px),linear-gradient(180deg,#020d09 0%,#010806 100%);padding:7px 6px 7px;box-sizing:border-box;text-align:center;overflow:hidden;box-shadow:inset 0 0 20px rgba(0,255,135,.075),inset 0 0 0 1px rgba(170,255,205,.025)}
   .instrumentLabel{font-size:10px;font-weight:950;letter-spacing:.07em;color:var(--green);white-space:nowrap;margin-bottom:1px;text-shadow:0 0 6px rgba(0,255,135,.18)}
@@ -15,11 +24,558 @@
   .instrumentBand.pressure{grid-template-columns:repeat(3,1fr)}
   .instrumentBand.agreement{grid-template-columns:repeat(4,1fr)}
   .instrumentConf{font-size:6px;color:var(--muted);margin-top:5px;white-space:nowrap}
-  .gaugeNeedle{transform-origin:80px 72px;transition:transform .55s cubic-bezier(.22,.8,.25,1)}.g{color:#56ffa1}.y{color:#ffd96c}.r{color:#ff5566}main .instrumentConf{white-space:normal}main .instrument svg{height:110px}main .instrumentScale{font-size:10px;max-width:185px;margin:auto}@media(max-width:760px){.instrumentCluster{grid-template-columns:1fr}}   .runnerCard{border:2px solid var(--cyan);padding:13px;background:var(--panel);margin-top:10px}
-  .runnerTop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}.runnerCard{border-color:#285844;border-width:1px}.runnerCard .strip{padding:0 0 8px;color:var(--yellow);border:none}.row{display:grid;grid-template-columns:1fr 15% 20% 20%;align-items:center;text-align:right;border-top:1px solid var(--line);padding:8px 0;font-size:13px}.row :first-child{text-align:left}.row b,.note b{color:var(--green)}.row strong{font:650 16px system-ui;overflow-wrap:anywhere}.small{color:var(--muted);font-size:11px}summary{cursor:pointer;color:var(--cyan);padding:10px 0 2px;border-top:1px solid var(--line);text-transform:uppercase;font-weight:bold;font-size:12px}.note{font-size:13px;margin:5px 0}details p{margin:10px 0}label{cursor:pointer;margin-right:10px}input{accent-color:#56ffa1}#nhl:checked~.NBA,#nba:checked~.NHL{display:none}@media(max-width:480px){.row strong{font-size:13px}.row{font-size:11px}main{padding:16px 10px}.runnerCard{padding:10px}.note{font-size:12px}}</style></head><body><main><header>VIGSCOPE &nbsp;/&nbsp; LATE <mark>TEST RUN · UNGRADED</mark></header>
-<div class="eyebrow">THU, DEC 17, 2026 &nbsp; · &nbsp; 7:47 PM VANCOUVER</div>
-<h1>Friday, December 18</h1><p>Thursday evening snapshot · 11 NBA and 7 NHL games. Prices may change before Friday’s 6:00 AM check.</p>
-<div class="strip"><span>Prices &nbsp;<b>Pinnacle</b></span><span>Feed &nbsp;<b>OddsPapi</b></span><span>Markets &nbsp;<b>54</b></span></div>
-<h2>REPORT METERS</h2><section id="meters"><div class="instrumentCluster"><div class="instrument" data-meter-measured="false" data-meter-value="0" data-meter-display-value="0"><div class="instrumentLabel">MARKET HEAT</div><div class="instrumentScale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><svg viewBox="0 0 160 88" aria-label="MARKET HEAT 0 NO DATA — parked display, unmeasured"><path d="M 24.84 54.08 A 58 58 0 0 1 40.30 29.72" fill="none" stroke="#00ff78" stroke-width="7" stroke-linecap="butt"></path><path d="M 40.30 29.72 A 58 58 0 0 1 65.58 15.82" fill="none" stroke="#a9d92e" stroke-width="7" stroke-linecap="butt"></path><path d="M 65.58 15.82 A 58 58 0 0 1 94.42 15.82" fill="none" stroke="#ffd43b" stroke-width="7" stroke-linecap="butt"></path><path d="M 94.42 15.82 A 58 58 0 0 1 119.70 29.72" fill="none" stroke="#ff7a2f" stroke-width="7" stroke-linecap="butt"></path><path d="M 119.70 29.72 A 58 58 0 0 1 135.16 54.08" fill="none" stroke="#ff334f" stroke-width="7" stroke-linecap="butt"></path><line x1="34.34928721783263" y1="57.16718427000252" x2="28.64294812006171" y2="55.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="38.430780618346944" y1="48" x2="33.23462819564031" y2="45" stroke="#718178" stroke-width=".8"></line><line x1="44.32904837708508" y1="39.8817308947748" x2="39.870179424220716" y2="35.86694725662165" stroke="#718178" stroke-width=".8"></line><line x1="51.78630788996129" y1="33.16718427000252" x2="48.25959637620646" y2="28.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="60.47664113236159" y1="28.149818033155157" x2="58.03622127390679" y2="22.668545287299544" stroke="#718178" stroke-width=".8"></line><line x1="70.02023884074757" y1="25.048915164777327" x2="68.77276869584101" y2="19.180029560374493" stroke="#718178" stroke-width=".8"></line><line x1="80" y1="24" x2="80" y2="18" stroke="#d8d59a" stroke-width="1.4"></line><line x1="89.97976115925246" y1="25.048915164777334" x2="91.227231304159" y2="19.1800295603745" stroke="#718178" stroke-width=".8"></line><line x1="99.52335886763841" y1="28.149818033155157" x2="101.96377872609321" y2="22.66854528729955" stroke="#718178" stroke-width=".8"></line><line x1="108.2136921100387" y1="33.16718427000252" x2="111.74040362379355" y2="28.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="115.67095162291493" y1="39.881730894774805" x2="120.12982057577929" y2="35.86694725662166" stroke="#718178" stroke-width=".8"></line><line x1="121.56921938165306" y1="48" x2="126.76537180435969" y2="45" stroke="#718178" stroke-width=".8"></line><line x1="125.65071278216737" y1="57.16718427000252" x2="131.3570518799383" y2="55.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><g class="gaugeNeedle" style="transform:rotate(-72deg)"><line x1="80" y1="72" x2="80" y2="27" stroke="#f4fff9" stroke-width="2.2"></line><circle cx="80" cy="72" r="4" fill="#f4fff9"></circle></g></svg><div class="instrumentRead"><b>0</b>NO DATA</div><div class="instrumentBand heat"><span class="g">DORM</span><span class="g">QUIET</span><span class="y">FORM</span><span class="y">ACTIVE</span><span class="y">PRESS</span><span class="r">HOT</span><span class="r">EXTREME</span></div><div class="instrumentConf">PARKED • CONF 0%</div><div class="runnerMeterHelp">How actively prices are moving.</div></div><div class="instrument" title="No BET, LEAN or WAIT selection supplies a direction." data-meter-measured="false" data-meter-value="50" data-meter-display-value="50" data-meter-reason="NO_DIRECTIONAL_REFERENCE"><div class="instrumentLabel">PRICE PRESSURE</div><div class="instrumentScale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><svg viewBox="0 0 160 88" aria-label="PRICE PRESSURE 50 NO DIRECTION — parked display, unmeasured"><path d="M 24.84 54.08 A 58 58 0 0 1 40.30 29.72" fill="none" stroke="#ff334f" stroke-width="7" stroke-linecap="butt"></path><path d="M 40.30 29.72 A 58 58 0 0 1 65.58 15.82" fill="none" stroke="#ff6b35" stroke-width="7" stroke-linecap="butt"></path><path d="M 65.58 15.82 A 58 58 0 0 1 94.42 15.82" fill="none" stroke="#ffd43b" stroke-width="7" stroke-linecap="butt"></path><path d="M 94.42 15.82 A 58 58 0 0 1 119.70 29.72" fill="none" stroke="#a9d92e" stroke-width="7" stroke-linecap="butt"></path><path d="M 119.70 29.72 A 58 58 0 0 1 135.16 54.08" fill="none" stroke="#00ff78" stroke-width="7" stroke-linecap="butt"></path><line x1="34.34928721783263" y1="57.16718427000252" x2="28.64294812006171" y2="55.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="38.430780618346944" y1="48" x2="33.23462819564031" y2="45" stroke="#718178" stroke-width=".8"></line><line x1="44.32904837708508" y1="39.8817308947748" x2="39.870179424220716" y2="35.86694725662165" stroke="#718178" stroke-width=".8"></line><line x1="51.78630788996129" y1="33.16718427000252" x2="48.25959637620646" y2="28.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="60.47664113236159" y1="28.149818033155157" x2="58.03622127390679" y2="22.668545287299544" stroke="#718178" stroke-width=".8"></line><line x1="70.02023884074757" y1="25.048915164777327" x2="68.77276869584101" y2="19.180029560374493" stroke="#718178" stroke-width=".8"></line><line x1="80" y1="24" x2="80" y2="18" stroke="#d8d59a" stroke-width="1.4"></line><line x1="89.97976115925246" y1="25.048915164777334" x2="91.227231304159" y2="19.1800295603745" stroke="#718178" stroke-width=".8"></line><line x1="99.52335886763841" y1="28.149818033155157" x2="101.96377872609321" y2="22.66854528729955" stroke="#718178" stroke-width=".8"></line><line x1="108.2136921100387" y1="33.16718427000252" x2="111.74040362379355" y2="28.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="115.67095162291493" y1="39.881730894774805" x2="120.12982057577929" y2="35.86694725662166" stroke="#718178" stroke-width=".8"></line><line x1="121.56921938165306" y1="48" x2="126.76537180435969" y2="45" stroke="#718178" stroke-width=".8"></line><line x1="125.65071278216737" y1="57.16718427000252" x2="131.3570518799383" y2="55.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><g class="gaugeNeedle" style="transform:rotate(0deg)"><line x1="80" y1="72" x2="80" y2="27" stroke="#f4fff9" stroke-width="2.2"></line><circle cx="80" cy="72" r="4" fill="#f4fff9"></circle></g></svg><div class="instrumentRead"><b>50</b>NO DIRECTION</div><div class="instrumentBand pressure"><span class="r">AGAINST</span><span class="y">NEUTRAL</span><span class="g">FAVOR</span></div><div class="instrumentConf">PARKED • CONF 0%</div><div class="runnerMeterHelp">Whether prices improve for our selected sides.</div></div><div class="instrument" data-meter-measured="false" data-meter-value="50" data-meter-display-value="0"><div class="instrumentLabel">FORECAST AGREEMENT</div><div class="instrumentScale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><svg viewBox="0 0 160 88" aria-label="FORECAST AGREEMENT 0 UNMEASURED — parked display, unmeasured"><path d="M 24.84 54.08 A 58 58 0 0 1 40.30 29.72" fill="none" stroke="#ff334f" stroke-width="7" stroke-linecap="butt"></path><path d="M 40.30 29.72 A 58 58 0 0 1 65.58 15.82" fill="none" stroke="#ff6b35" stroke-width="7" stroke-linecap="butt"></path><path d="M 65.58 15.82 A 58 58 0 0 1 94.42 15.82" fill="none" stroke="#ffd43b" stroke-width="7" stroke-linecap="butt"></path><path d="M 94.42 15.82 A 58 58 0 0 1 119.70 29.72" fill="none" stroke="#a9d92e" stroke-width="7" stroke-linecap="butt"></path><path d="M 119.70 29.72 A 58 58 0 0 1 135.16 54.08" fill="none" stroke="#00ff78" stroke-width="7" stroke-linecap="butt"></path><line x1="34.34928721783263" y1="57.16718427000252" x2="28.64294812006171" y2="55.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="38.430780618346944" y1="48" x2="33.23462819564031" y2="45" stroke="#718178" stroke-width=".8"></line><line x1="44.32904837708508" y1="39.8817308947748" x2="39.870179424220716" y2="35.86694725662165" stroke="#718178" stroke-width=".8"></line><line x1="51.78630788996129" y1="33.16718427000252" x2="48.25959637620646" y2="28.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="60.47664113236159" y1="28.149818033155157" x2="58.03622127390679" y2="22.668545287299544" stroke="#718178" stroke-width=".8"></line><line x1="70.02023884074757" y1="25.048915164777327" x2="68.77276869584101" y2="19.180029560374493" stroke="#718178" stroke-width=".8"></line><line x1="80" y1="24" x2="80" y2="18" stroke="#d8d59a" stroke-width="1.4"></line><line x1="89.97976115925246" y1="25.048915164777334" x2="91.227231304159" y2="19.1800295603745" stroke="#718178" stroke-width=".8"></line><line x1="99.52335886763841" y1="28.149818033155157" x2="101.96377872609321" y2="22.66854528729955" stroke="#718178" stroke-width=".8"></line><line x1="108.2136921100387" y1="33.16718427000252" x2="111.74040362379355" y2="28.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="115.67095162291493" y1="39.881730894774805" x2="120.12982057577929" y2="35.86694725662166" stroke="#718178" stroke-width=".8"></line><line x1="121.56921938165306" y1="48" x2="126.76537180435969" y2="45" stroke="#718178" stroke-width=".8"></line><line x1="125.65071278216737" y1="57.16718427000252" x2="131.3570518799383" y2="55.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><g class="gaugeNeedle" style="transform:rotate(-72deg)"><line x1="80" y1="72" x2="80" y2="27" stroke="#f4fff9" stroke-width="2.2"></line><circle cx="80" cy="72" r="4" fill="#f4fff9"></circle></g></svg><div class="instrumentRead"><b>—</b>UNMEASURED</div><div class="instrumentBand agreement"><span class="r">FRAG</span><span class="y">MIXED</span><span class="g">STRONG</span><span class="g">CONSENSUS</span></div><div class="instrumentConf">PARKED • COVERAGE 0%</div><div class="runnerMeterHelp">Needs at least two comparable model families on one side.</div></div></div></section><p>The gauges are parked. This preview has one price snapshot, no selected sides and no pair of comparable forecasts. The numbers show starting positions.</p>
-<div id="content"><h2>FRIDAY BOARD</h2><p>American odds · Vancouver times. Forecasts captured at 7:50 PM are for context only. The differences below are unverified and carry no stake.</p><input type="radio" name="sport" id="all" checked><label for="all">All 18</label><input type="radio" name="sport" id="nhl"><label for="nhl">NHL 7</label><input type="radio" name="sport" id="nba"><label for="nba">NBA 11</label><article class="runnerCard NHL"><div class="strip"><b>NHL &nbsp;·&nbsp; 11:00 AM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Puck line</span><span>Total</span></div><div class="row"><strong>Chicago Blackhawks</strong><b>+291</b><span>+1.5<br>+104</span><span>O 5.5<br>-110</span></div><div class="row"><strong>Ottawa Senators</strong><b>-340</b><span>-1.5<br>-119</span><span>U 5.5<br>-102</span></div><details open><summary>View analysis</summary><p>Moneyline · MoneyPuck win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Chicago Blackhawks &nbsp; <b>29.4%</b> vs. 25.6% (+3.9 pts)</div><div class="note">Ottawa Senators &nbsp; <b>70.6%</b> vs. 77.3% (-6.7 pts)</div><p>One forecast only. Recheck starting goalies and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="strip"><b>NBA &nbsp;·&nbsp; 5:00 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Oklahoma City Thunder</strong><b>-175</b><span>-4<br>-109</span><span>O 212<br>-111</span></div><div class="row"><strong>Charlotte Hornets</strong><b>+153</b><span>+4<br>-103</span><span>U 212<br>-103</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Oklahoma City Thunder &nbsp; <b>71.0%</b> vs. 63.7% (+7.3 pts)</div><div class="note">Charlotte Hornets &nbsp; <b>28.9%</b> vs. 39.5% (-10.6 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="strip"><b>NBA &nbsp;·&nbsp; 5:00 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>New York Knicks</strong><b>-258</b><span>-7.5<br>+100</span><span>O 219.5<br>-110</span></div><div class="row"><strong>Washington Wizards</strong><b>+219</b><span>+7.5<br>-113</span><span>U 219.5<br>-104</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">New York Knicks &nbsp; <b>72.3%</b> vs. 72.1% (+0.2 pts)</div><div class="note">Washington Wizards &nbsp; <b>27.7%</b> vs. 31.3% (-3.6 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NHL"><div class="strip"><b>NHL &nbsp;·&nbsp; 5:00 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Puck line</span><span>Total</span></div><div class="row"><strong>Nashville Predators</strong><b>-108</b><span>-1.5<br>+223</span><span>O 6.5<br>+103</span></div><div class="row"><strong>New York Rangers</strong><b>-102</b><span>+1.5<br>-268</span><span>U 6.5<br>-116</span></div><details ><summary>View analysis</summary><p>Moneyline · MoneyPuck win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Nashville Predators &nbsp; <b>45.6%</b> vs. 51.9% (-6.4 pts)</div><div class="note">New York Rangers &nbsp; <b>54.4%</b> vs. 50.5% (+3.9 pts)</div><p>One forecast only. Recheck starting goalies and the price before drawing a conclusion.</p></details></article><article class="runnerCard NHL"><div class="strip"><b>NHL &nbsp;·&nbsp; 5:00 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Puck line</span><span>Total</span></div><div class="row"><strong>Detroit Red Wings</strong><b>+147</b><span>+1.5<br>-177</span><span>O 6<br>-104</span></div><div class="row"><strong>Philadelphia Flyers</strong><b>-164</b><span>-1.5<br>+155</span><span>U 6<br>-110</span></div><details ><summary>View analysis</summary><p>Moneyline · MoneyPuck win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Detroit Red Wings &nbsp; <b>43.5%</b> vs. 40.5% (+3.0 pts)</div><div class="note">Philadelphia Flyers &nbsp; <b>56.5%</b> vs. 62.2% (-5.6 pts)</div><p>One forecast only. Recheck starting goalies and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="strip"><b>NBA &nbsp;·&nbsp; 5:30 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Utah Jazz</strong><b>+447</b><span>+12.5<br>-101</span><span>O 223.5<br>-110</span></div><div class="row"><strong>Boston Celtics</strong><b>-595</b><span>-12.5<br>-111</span><span>U 223.5<br>-104</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Utah Jazz &nbsp; <b>15.5%</b> vs. 18.3% (-2.8 pts)</div><div class="note">Boston Celtics &nbsp; <b>84.5%</b> vs. 85.6% (-1.1 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="strip"><b>NBA &nbsp;·&nbsp; 5:30 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Orlando Magic</strong><b>-144</b><span>-2.5<br>-111</span><span>O 215<br>-113</span></div><div class="row"><strong>Brooklyn Nets</strong><b>+128</b><span>+2.5<br>-101</span><span>U 215<br>-101</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Orlando Magic &nbsp; <b>56.7%</b> vs. 59.0% (-2.3 pts)</div><div class="note">Brooklyn Nets &nbsp; <b>43.3%</b> vs. 43.9% (-0.6 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="strip"><b>NBA &nbsp;·&nbsp; 5:30 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Cleveland Cavaliers</strong><b>-101</b><span>+1<br>-105</span><span>O 222.5<br>-106</span></div><div class="row"><strong>Detroit Pistons</strong><b>-111</b><span>-1<br>-107</span><span>U 222.5<br>-108</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Cleveland Cavaliers &nbsp; <b>40.8%</b> vs. 50.3% (-9.5 pts)</div><div class="note">Detroit Pistons &nbsp; <b>59.2%</b> vs. 52.6% (+6.6 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NHL"><div class="strip"><b>NHL &nbsp;·&nbsp; 5:30 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Puck line</span><span>Total</span></div><div class="row"><strong>Montreal Canadiens</strong><b>-119</b><span>-1.5<br>+205</span><span>O 6.5<br>+100</span></div><div class="row"><strong>Buffalo Sabres</strong><b>+107</b><span>+1.5<br>-244</span><span>U 6.5<br>-113</span></div><details ><summary>View analysis</summary><p>Moneyline · MoneyPuck win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Montreal Canadiens &nbsp; <b>50.5%</b> vs. 54.3% (-3.9 pts)</div><div class="note">Buffalo Sabres &nbsp; <b>49.5%</b> vs. 48.3% (+1.2 pts)</div><p>One forecast only. Recheck starting goalies and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="strip"><b>NBA &nbsp;·&nbsp; 6:00 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>LA Clippers</strong><b>+335</b><span>+10.5<br>-103</span><span>O 228<br>-103</span></div><div class="row"><strong>Miami Heat</strong><b>-420</b><span>-10.5<br>-109</span><span>U 228<br>-111</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">LA Clippers &nbsp; <b>20.7%</b> vs. 23.0% (-2.3 pts)</div><div class="note">Miami Heat &nbsp; <b>79.3%</b> vs. 80.8% (-1.5 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="strip"><b>NBA &nbsp;·&nbsp; 6:00 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Houston Rockets</strong><b>-170</b><span>-4<br>-105</span><span>O 223.5<br>-107</span></div><div class="row"><strong>Memphis Grizzlies</strong><b>+150</b><span>+4<br>-107</span><span>U 223.5<br>-107</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Houston Rockets &nbsp; <b>57.8%</b> vs. 63.0% (-5.2 pts)</div><div class="note">Memphis Grizzlies &nbsp; <b>42.2%</b> vs. 40.0% (+2.2 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="strip"><b>NBA &nbsp;·&nbsp; 6:00 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Phoenix Suns</strong><b>-260</b><span>-7.5<br>-105</span><span>O 228.5<br>-101</span></div><div class="row"><strong>Milwaukee Bucks</strong><b>+221</b><span>+7.5<br>-107</span><span>U 228.5<br>-113</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Phoenix Suns &nbsp; <b>72.2%</b> vs. 72.3% (-0.1 pts)</div><div class="note">Milwaukee Bucks &nbsp; <b>27.8%</b> vs. 31.2% (-3.4 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="strip"><b>NBA &nbsp;·&nbsp; 6:00 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Los Angeles Lakers</strong><b>+110</b><span>+2<br>-107</span><span>O 224<br>-107</span></div><div class="row"><strong>Minnesota Timberwolves</strong><b>-123</b><span>-2<br>-105</span><span>U 224<br>-107</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Los Angeles Lakers &nbsp; <b>30.2%</b> vs. 47.6% (-17.4 pts)</div><div class="note">Minnesota Timberwolves &nbsp; <b>69.8%</b> vs. 55.2% (+14.6 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="strip"><b>NBA &nbsp;·&nbsp; 6:00 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Sacramento Kings</strong><b>+240</b><span>+8<br>-104</span><span>O 232<br>-107</span></div><div class="row"><strong>New Orleans Pelicans</strong><b>-287</b><span>-8<br>-108</span><span>U 232<br>-107</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Sacramento Kings &nbsp; <b>28.9%</b> vs. 29.4% (-0.5 pts)</div><div class="note">New Orleans Pelicans &nbsp; <b>71.1%</b> vs. 74.1% (-3.0 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="strip"><b>NBA &nbsp;·&nbsp; 6:00 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Chicago Bulls</strong><b>+437</b><span>+13<br>-110</span><span>O 226<br>-107</span></div><div class="row"><strong>San Antonio Spurs</strong><b>-578</b><span>-13<br>-102</span><span>U 226<br>-107</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Chicago Bulls &nbsp; <b>12.4%</b> vs. 18.6% (-6.2 pts)</div><div class="note">San Antonio Spurs &nbsp; <b>87.6%</b> vs. 85.3% (+2.3 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NHL"><div class="strip"><b>NHL &nbsp;·&nbsp; 6:00 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Puck line</span><span>Total</span></div><div class="row"><strong>Anaheim Ducks</strong><b>+162</b><span>+1.5<br>-154</span><span>O 6.5<br>-119</span></div><div class="row"><strong>Minnesota Wild</strong><b>-181</b><span>-1.5<br>+133</span><span>U 6.5<br>+106</span></div><details ><summary>View analysis</summary><p>Moneyline · MoneyPuck win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Anaheim Ducks &nbsp; <b>26.5%</b> vs. 38.2% (-11.7 pts)</div><div class="note">Minnesota Wild &nbsp; <b>73.5%</b> vs. 64.4% (+9.1 pts)</div><p>One forecast only. Recheck starting goalies and the price before drawing a conclusion.</p></details></article><article class="runnerCard NHL"><div class="strip"><b>NHL &nbsp;·&nbsp; 7:00 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Puck line</span><span>Total</span></div><div class="row"><strong>Carolina Hurricanes</strong><b>-125</b><span>-1.5<br>+191</span><span>O 6.5<br>-115</span></div><div class="row"><strong>Colorado Avalanche</strong><b>+113</b><span>+1.5<br>-220</span><span>U 6.5<br>+100</span></div><details ><summary>View analysis</summary><p>Moneyline · MoneyPuck win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Carolina Hurricanes &nbsp; <b>45.8%</b> vs. 55.6% (-9.7 pts)</div><div class="note">Colorado Avalanche &nbsp; <b>54.2%</b> vs. 46.9% (+7.2 pts)</div><p>One forecast only. Recheck starting goalies and the price before drawing a conclusion.</p></details></article><article class="runnerCard NHL"><div class="strip"><b>NHL &nbsp;·&nbsp; 8:00 PM PT</b><span>PREVIEW ONLY</span></div><div class="row small"><span>Team</span><span>ML</span><span>Puck line</span><span>Total</span></div><div class="row"><strong>New York Islanders</strong><b>+154</b><span>+1.5<br>-173</span><span>O 6<br>-110</span></div><div class="row"><strong>Vegas Golden Knights</strong><b>-171</b><span>-1.5<br>+149</span><span>U 6<br>-102</span></div><details ><summary>View analysis</summary><p>Moneyline · MoneyPuck win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">New York Islanders &nbsp; <b>41.2%</b> vs. 39.4% (+1.8 pts)</div><div class="note">Vegas Golden Knights &nbsp; <b>58.8%</b> vs. 63.1% (-4.3 pts)</div><p>One forecast only. Recheck starting goalies and the price before drawing a conclusion.</p></details></article></div>
-<footer><span>Manual test · No wagers or official results</span><a href="https://vigwirelabs.com/">VigWire Labs ↗</a></footer></main></body></html>
+  .gaugeNeedle{transform-origin:80px 72px;transition:transform .55s cubic-bezier(.22,.8,.25,1)}
+  .sessionStrip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+  .sessionChip{font:inherit;border:1px solid var(--line);background:#020912;color:var(--cyan);padding:8px 5px;text-align:center;font-weight:900;font-size:11px;cursor:pointer}
+  .sessionChip.active{border:2px solid var(--green);color:var(--green);background:#04170b}
+  .sessionChip.unavailable{color:var(--muted);opacity:.45;cursor:default}
+  .runnerSummary{margin-top:9px;border-left:4px solid var(--cyan);background:#04111d;padding:10px;font-size:12px;line-height:1.45}
+  .runnerCoverage{margin-top:10px;padding:10px;border:1px solid var(--cyan);background:#03131b;min-width:0;overflow-wrap:anywhere}
+  .runnerCoverageTitle{font-size:12px;color:var(--cyan);font-weight:950;letter-spacing:.07em}
+  .runnerCoverageScope,.runnerCoverageNote,.runnerCoverageWarning,.runnerCoverageEmpty{font-size:11px;line-height:1.45;margin-top:6px}
+  .runnerCoverageScope,.runnerCoverageNote{color:var(--muted)}
+  .runnerCoverageWarning,.runnerCoverageEmpty,.runnerCoverage[data-coverage-state='ERROR'],.runnerCoverage[data-coverage-state='MISSING']{color:var(--yellow)}
+  .runnerCoverageGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+  .runnerCoverageFact{padding:7px;border:1px solid var(--line);text-align:center;min-width:0}
+  .runnerCoverageFact b{display:block;font-size:23px;line-height:1.2;color:var(--white)}
+  .runnerCoverageFact span{display:block;font-size:9px;line-height:1.4;margin-top:3px}
+  .runnerCoverageDetails{font-size:11px;line-height:1.45;margin-top:8px;border-top:1px solid var(--line);padding-top:7px}
+  .runnerCoverageDetails summary{cursor:pointer;color:var(--cyan);font-weight:900}
+  .runnerCoverageDetails ul{padding-left:20px;margin:7px 0}
+  .runnerCoverageDetails li+li{margin-top:6px}
+  .runnerCoverageSubhead{font-weight:900;color:var(--muted);margin-top:10px}
+  .runnerCandidateAssessment{margin:10px 0;padding:10px;border:1px solid #315746;background:#041009;min-width:0;overflow-wrap:anywhere}
+  .runnerCandidateTitle{font-size:12px;color:var(--green);font-weight:950;letter-spacing:.07em}
+  .runnerCandidateScope,.runnerCandidateNote,.runnerCandidateMeta{font-size:11px;line-height:1.45;color:var(--muted)}
+  .runnerCandidateScope{margin-top:5px}.runnerCandidateNote{margin:5px 0}
+  .runnerCandidateMarket{padding:10px 0;border-top:1px solid var(--line);margin-top:9px;min-width:0}
+  .runnerCandidateHeading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .runnerCandidateHeading h3{font-size:12px;margin:0;line-height:1.45;flex:1 1 220px;color:var(--white)}
+  .runnerCandidateState{font-size:9px;font-weight:900;border:1px solid #315746;padding:3px 5px;line-height:1.35;color:var(--muted);max-width:100%}
+  .runnerCandidateState[data-review-state='UNFINISHED']{color:var(--yellow);border-color:#736833}
+  .runnerCandidateFocus{font-size:12px;color:var(--green);font-weight:800;line-height:1.45;margin:6px 0 3px}
+  .runnerCandidateReasons{font-size:11px;line-height:1.5}.runnerCandidateReasons p{margin:5px 0}
+  .runnerCandidateBlocker{color:var(--yellow)}.runnerCandidateForecast{color:var(--muted)}.runnerCandidateCondition{color:var(--green)}
+  .runnerCandidateDetails{font-size:11px;line-height:1.45;margin-top:7px}.runnerCandidateDetails summary{cursor:pointer;color:var(--muted);font-size:10px;padding:5px 0;font-weight:900}
+  .runnerCandidateSide{padding:8px;border-left:2px solid var(--line);margin-top:7px;min-width:0}.runnerCandidateSide>b{font-size:11px}
+  @media(max-width:520px){.runnerCandidateAssessment{padding:8px}.runnerCandidateHeading h3{flex-basis:100%}.runnerCandidateSide{padding:6px}}
+  @media(max-width:520px){.runnerCoverageGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.runnerCoverage{padding:8px}}
+  .runnerCounts{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+  .runnerCount{border:1px solid var(--line);padding:9px;background:#020912;text-align:center}
+  .runnerCount b{display:block;font-size:clamp(27px,4vw,39px);line-height:1;margin-top:4px}
+  .runnerCount .callName{font-size:12px;font-weight:950;letter-spacing:.12em}
+  .runnerRefresh{margin-top:9px;border:1px solid var(--cyan);padding:9px;background:#01131a}
+  .runnerRefreshActions{display:grid;grid-template-columns:1fr auto;gap:7px}
+  .runnerRefreshBtn,.runnerRestoreBtn{font:inherit;font-weight:950;padding:10px;cursor:pointer}
+  .runnerRefreshBtn{background:#05222b;color:var(--cyan);border:1px solid var(--cyan)}
+  .runnerRestoreBtn{background:#171403;color:var(--yellow);border:1px solid var(--yellow)}
+  .runnerRestoreBtn:hover,.runnerRestoreBtn:focus{background:#251f03;color:#fff3a6}
+  .runnerRestoreBtn:disabled{opacity:.4;cursor:default}
+  .runnerRefreshBtn:disabled{opacity:.55;cursor:default}
+  .runnerRefreshStatus{margin-top:7px;font-size:11px;color:var(--muted);line-height:1.4}
+  .deltaStrip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .deltaItem{border:1px solid var(--line);padding:7px;background:#020912;text-align:center;font-size:10px}
+  .deltaItem b{display:block;font-size:17px;margin-bottom:2px}
+  .runnerTools{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .filterBtn{font:inherit;font-size:10px;font-weight:900;padding:7px 9px;border:1px solid var(--line);background:#020912;color:var(--muted);cursor:pointer}
+  .filterBtn.active{border-color:var(--cyan);color:var(--cyan);background:#03151e}
+  .runnerCard{border:2px solid var(--cyan);padding:13px;background:var(--panel);margin-top:10px}
+  .runnerTop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+  .callBadge{display:inline-block;font-size:clamp(25px,4vw,36px);font-weight:1000;line-height:1;letter-spacing:.08em;margin-bottom:8px}
+  .runnerBadgeRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .runnerBadgeRow .callBadge{margin-bottom:0}
+  .priceWatchBadge{display:inline-block;padding:4px 7px;border:1px solid var(--yellow);background:#171403;color:var(--yellow);font-size:10px;font-weight:950;letter-spacing:.08em;line-height:1.2}
+  .priceWatchTarget{margin-top:4px;color:var(--yellow);font-weight:900;letter-spacing:.03em}
+  .runnerCard h3{font-size:clamp(16px,2.1vw,22px);line-height:1.2;margin:2px 0 5px}
+  .runnerMeta{font-size:11px;color:var(--muted)}
+  .execution{text-align:right;min-width:120px}
+  .execution .book{font-size:11px;color:var(--muted);font-weight:900}
+  .bigExec{display:block;font-size:clamp(28px,5vw,43px);line-height:1;font-weight:1000;color:var(--cyan);margin:4px 0}
+  .priceState{display:inline-block;margin-top:4px;padding:3px 6px;border:1px solid var(--line);font-size:9px;letter-spacing:.06em;color:var(--muted)}
+  .priceState.updated{border-color:var(--green);color:var(--green)}
+  .priceState.unresolved{border-color:var(--yellow);color:var(--yellow)}
+  .comparisonPanel{margin-top:10px;border:1px solid var(--cyan);background:#01131a;padding:9px}
+  .comparisonTitle{font-size:10px;font-weight:950;letter-spacing:.08em;color:var(--cyan);margin-bottom:7px}
+  .comparisonGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .comparisonFact{border:1px solid var(--line);background:#020912;padding:8px;font-size:10px}
+  .comparisonFact b{display:block;margin-top:3px;font-size:14px;color:var(--white)}
+  .decisionLine{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:7px;margin-top:10px}
+  .decisionFact{border:1px solid var(--line);background:#020912;padding:9px}
+  .decisionFact .value{font-size:14px;font-weight:900;margin-top:3px;line-height:1.25}
+  .stakeFact .value{font-size:19px}
+  .runnerFacts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:7px}
+  .runnerFact{border:1px solid var(--line);padding:8px;background:#020912;font-size:11px;line-height:1.35}
+  .runnerFact b{color:var(--muted);font-size:9px;letter-spacing:.07em}
+  .runnerBtn{width:100%;margin-top:8px;font:inherit;font-weight:900;padding:9px;background:#201a03;color:var(--yellow);border:1px solid var(--yellow);cursor:pointer}
+  .runnerDetail{display:none;margin-top:8px;border:1px dotted var(--line);padding:10px;background:#01070d;white-space:pre-wrap;line-height:1.5;font-size:12px}
+  .runnerDetail.open{display:block}
+  #runnerPrior{margin-top:10px;border:1px solid var(--line);padding:10px;background:#020912}
+  .runnerPriorHead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .runnerPriorList{display:grid;gap:6px;margin-top:8px}
+  .runnerPriorItem{border:1px solid var(--line);padding:8px;background:#01070d}
+  .runnerPriorItem summary{cursor:pointer;font-weight:900;color:var(--cyan)}
+  .runnerPriorMeta{margin-top:5px;font-size:10px;color:var(--muted)}
+  .runnerPriorSummary{margin-top:6px;font-size:11px}
+  .runnerPriorActions{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:8px}
+  .runnerClear{font:inherit;font-size:9px;padding:5px 7px;background:#090d13;color:var(--muted);border:1px solid var(--line);cursor:pointer}
+  #runnerMarket{margin-bottom:9px}
+  .runnerMarketTable{width:100%;border-collapse:collapse}
+  .runnerMarketTable th,.runnerMarketTable td{padding:8px;border-top:1px dotted var(--line);font-size:11px;text-align:left;vertical-align:top}
+  .runnerMarketTable th{color:var(--cyan);font-size:9px;letter-spacing:.06em}
+  .runnerMarketTable td:first-child{font-weight:1000;font-size:13px}
+  .runnerMarketTable td:nth-child(3){font-weight:950;font-size:13px;color:var(--cyan)}
+  @media(orientation:portrait){
+    .top{padding-top:calc(13px + env(safe-area-inset-top,0px))!important}
+  }
+  @media(max-width:760px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    .runnerCounts{grid-template-columns:repeat(4,1fr)}
+    .sessionStrip{grid-template-columns:repeat(5,1fr)}
+    .runnerFacts{grid-template-columns:1fr}
+    .decisionLine{grid-template-columns:1fr 1fr}
+    .comparisonGrid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:520px){
+    .stats{grid-template-columns:1fr!important}
+    .runnerHead{display:grid}
+    .runnerHeadRight{align-items:stretch;min-width:0;width:100%;margin-top:0}
+    .instrumentCluster{grid-template-columns:1fr;width:100%;max-width:none;overflow:visible;gap:8px}
+    .instrument{min-height:128px;height:auto;padding:7px 7px 6px}
+    .instrumentLabel{font-size:10px;letter-spacing:.06em}
+    .instrument:last-child .instrumentLabel{font-size:9px}
+    .instrument svg{height:72px}
+    .instrumentRead{font-size:10px}
+    .instrumentRead b{font-size:17px}
+    .instrumentBand span{font-size:5px}
+    .instrumentConf{font-size:6px}
+    .runnerFresh{margin-top:1px;white-space:normal;overflow-wrap:anywhere}
+    .runnerTop{grid-template-columns:minmax(0,1fr) auto;gap:10px}
+    .runnerTop>div:first-child{min-width:0}
+    .execution{text-align:right;min-width:110px}
+    .decisionLine{grid-template-columns:1fr 1fr}
+    .decisionFact:nth-child(1),.decisionFact:nth-child(2){grid-column:1 / -1}
+    .runnerCounts{grid-template-columns:repeat(2,1fr)}
+    .sessionStrip{grid-template-columns:repeat(5,1fr);overflow-x:auto}
+    .sessionChip{font-size:9px;min-width:58px}
+    .runnerRefreshActions{grid-template-columns:1fr}
+    .deltaStrip{grid-template-columns:repeat(2,1fr)}
+  }
+.term{max-width:1280px}.top{align-items:center}.pad{padding:8px}.top a,footer a,summary{color:var(--cyan);font-weight:bold}.stats.grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}.stats.grid .stat{display:block!important}.runnerIssuedTime{font-size:11px;display:block;margin-top:6px}.runnerMeterHelp{display:none}
+#runnerLive #runnerVigContributors .instrumentLabel,#runnerLive #runnerVigContributors .instrumentRead,#runnerLive #runnerVigContributors .instrumentConf{white-space:normal!important;overflow-wrap:anywhere;line-height:1.3!important}
+#runnerLive #runnerVigContributors .instrumentRead{flex-wrap:wrap!important}
+#runnerLive #runnerVigScope .runnerVigScopeKey{letter-spacing:.04em;font-size:9px}
+#runnerLive #runnerMarketIntel[data-meter-variant=blocks] #runnerVigContributors .instrument{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:'label read' 'blocks blocks' 'conf conf'!important}
+#runnerLive .runnerLedBlocks{min-width:0}
+summary{cursor:pointer;text-transform:uppercase;padding:10px 0;font-size:12px}
+details{margin-top:8px;border-top:1px solid var(--line)}.series{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}figure{margin:0;border:1px solid #285437;background:black}figure img{width:100%;display:block;aspect-ratio:1.6;object-fit:contain}figcaption{text-transform:uppercase;text-align:center;padding:7px;color:var(--green);font-size:11px}
+#content{margin-top:10px}.row{display:grid;grid-template-columns:1fr 15% 20% 20%;align-items:center;text-align:right;border-top:1px solid var(--line);padding:7px 0;font-size:14px}.row :first-child{text-align:left}.row b,.note b{color:var(--green)}.runnerCard .small{color:var(--muted);margin-top:12px;font-size:11px;text-transform:uppercase}.runnerCard p,.note,footer{font-size:13px;line-height:1.55}.runnerCard p{color:#a6bfca}.runnerCard .execution{min-width:0}.note{margin:4px 0}
+input{position:absolute;opacity:0}label{display:inline-block;border:1px solid var(--line);padding:8px 13px;font-weight:900;color:var(--cyan);cursor:pointer;font-size:13px;background:var(--panel)}input:checked+label{color:var(--green);border-color:var(--green);background:#042211}input:focus-visible+label{outline:2px solid white}#nhl:checked~.NBA,#nba:checked~.NHL{display:none}
+footer{padding:12px;text-align:center}.runnerTop{min-width:0}.runnerTop h3{overflow-wrap:anywhere}
+@media(max-width:800px){.pad{padding:2px}.term{border-width:1px}.stat{padding:6px 3px}.stat b{font-size:13px}.key{font-size:9px}.stats.grid{gap:3px}.top{flex-wrap:wrap;padding:9px;gap:6px}.top a{font-size:11px}body #runnerLive .runnerHead{grid-template-columns:1fr!important;gap:6px!important}body #runnerLive .runnerHeadRight{min-width:0!important;max-width:none!important}body #runnerLive .runnerFresh{justify-content:flex-start!important}.series{grid-template-columns:1fr}.row{font-size:12px}.runnerCard{padding:9px}.runnerCard .execution{font-size:12px}.runnerTop h3{font-size:15px}.runnerCard .callBadge{font-size:22px}}
+@media(max-width:720px){#runnerLive #runnerMarketIntel[data-meter-variant=blocks] #runnerVigContributors .instrument{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'label' 'read' 'blocks' 'conf'!important;padding:5px 3px!important}#runnerLive #runnerMarketIntel[data-meter-variant=blocks] .runnerLedBlocks{grid-template-columns:repeat(10,minmax(1px,1fr));gap:2px}#runnerLive #runnerVigContributors .instrumentConf{font-size:8px!important}#runnerLive #runnerVigPicks .runnerCount .callName{font-size:9px!important;letter-spacing:.04em!important}}
+</style></head><body><main class="term"><header class="top"><div><div class="title">VIGSCOPE TERMINAL UI v1.5</div><div class="small y">LATE TEST // UNGRADED</div></div><a href="https://vigwirelabs.com/">MAIN MENU ↗</a></header>
+<section class="stats grid"><div class="stat"><div class="key">Games</div><b class="c">18</b></div><div class="stat"><div class="key">Markets</div><b class="g">54</b></div><div class="stat"><div class="key">NBA</div><b class="c">11</b></div><div class="stat"><div class="key">NHL</div><b class="c">7</b></div><div class="stat"><div class="key">New risk</div><b class="g">$0.00</b></div></section><div class="pad"><section id="runnerLive">
+<div class="runnerHead"><div><div class="runnerTitle">FRIDAY · DEC 18, 2026</div><time class="runnerIssuedTime muted">PREVIEW // THU DEC 17 · 7:47 PM PT</time></div><div class="runnerHeadRight"><div class="runnerFresh"><span class="feedMeta">ODDSPAPI // PINNACLE ONLY</span><span class="marketStateLabel">SNAPSHOT · AMERICAN ODDS</span></div></div></div>
+<div class="runnerCounts"><div class="runnerCount"><div class="callName g">BET</div><b class="g">0</b></div><div class="runnerCount"><div class="callName y">LEAN</div><b class="y">0</b></div><div class="runnerCount"><div class="callName c">WAIT</div><b class="c">0</b></div><div class="runnerCount"><div class="callName muted">PASS</div><b class="muted">0</b></div></div><div class="instrumentCluster"><div class="instrument" data-meter-measured="false" data-meter-value="0" data-meter-display-value="0"><div class="instrumentLabel">MARKET HEAT</div><div class="instrumentScale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><svg viewBox="0 0 160 88" aria-label="MARKET HEAT 0 NO DATA — parked display, unmeasured"><path d="M 24.84 54.08 A 58 58 0 0 1 40.30 29.72" fill="none" stroke="#00ff78" stroke-width="7" stroke-linecap="butt"></path><path d="M 40.30 29.72 A 58 58 0 0 1 65.58 15.82" fill="none" stroke="#a9d92e" stroke-width="7" stroke-linecap="butt"></path><path d="M 65.58 15.82 A 58 58 0 0 1 94.42 15.82" fill="none" stroke="#ffd43b" stroke-width="7" stroke-linecap="butt"></path><path d="M 94.42 15.82 A 58 58 0 0 1 119.70 29.72" fill="none" stroke="#ff7a2f" stroke-width="7" stroke-linecap="butt"></path><path d="M 119.70 29.72 A 58 58 0 0 1 135.16 54.08" fill="none" stroke="#ff334f" stroke-width="7" stroke-linecap="butt"></path><line x1="34.34928721783263" y1="57.16718427000252" x2="28.64294812006171" y2="55.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="38.430780618346944" y1="48" x2="33.23462819564031" y2="45" stroke="#718178" stroke-width=".8"></line><line x1="44.32904837708508" y1="39.8817308947748" x2="39.870179424220716" y2="35.86694725662165" stroke="#718178" stroke-width=".8"></line><line x1="51.78630788996129" y1="33.16718427000252" x2="48.25959637620646" y2="28.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="60.47664113236159" y1="28.149818033155157" x2="58.03622127390679" y2="22.668545287299544" stroke="#718178" stroke-width=".8"></line><line x1="70.02023884074757" y1="25.048915164777327" x2="68.77276869584101" y2="19.180029560374493" stroke="#718178" stroke-width=".8"></line><line x1="80" y1="24" x2="80" y2="18" stroke="#d8d59a" stroke-width="1.4"></line><line x1="89.97976115925246" y1="25.048915164777334" x2="91.227231304159" y2="19.1800295603745" stroke="#718178" stroke-width=".8"></line><line x1="99.52335886763841" y1="28.149818033155157" x2="101.96377872609321" y2="22.66854528729955" stroke="#718178" stroke-width=".8"></line><line x1="108.2136921100387" y1="33.16718427000252" x2="111.74040362379355" y2="28.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="115.67095162291493" y1="39.881730894774805" x2="120.12982057577929" y2="35.86694725662166" stroke="#718178" stroke-width=".8"></line><line x1="121.56921938165306" y1="48" x2="126.76537180435969" y2="45" stroke="#718178" stroke-width=".8"></line><line x1="125.65071278216737" y1="57.16718427000252" x2="131.3570518799383" y2="55.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><g class="gaugeNeedle" style="transform:rotate(-72deg)"><line x1="80" y1="72" x2="80" y2="27" stroke="#f4fff9" stroke-width="2.2"></line><circle cx="80" cy="72" r="4" fill="#f4fff9"></circle></g></svg><div class="instrumentRead"><b>0</b>NO DATA</div><div class="instrumentBand heat"><span class="g">DORM</span><span class="g">QUIET</span><span class="y">FORM</span><span class="y">ACTIVE</span><span class="y">PRESS</span><span class="r">HOT</span><span class="r">EXTREME</span></div><div class="instrumentConf">PARKED • CONF 0%</div><div class="runnerMeterHelp">How actively prices are moving.</div></div><div class="instrument" title="No BET, LEAN or WAIT selection supplies a direction." data-meter-measured="false" data-meter-value="50" data-meter-display-value="50" data-meter-reason="NO_DIRECTIONAL_REFERENCE"><div class="instrumentLabel">PRICE PRESSURE</div><div class="instrumentScale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><svg viewBox="0 0 160 88" aria-label="PRICE PRESSURE 50 NO DIRECTION — parked display, unmeasured"><path d="M 24.84 54.08 A 58 58 0 0 1 40.30 29.72" fill="none" stroke="#ff334f" stroke-width="7" stroke-linecap="butt"></path><path d="M 40.30 29.72 A 58 58 0 0 1 65.58 15.82" fill="none" stroke="#ff6b35" stroke-width="7" stroke-linecap="butt"></path><path d="M 65.58 15.82 A 58 58 0 0 1 94.42 15.82" fill="none" stroke="#ffd43b" stroke-width="7" stroke-linecap="butt"></path><path d="M 94.42 15.82 A 58 58 0 0 1 119.70 29.72" fill="none" stroke="#a9d92e" stroke-width="7" stroke-linecap="butt"></path><path d="M 119.70 29.72 A 58 58 0 0 1 135.16 54.08" fill="none" stroke="#00ff78" stroke-width="7" stroke-linecap="butt"></path><line x1="34.34928721783263" y1="57.16718427000252" x2="28.64294812006171" y2="55.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="38.430780618346944" y1="48" x2="33.23462819564031" y2="45" stroke="#718178" stroke-width=".8"></line><line x1="44.32904837708508" y1="39.8817308947748" x2="39.870179424220716" y2="35.86694725662165" stroke="#718178" stroke-width=".8"></line><line x1="51.78630788996129" y1="33.16718427000252" x2="48.25959637620646" y2="28.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="60.47664113236159" y1="28.149818033155157" x2="58.03622127390679" y2="22.668545287299544" stroke="#718178" stroke-width=".8"></line><line x1="70.02023884074757" y1="25.048915164777327" x2="68.77276869584101" y2="19.180029560374493" stroke="#718178" stroke-width=".8"></line><line x1="80" y1="24" x2="80" y2="18" stroke="#d8d59a" stroke-width="1.4"></line><line x1="89.97976115925246" y1="25.048915164777334" x2="91.227231304159" y2="19.1800295603745" stroke="#718178" stroke-width=".8"></line><line x1="99.52335886763841" y1="28.149818033155157" x2="101.96377872609321" y2="22.66854528729955" stroke="#718178" stroke-width=".8"></line><line x1="108.2136921100387" y1="33.16718427000252" x2="111.74040362379355" y2="28.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="115.67095162291493" y1="39.881730894774805" x2="120.12982057577929" y2="35.86694725662166" stroke="#718178" stroke-width=".8"></line><line x1="121.56921938165306" y1="48" x2="126.76537180435969" y2="45" stroke="#718178" stroke-width=".8"></line><line x1="125.65071278216737" y1="57.16718427000252" x2="131.3570518799383" y2="55.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><g class="gaugeNeedle" style="transform:rotate(0deg)"><line x1="80" y1="72" x2="80" y2="27" stroke="#f4fff9" stroke-width="2.2"></line><circle cx="80" cy="72" r="4" fill="#f4fff9"></circle></g></svg><div class="instrumentRead"><b>50</b>NO DIRECTION</div><div class="instrumentBand pressure"><span class="r">AGAINST</span><span class="y">NEUTRAL</span><span class="g">FAVOR</span></div><div class="instrumentConf">PARKED • CONF 0%</div><div class="runnerMeterHelp">Whether prices improve for our selected sides.</div></div><div class="instrument" data-meter-measured="false" data-meter-value="50" data-meter-display-value="0"><div class="instrumentLabel">FORECAST AGREEMENT</div><div class="instrumentScale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><svg viewBox="0 0 160 88" aria-label="FORECAST AGREEMENT 0 UNMEASURED — parked display, unmeasured"><path d="M 24.84 54.08 A 58 58 0 0 1 40.30 29.72" fill="none" stroke="#ff334f" stroke-width="7" stroke-linecap="butt"></path><path d="M 40.30 29.72 A 58 58 0 0 1 65.58 15.82" fill="none" stroke="#ff6b35" stroke-width="7" stroke-linecap="butt"></path><path d="M 65.58 15.82 A 58 58 0 0 1 94.42 15.82" fill="none" stroke="#ffd43b" stroke-width="7" stroke-linecap="butt"></path><path d="M 94.42 15.82 A 58 58 0 0 1 119.70 29.72" fill="none" stroke="#a9d92e" stroke-width="7" stroke-linecap="butt"></path><path d="M 119.70 29.72 A 58 58 0 0 1 135.16 54.08" fill="none" stroke="#00ff78" stroke-width="7" stroke-linecap="butt"></path><line x1="34.34928721783263" y1="57.16718427000252" x2="28.64294812006171" y2="55.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="38.430780618346944" y1="48" x2="33.23462819564031" y2="45" stroke="#718178" stroke-width=".8"></line><line x1="44.32904837708508" y1="39.8817308947748" x2="39.870179424220716" y2="35.86694725662165" stroke="#718178" stroke-width=".8"></line><line x1="51.78630788996129" y1="33.16718427000252" x2="48.25959637620646" y2="28.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="60.47664113236159" y1="28.149818033155157" x2="58.03622127390679" y2="22.668545287299544" stroke="#718178" stroke-width=".8"></line><line x1="70.02023884074757" y1="25.048915164777327" x2="68.77276869584101" y2="19.180029560374493" stroke="#718178" stroke-width=".8"></line><line x1="80" y1="24" x2="80" y2="18" stroke="#d8d59a" stroke-width="1.4"></line><line x1="89.97976115925246" y1="25.048915164777334" x2="91.227231304159" y2="19.1800295603745" stroke="#718178" stroke-width=".8"></line><line x1="99.52335886763841" y1="28.149818033155157" x2="101.96377872609321" y2="22.66854528729955" stroke="#718178" stroke-width=".8"></line><line x1="108.2136921100387" y1="33.16718427000252" x2="111.74040362379355" y2="28.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><line x1="115.67095162291493" y1="39.881730894774805" x2="120.12982057577929" y2="35.86694725662166" stroke="#718178" stroke-width=".8"></line><line x1="121.56921938165306" y1="48" x2="126.76537180435969" y2="45" stroke="#718178" stroke-width=".8"></line><line x1="125.65071278216737" y1="57.16718427000252" x2="131.3570518799383" y2="55.313082303752836" stroke="#d8d59a" stroke-width="1.4"></line><g class="gaugeNeedle" style="transform:rotate(-72deg)"><line x1="80" y1="72" x2="80" y2="27" stroke="#f4fff9" stroke-width="2.2"></line><circle cx="80" cy="72" r="4" fill="#f4fff9"></circle></g></svg><div class="instrumentRead"><b>—</b>UNMEASURED</div><div class="instrumentBand agreement"><span class="r">FRAG</span><span class="y">MIXED</span><span class="g">STRONG</span><span class="g">CONSENSUS</span></div><div class="instrumentConf">PARKED • COVERAGE 0%</div><div class="runnerMeterHelp">Needs at least two comparable model families on one side.</div></div></div>
+<div class="runnerSummary"><b class="y">TEST RUN</b> // All meters are parked. The cartoon shows the default positions. Each matchup has one forecast for context. No picks were issued.</div>
+<details><summary>VIG METER // VIEW ALL 18 CARTOONS</summary><p class="small muted">Market heat · Price pressure · Forecast agreement</p><div class="series"><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-low-adverse-low.jpg" alt="VIG 1"><figcaption>01 / low · adverse · low</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-low-adverse-high.jpg" alt="VIG 2"><figcaption>02 / low · adverse · high</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-low-neutral-low.jpg" alt="VIG 3"><figcaption>03 / low · neutral · low</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-low-neutral-high.jpg" alt="VIG 4"><figcaption>04 / low · neutral · high</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-low-favorable-low.jpg" alt="VIG 5"><figcaption>05 / low · favorable · low</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-low-favorable-high.jpg" alt="VIG 6"><figcaption>06 / low · favorable · high</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-medium-adverse-low.jpg" alt="VIG 7"><figcaption>07 / medium · adverse · low</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-medium-adverse-high.jpg" alt="VIG 8"><figcaption>08 / medium · adverse · high</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-medium-neutral-low.jpg" alt="VIG 9"><figcaption>09 / medium · neutral · low</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-medium-neutral-high.jpg" alt="VIG 10"><figcaption>10 / medium · neutral · high</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-medium-favorable-low.jpg" alt="VIG 11"><figcaption>11 / medium · favorable · low</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-medium-favorable-high.jpg" alt="VIG 12"><figcaption>12 / medium · favorable · high</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-high-adverse-low.jpg" alt="VIG 13"><figcaption>13 / high · adverse · low</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-high-adverse-high.jpg" alt="VIG 14"><figcaption>14 / high · adverse · high</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-high-neutral-low.jpg" alt="VIG 15"><figcaption>15 / high · neutral · low</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-high-neutral-high.jpg" alt="VIG 16"><figcaption>16 / high · neutral · high</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-high-favorable-low.jpg" alt="VIG 17"><figcaption>17 / high · favorable · low</figcaption></figure><figure><img loading="lazy" src="https://vigwirelabs.com/assets/vig-scope/vig-high-favorable-high.jpg" alt="VIG 18"><figcaption>18 / high · favorable · high</figcaption></figure></div></details>
+<div id="content"><input type="radio" name="sport" id="all" checked><label for="all">ALL 18</label> <input type="radio" name="sport" id="nhl"><label for="nhl">NHL 7</label> <input type="radio" name="sport" id="nba"><label for="nba">NBA 11</label><article class="runnerCard NHL"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NHL</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Chicago Blackhawks @ Ottawa Senators</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 11:00 AM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Puck line</span><span>Total</span></div><div class="row"><strong>Chicago Blackhawks</strong><b>+291</b><span>+1.5<br>+104</span><span>O 5.5<br>-110</span></div><div class="row"><strong>Ottawa Senators</strong><b>-340</b><span>-1.5<br>-119</span><span>U 5.5<br>-102</span></div><details open><summary>View analysis</summary><p>Moneyline · MoneyPuck win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Chicago Blackhawks &nbsp; <b>29.4%</b> vs. 25.6% (+3.9 pts)</div><div class="note">Ottawa Senators &nbsp; <b>70.6%</b> vs. 77.3% (-6.7 pts)</div><p>One forecast only. Recheck starting goalies and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NBA</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Oklahoma City Thunder @ Charlotte Hornets</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 5:00 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Oklahoma City Thunder</strong><b>-175</b><span>-4<br>-109</span><span>O 212<br>-111</span></div><div class="row"><strong>Charlotte Hornets</strong><b>+153</b><span>+4<br>-103</span><span>U 212<br>-103</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Oklahoma City Thunder &nbsp; <b>71.0%</b> vs. 63.7% (+7.3 pts)</div><div class="note">Charlotte Hornets &nbsp; <b>28.9%</b> vs. 39.5% (-10.6 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NBA</span><span class="priceWatchBadge">PREVIEW</span></div><h3>New York Knicks @ Washington Wizards</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 5:00 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>New York Knicks</strong><b>-258</b><span>-7.5<br>+100</span><span>O 219.5<br>-110</span></div><div class="row"><strong>Washington Wizards</strong><b>+219</b><span>+7.5<br>-113</span><span>U 219.5<br>-104</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">New York Knicks &nbsp; <b>72.3%</b> vs. 72.1% (+0.2 pts)</div><div class="note">Washington Wizards &nbsp; <b>27.7%</b> vs. 31.3% (-3.6 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NHL"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NHL</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Nashville Predators @ New York Rangers</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 5:00 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Puck line</span><span>Total</span></div><div class="row"><strong>Nashville Predators</strong><b>-108</b><span>-1.5<br>+223</span><span>O 6.5<br>+103</span></div><div class="row"><strong>New York Rangers</strong><b>-102</b><span>+1.5<br>-268</span><span>U 6.5<br>-116</span></div><details ><summary>View analysis</summary><p>Moneyline · MoneyPuck win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Nashville Predators &nbsp; <b>45.6%</b> vs. 51.9% (-6.4 pts)</div><div class="note">New York Rangers &nbsp; <b>54.4%</b> vs. 50.5% (+3.9 pts)</div><p>One forecast only. Recheck starting goalies and the price before drawing a conclusion.</p></details></article><article class="runnerCard NHL"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NHL</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Detroit Red Wings @ Philadelphia Flyers</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 5:00 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Puck line</span><span>Total</span></div><div class="row"><strong>Detroit Red Wings</strong><b>+147</b><span>+1.5<br>-177</span><span>O 6<br>-104</span></div><div class="row"><strong>Philadelphia Flyers</strong><b>-164</b><span>-1.5<br>+155</span><span>U 6<br>-110</span></div><details ><summary>View analysis</summary><p>Moneyline · MoneyPuck win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Detroit Red Wings &nbsp; <b>43.5%</b> vs. 40.5% (+3.0 pts)</div><div class="note">Philadelphia Flyers &nbsp; <b>56.5%</b> vs. 62.2% (-5.6 pts)</div><p>One forecast only. Recheck starting goalies and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NBA</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Utah Jazz @ Boston Celtics</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 5:30 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Utah Jazz</strong><b>+447</b><span>+12.5<br>-101</span><span>O 223.5<br>-110</span></div><div class="row"><strong>Boston Celtics</strong><b>-595</b><span>-12.5<br>-111</span><span>U 223.5<br>-104</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Utah Jazz &nbsp; <b>15.5%</b> vs. 18.3% (-2.8 pts)</div><div class="note">Boston Celtics &nbsp; <b>84.5%</b> vs. 85.6% (-1.1 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NBA</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Orlando Magic @ Brooklyn Nets</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 5:30 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Orlando Magic</strong><b>-144</b><span>-2.5<br>-111</span><span>O 215<br>-113</span></div><div class="row"><strong>Brooklyn Nets</strong><b>+128</b><span>+2.5<br>-101</span><span>U 215<br>-101</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Orlando Magic &nbsp; <b>56.7%</b> vs. 59.0% (-2.3 pts)</div><div class="note">Brooklyn Nets &nbsp; <b>43.3%</b> vs. 43.9% (-0.6 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NBA</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Cleveland Cavaliers @ Detroit Pistons</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 5:30 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Cleveland Cavaliers</strong><b>-101</b><span>+1<br>-105</span><span>O 222.5<br>-106</span></div><div class="row"><strong>Detroit Pistons</strong><b>-111</b><span>-1<br>-107</span><span>U 222.5<br>-108</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Cleveland Cavaliers &nbsp; <b>40.8%</b> vs. 50.3% (-9.5 pts)</div><div class="note">Detroit Pistons &nbsp; <b>59.2%</b> vs. 52.6% (+6.6 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NHL"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NHL</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Montreal Canadiens @ Buffalo Sabres</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 5:30 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Puck line</span><span>Total</span></div><div class="row"><strong>Montreal Canadiens</strong><b>-119</b><span>-1.5<br>+205</span><span>O 6.5<br>+100</span></div><div class="row"><strong>Buffalo Sabres</strong><b>+107</b><span>+1.5<br>-244</span><span>U 6.5<br>-113</span></div><details ><summary>View analysis</summary><p>Moneyline · MoneyPuck win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Montreal Canadiens &nbsp; <b>50.5%</b> vs. 54.3% (-3.9 pts)</div><div class="note">Buffalo Sabres &nbsp; <b>49.5%</b> vs. 48.3% (+1.2 pts)</div><p>One forecast only. Recheck starting goalies and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NBA</span><span class="priceWatchBadge">PREVIEW</span></div><h3>LA Clippers @ Miami Heat</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 6:00 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>LA Clippers</strong><b>+335</b><span>+10.5<br>-103</span><span>O 228<br>-103</span></div><div class="row"><strong>Miami Heat</strong><b>-420</b><span>-10.5<br>-109</span><span>U 228<br>-111</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">LA Clippers &nbsp; <b>20.7%</b> vs. 23.0% (-2.3 pts)</div><div class="note">Miami Heat &nbsp; <b>79.3%</b> vs. 80.8% (-1.5 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NBA</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Houston Rockets @ Memphis Grizzlies</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 6:00 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Houston Rockets</strong><b>-170</b><span>-4<br>-105</span><span>O 223.5<br>-107</span></div><div class="row"><strong>Memphis Grizzlies</strong><b>+150</b><span>+4<br>-107</span><span>U 223.5<br>-107</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Houston Rockets &nbsp; <b>57.8%</b> vs. 63.0% (-5.2 pts)</div><div class="note">Memphis Grizzlies &nbsp; <b>42.2%</b> vs. 40.0% (+2.2 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NBA</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Phoenix Suns @ Milwaukee Bucks</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 6:00 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Phoenix Suns</strong><b>-260</b><span>-7.5<br>-105</span><span>O 228.5<br>-101</span></div><div class="row"><strong>Milwaukee Bucks</strong><b>+221</b><span>+7.5<br>-107</span><span>U 228.5<br>-113</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Phoenix Suns &nbsp; <b>72.2%</b> vs. 72.3% (-0.1 pts)</div><div class="note">Milwaukee Bucks &nbsp; <b>27.8%</b> vs. 31.2% (-3.4 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NBA</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Los Angeles Lakers @ Minnesota Timberwolves</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 6:00 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Los Angeles Lakers</strong><b>+110</b><span>+2<br>-107</span><span>O 224<br>-107</span></div><div class="row"><strong>Minnesota Timberwolves</strong><b>-123</b><span>-2<br>-105</span><span>U 224<br>-107</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Los Angeles Lakers &nbsp; <b>30.2%</b> vs. 47.6% (-17.4 pts)</div><div class="note">Minnesota Timberwolves &nbsp; <b>69.8%</b> vs. 55.2% (+14.6 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NBA</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Sacramento Kings @ New Orleans Pelicans</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 6:00 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Sacramento Kings</strong><b>+240</b><span>+8<br>-104</span><span>O 232<br>-107</span></div><div class="row"><strong>New Orleans Pelicans</strong><b>-287</b><span>-8<br>-108</span><span>U 232<br>-107</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Sacramento Kings &nbsp; <b>28.9%</b> vs. 29.4% (-0.5 pts)</div><div class="note">New Orleans Pelicans &nbsp; <b>71.1%</b> vs. 74.1% (-3.0 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NBA"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NBA</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Chicago Bulls @ San Antonio Spurs</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 6:00 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Spread</span><span>Total</span></div><div class="row"><strong>Chicago Bulls</strong><b>+437</b><span>+13<br>-110</span><span>O 226<br>-107</span></div><div class="row"><strong>San Antonio Spurs</strong><b>-578</b><span>-13<br>-102</span><span>U 226<br>-107</span></div><details ><summary>View analysis</summary><p>Moneyline · ESPN win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Chicago Bulls &nbsp; <b>12.4%</b> vs. 18.6% (-6.2 pts)</div><div class="note">San Antonio Spurs &nbsp; <b>87.6%</b> vs. 85.3% (+2.3 pts)</div><p>One forecast only. Recheck player availability and the price before drawing a conclusion.</p></details></article><article class="runnerCard NHL"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NHL</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Anaheim Ducks @ Minnesota Wild</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 6:00 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Puck line</span><span>Total</span></div><div class="row"><strong>Anaheim Ducks</strong><b>+162</b><span>+1.5<br>-154</span><span>O 6.5<br>-119</span></div><div class="row"><strong>Minnesota Wild</strong><b>-181</b><span>-1.5<br>+133</span><span>U 6.5<br>+106</span></div><details ><summary>View analysis</summary><p>Moneyline · MoneyPuck win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Anaheim Ducks &nbsp; <b>26.5%</b> vs. 38.2% (-11.7 pts)</div><div class="note">Minnesota Wild &nbsp; <b>73.5%</b> vs. 64.4% (+9.1 pts)</div><p>One forecast only. Recheck starting goalies and the price before drawing a conclusion.</p></details></article><article class="runnerCard NHL"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NHL</span><span class="priceWatchBadge">PREVIEW</span></div><h3>Carolina Hurricanes @ Colorado Avalanche</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 7:00 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Puck line</span><span>Total</span></div><div class="row"><strong>Carolina Hurricanes</strong><b>-125</b><span>-1.5<br>+191</span><span>O 6.5<br>-115</span></div><div class="row"><strong>Colorado Avalanche</strong><b>+113</b><span>+1.5<br>-220</span><span>U 6.5<br>+100</span></div><details ><summary>View analysis</summary><p>Moneyline · MoneyPuck win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">Carolina Hurricanes &nbsp; <b>45.8%</b> vs. 55.6% (-9.7 pts)</div><div class="note">Colorado Avalanche &nbsp; <b>54.2%</b> vs. 46.9% (+7.2 pts)</div><p>One forecast only. Recheck starting goalies and the price before drawing a conclusion.</p></details></article><article class="runnerCard NHL"><div class="runnerTop"><div><div class="runnerBadgeRow"><span class="callBadge c">NHL</span><span class="priceWatchBadge">PREVIEW</span></div><h3>New York Islanders @ Vegas Golden Knights</h3><div class="runnerMeta">FRI · DEC 18 &nbsp; // &nbsp; 8:00 PM PT</div></div><div class="execution"><b class="g">PINNACLE</b><br><span class="priceState">7:47 PM PT</span></div></div><div class="row small"><span>Team</span><span>ML</span><span>Puck line</span><span>Total</span></div><div class="row"><strong>New York Islanders</strong><b>+154</b><span>+1.5<br>-173</span><span>O 6<br>-110</span></div><div class="row"><strong>Vegas Golden Knights</strong><b>-171</b><span>-1.5<br>+149</span><span>U 6<br>-102</span></div><details ><summary>View analysis</summary><p>Moneyline · MoneyPuck win forecast vs. the break-even probability at Pinnacle’s price</p><div class="note">New York Islanders &nbsp; <b>41.2%</b> vs. 39.4% (+1.8 pts)</div><div class="note">Vegas Golden Knights &nbsp; <b>58.8%</b> vs. 63.1% (-4.3 pts)</div><p>One forecast only. Recheck starting goalies and the price before drawing a conclusion.</p></details></article></div>
+</section></div><footer class="muted">FORECASTS // DEC 17 · 7:50 PM PT &nbsp; · &nbsp; PREVIEW ONLY</footer></main><script>(()=>{
+  'use strict';
+
+  const STYLE_ID='runnerDashboardReorgVigScope';
+  const ASSET_BASE='https://vigwirelabs.com/assets/vig-scope';
+  let observer=null;
+  let observedDocument=null;
+  let frameHandle=0;
+
+  function selectedMeterVariant(){
+    try{
+      const own=new URLSearchParams(location.search);
+      const topParams=window.top&&window.top!==window?new URLSearchParams(window.top.location.search):null;
+      const raw=String((topParams&&topParams.get('meters'))||own.get('meters')||localStorage.getItem('bettingEdge.preferences.meterPresentation')||'').toLowerCase();
+      return raw==='rails'?'rails':'blocks';
+    }catch(e){return 'blocks'}
+  }
+
+  function schedulePatch(d){
+    if(frameHandle)return;
+    frameHandle=requestAnimationFrame(()=>{
+      frameHandle=0;
+      patchDashboard(d);
+    });
+  }
+
+  function ensureStyle(d){
+    if(d.getElementById(STYLE_ID))return;
+    const style=d.createElement('style');
+    style.id=STYLE_ID;
+    style.textContent=`
+      #runnerLive{padding:10px!important}
+      #runnerLive .runnerHead{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:14px!important;align-items:start!important}
+      #runnerLive .runnerHeadRight{display:block!important;width:auto!important;min-width:285px!important;max-width:470px!important}
+      #runnerLive .runnerFresh{margin:0!important;padding:7px 9px!important;border:1px solid #2a6240!important;background:#020b07!important;display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;align-items:center!important;gap:5px 10px!important;text-align:right!important;line-height:1.2!important}
+      #runnerLive .runnerFresh .feedMeta{order:1!important;color:var(--green)!important}
+      #runnerLive .runnerFresh .marketStateLabel{order:2!important;color:#9cc8aa!important;font-size:8px!important;opacity:.72}
+      #runnerLive .sessionStrip{margin-top:10px!important;gap:7px!important}
+      #runnerLive .sessionChip{min-height:44px!important;padding:8px 6px!important;font-size:11px!important}
+      #runnerBankrollCompact .runnerNewRiskValue{color:#f4fff9!important}
+
+      /* Stable report utility docks below the complete VIG SCOPE instrument. */
+      #runnerLive>.runnerUtilityDock{margin:8px 0 8px!important;display:grid!important;gap:5px!important}
+      #runnerLive>.runnerUtilityDock>.runnerRefresh{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;gap:4px 6px!important;align-items:center!important}
+      #runnerLive>.runnerUtilityDock>.runnerRefresh .runnerRefreshActions{display:block!important;margin:0!important;padding:0!important}
+      #runnerLive>.runnerUtilityDock>.runnerRefresh .runnerRefreshBtn{min-height:22px!important;padding:3px 5px!important;font-size:8px!important;line-height:1!important;white-space:nowrap!important;width:auto!important}
+      #runnerLive>.runnerUtilityDock>.runnerRefresh .runnerRefreshStatus{margin:0!important;padding:0!important;border:0!important;background:transparent!important;font-size:8px!important;line-height:1.3!important;color:var(--muted)!important;text-align:left!important}
+      #runnerLive>.runnerUtilityDock>.runnerRefresh .deltaStrip{grid-column:1/-1!important;margin:2px 0 0!important}
+      #runnerLive>.runnerSessionDock{margin:0 0 8px!important}
+      #runnerLive>.runnerSessionDock>.sessionStrip{margin:0!important;gap:7px!important}
+      #runnerLive>.runnerSessionDock>.sessionStrip .sessionChip{font-size:12px!important;font-weight:950!important;letter-spacing:.045em!important;min-height:40px!important;padding:9px 8px!important}
+      @media(max-width:520px){
+        #runnerLive>.runnerUtilityDock{gap:4px!important;margin-top:7px!important}
+        #runnerLive>.runnerUtilityDock>.runnerRefresh{grid-template-columns:auto minmax(0,1fr)!important;gap:4px 5px!important}
+        #runnerLive>.runnerUtilityDock>.runnerRefresh .runnerRefreshBtn{font-size:8px!important;padding:3px 5px!important;min-height:22px!important}
+        #runnerLive>.runnerUtilityDock>.runnerRefresh .runnerRefreshStatus{font-size:7.5px!important}
+        #runnerLive>.runnerSessionDock>.sessionStrip{gap:5px!important;overflow-x:auto!important}
+        #runnerLive>.runnerSessionDock>.sessionStrip .sessionChip{font-size:11px!important;min-width:64px!important;min-height:38px!important;padding:8px 6px!important}
+      }
+
+      /* VIG SCOPE = PICKS + INPUTS + VIG METER */
+      #runnerMarketIntel{margin-top:10px;border:2px solid #36a35c;background:linear-gradient(180deg,#010b07 0%,#010604 100%);padding:10px;box-shadow:inset 0 0 26px rgba(0,255,120,.04),0 0 8px rgba(0,255,120,.035)}
+      .runnerMarketIntelTitle{margin:0 0 9px;color:var(--green);font-size:14px;font-weight:1000;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 0 7px rgba(88,255,136,.18)}
+      .runnerVigScopeRow{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(300px,1fr) minmax(330px,1.08fr);gap:10px;align-items:stretch;min-height:228px}
+      .runnerVigSection{min-width:0;border:1px solid #31583b;background:linear-gradient(180deg,#020b08,#010604);padding:8px;display:grid;grid-template-rows:auto minmax(0,1fr)}
+      .runnerVigSectionTitle{color:#86ad91;font-size:7px;font-weight:950;letter-spacing:.14em;text-transform:uppercase;margin:0 0 7px;text-align:left}
+
+      /* SECTION 1 — PICKS */
+      #runnerVigPicks{background:linear-gradient(180deg,#020b13,#010810);border-color:#285368}
+      #runnerVigPicks .runnerVigSectionTitle{color:#78b6c7}
+      #runnerVigPicks .runnerCounts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:0!important;margin:0!important;padding:0!important;border:1px solid #285368!important;background:#010911!important;overflow:hidden!important;height:100%!important}
+      #runnerVigPicks .runnerCount{min-height:88px!important;margin:0!important;padding:8px 7px!important;border:0!important;border-left:1px solid #24475b!important;border-top:1px solid #24475b!important;background:linear-gradient(180deg,#020b14,#010811)!important;display:grid!important;align-content:center!important;text-align:center!important}
+      #runnerVigPicks .runnerCount:nth-child(odd){border-left:0!important}
+      #runnerVigPicks .runnerCount:nth-child(-n+2){border-top:0!important}
+      #runnerVigPicks .runnerCount b{display:inline-block!important;justify-self:center!important;min-width:1.18em;padding:1px 9px 5px!important;margin-top:4px!important;border-bottom:1px solid currentColor;font-size:clamp(39px,4.45vw,54px)!important;font-weight:1000!important;font-variant-numeric:tabular-nums;letter-spacing:-.08em!important;line-height:.9!important;background:transparent!important;text-shadow:none!important;filter:none!important}
+      #runnerVigPicks .runnerCount .callName{font-size:11px!important;letter-spacing:.13em!important;text-shadow:none!important}
+      #runnerVigPicks .runnerCount .callName:before{content:'•';display:inline-block;margin-right:5px;font-size:7px;vertical-align:middle;opacity:.65}
+      #runnerVigPicks .runnerRiskMini{display:none!important}
+
+      /* SECTION 2 — INPUT METERS */
+      #runnerVigContributors{padding:8px;display:grid;grid-template-rows:auto minmax(0,1fr)}
+      #runnerVigContributors .runnerContributorTitle{display:none!important}
+      #runnerVigContributors .instrumentCluster{display:grid!important;grid-template-columns:1fr!important;grid-template-rows:repeat(3,minmax(0,1fr))!important;gap:0!important;width:100%!important;height:100%!important;border:1px solid #31583b!important;background:#010604!important;overflow:hidden!important}
+      #runnerVigContributors .instrument{min-height:64px!important;height:auto!important;padding:8px 9px 7px!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:'label read' 'rail rail' 'conf conf'!important;align-content:center!important;align-items:center!important;gap:4px 9px!important;border:0!important;border-top:1px solid #23482f!important;background:repeating-linear-gradient(0deg,rgba(0,255,135,.013) 0,rgba(0,255,135,.013) 1px,transparent 1px,transparent 3px),linear-gradient(180deg,#020b08,#010604)!important;box-shadow:none!important}
+      #runnerVigContributors .instrument:first-child{border-top:0!important}
+      #runnerVigContributors .instrumentLabel{grid-area:label!important;font-size:9px!important;letter-spacing:.055em!important;margin:0!important;text-align:left!important;white-space:nowrap!important}
+      #runnerVigContributors .instrument:last-child .instrumentLabel{font-size:8.4px!important}
+      #runnerVigContributors .instrumentScale,#runnerVigContributors .instrument svg,#runnerVigContributors .instrumentBand{display:none!important}
+      #runnerVigContributors .instrumentRead{grid-area:read!important;display:flex!important;justify-content:flex-end!important;align-items:baseline!important;gap:5px!important;min-height:0!important;margin:0!important;padding:0!important;font-size:9px!important;white-space:nowrap!important;text-align:right!important}
+      #runnerVigContributors .instrumentRead b{font-size:27px!important;line-height:.95!important;color:var(--cyan)!important}
+      #runnerVigContributors .instrumentConf{grid-area:conf!important;font-size:6px!important;margin:0!important;text-align:right!important;color:#789487!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.35!important}
+      #runnerVigContributors .instrument,#runnerVigContributors .instrument>*{min-width:0!important;max-width:100%;box-sizing:border-box}
+      .runnerMiniRail{grid-area:rail;position:relative;height:8px;margin-top:3px;border:1px solid #274b33;background:#061109;overflow:visible}
+      .runnerMiniRailTrack{position:absolute;inset:0;opacity:.95}
+      .instrument[data-meter-kind='heat'] .runnerMiniRailTrack{background:linear-gradient(90deg,#00ff78 0%,#a9d92e 28%,#ffd43b 50%,#ff7a2f 72%,#ff334f 100%)}
+      .instrument[data-meter-kind='pressure'] .runnerMiniRailTrack,.instrument[data-meter-kind='agreement'] .runnerMiniRailTrack{background:linear-gradient(90deg,#ff334f 0%,#ff7a2f 27%,#ffd43b 50%,#a9d92e 72%,#00ff78 100%)}
+      .runnerMiniRailMarker{position:absolute;top:-3px;left:calc(var(--meter-value,50) * 1%);width:2px;height:12px;background:#effff3;box-shadow:0 0 5px rgba(235,255,240,.65);transform:translateX(-1px)}
+      .instrument[data-meter-measured='false'] .runnerMiniRailMarker{background:#ffe96b;box-shadow:none}
+      .runnerLedBlocks{display:none}
+
+      /* SECTION 3 — VIG METER */
+      #runnerVigScope{padding:8px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#010503;border-color:#3d7b4d}
+      #runnerVigScope .runnerVigScopeTitle{display:none!important}
+      .runnerVigScopeFrame{position:relative;min-height:0;height:100%;overflow:hidden;background:#000;border:1px solid #245e39;display:grid;place-items:center;padding:5px;box-shadow:inset 0 0 20px rgba(0,0,0,.64)}
+      .runnerVigScopeAsset{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;background:#000}
+      .runnerVigScopeFallback{display:none;color:var(--yellow);padding:12px;text-align:center;font-size:9px;font-weight:900;letter-spacing:.06em}
+      #runnerVigScope.assetError .runnerVigScopeAsset{display:none}
+      #runnerVigScope.assetError .runnerVigScopeFallback{display:block}
+      #runnerVigScope.unmeasured .runnerVigScopeAsset{display:none}
+      #runnerVigScope.unmeasured .runnerVigScopeFallback{display:block;color:var(--muted)}
+      #runnerVigScope.unmeasured .runnerVigScopeKey{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45;letter-spacing:.025em}
+      #runnerLive>.runnerCoverage{position:relative;z-index:1}
+      #runnerVigScope.unmeasured{align-self:start;grid-template-rows:auto auto auto!important}
+      #runnerVigScope.unmeasured .runnerVigScopeFrame{height:auto!important;min-height:72px!important;aspect-ratio:auto!important}
+      #runnerVigScope.unmeasured .runnerVigScopeFallback{white-space:pre-line;line-height:1.7}
+      #runnerVigScope.parked .runnerVigScopeKey{color:var(--yellow);white-space:normal;overflow:visible;line-height:1.4}
+      .runnerVigScopeKey{margin-top:6px;color:#b1d8bc;font-size:8px;font-weight:900;letter-spacing:.11em;text-align:center;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+      /* Default segmented LEDs. */
+      #runnerMarketIntel[data-meter-variant='blocks'] #runnerVigContributors .instrument{grid-template-columns:minmax(86px,.7fr) minmax(110px,1fr) auto!important;grid-template-areas:'label blocks read' 'conf conf conf'!important;gap:5px 9px!important}
+      #runnerMarketIntel[data-meter-variant='blocks'] .runnerMiniRail{display:none!important}
+      #runnerMarketIntel[data-meter-variant='blocks'] .runnerLedBlocks{grid-area:blocks;display:grid;grid-template-columns:repeat(10,minmax(4px,1fr));gap:3px;height:14px;align-self:center}
+      #runnerMarketIntel[data-meter-variant='blocks'] .runnerLedBlocks span{display:block;border:1px solid #24442f;background:#071109;box-shadow:inset 0 0 5px rgba(0,0,0,.65)}
+      #runnerMarketIntel[data-meter-variant='blocks'] .runnerLedBlocks span.on{box-shadow:0 0 5px currentColor,inset 0 0 4px rgba(255,255,255,.12)}
+      #runnerMarketIntel[data-meter-variant='blocks'] .instrument[data-meter-kind='heat'] .runnerLedBlocks span.on:nth-child(-n+3){background:#00d96d;color:#00d96d}
+      #runnerMarketIntel[data-meter-variant='blocks'] .instrument[data-meter-kind='heat'] .runnerLedBlocks span.on:nth-child(n+4):nth-child(-n+6){background:#d6c934;color:#d6c934}
+      #runnerMarketIntel[data-meter-variant='blocks'] .instrument[data-meter-kind='heat'] .runnerLedBlocks span.on:nth-child(n+7):nth-child(-n+8){background:#e6782f;color:#e6782f}
+      #runnerMarketIntel[data-meter-variant='blocks'] .instrument[data-meter-kind='heat'] .runnerLedBlocks span.on:nth-child(n+9){background:#e83b50;color:#e83b50}
+      #runnerMarketIntel[data-meter-variant='blocks'] .instrument[data-meter-kind='pressure'] .runnerLedBlocks span.on:nth-child(-n+3),#runnerMarketIntel[data-meter-variant='blocks'] .instrument[data-meter-kind='agreement'] .runnerLedBlocks span.on:nth-child(-n+3){background:#e83b50;color:#e83b50}
+      #runnerMarketIntel[data-meter-variant='blocks'] .instrument[data-meter-kind='pressure'] .runnerLedBlocks span.on:nth-child(n+4):nth-child(-n+5),#runnerMarketIntel[data-meter-variant='blocks'] .instrument[data-meter-kind='agreement'] .runnerLedBlocks span.on:nth-child(n+4):nth-child(-n+5){background:#e6782f;color:#e6782f}
+      #runnerMarketIntel[data-meter-variant='blocks'] .instrument[data-meter-kind='pressure'] .runnerLedBlocks span.on:nth-child(n+6):nth-child(-n+7),#runnerMarketIntel[data-meter-variant='blocks'] .instrument[data-meter-kind='agreement'] .runnerLedBlocks span.on:nth-child(n+6):nth-child(-n+7){background:#d6c934;color:#d6c934}
+      #runnerMarketIntel[data-meter-variant='blocks'] .instrument[data-meter-kind='pressure'] .runnerLedBlocks span.on:nth-child(n+8),#runnerMarketIntel[data-meter-variant='blocks'] .instrument[data-meter-kind='agreement'] .runnerLedBlocks span.on:nth-child(n+8){background:#00d96d;color:#00d96d}
+
+      /* Readout remains the footer of the complete VigScope instrument. */
+      #runnerMarketIntel>.runnerSummary.edgeReadout{margin:10px 0 0!important;border:0!important;border-top:1px solid #2a6240!important;border-left:3px solid var(--cyan)!important;background:#03101b!important;padding:9px 11px!important;font-size:11px!important;line-height:1.42!important}
+      #runnerMarketIntel>.runnerSummary.edgeReadout:before{content:'EDGE READOUT';display:block;margin-bottom:5px;color:var(--green);font-size:8px;font-weight:950;letter-spacing:.11em}
+
+      /* iPad portrait: keep all three sections on one row, but give inputs more room. */
+      @media(max-width:1100px){
+        .runnerVigScopeRow{grid-template-columns:minmax(205px,.76fr) minmax(310px,1.22fr) minmax(260px,1fr);gap:9px;min-height:218px}
+        .runnerVigSection{padding:7px}
+        #runnerVigPicks .runnerCount{min-height:82px!important;padding:6px!important}
+        #runnerVigPicks .runnerCount b{font-size:clamp(36px,4.05vw,47px)!important;padding:1px 7px 4px!important}
+        #runnerVigContributors .instrument{min-height:60px!important;padding:7px 8px 6px!important}
+        #runnerVigContributors .instrumentRead b{font-size:24px!important}
+        #runnerMarketIntel[data-meter-variant='blocks'] #runnerVigContributors .instrument{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:'label read' 'blocks blocks' 'conf conf'!important;gap:3px 8px!important}
+        #runnerMarketIntel[data-meter-variant='blocks'] .runnerLedBlocks{width:100%;height:12px;gap:3px}
+      }
+
+      @media(max-width:900px){
+        #runnerLive .runnerHead{grid-template-columns:1fr!important}
+        #runnerLive .runnerHeadRight{min-width:0!important;max-width:none!important;width:100%!important}
+        #runnerLive .runnerFresh{justify-content:flex-start!important;text-align:left!important}
+        .runnerVigScopeRow{grid-template-columns:minmax(185px,.72fr) minmax(285px,1.24fr) minmax(235px,1fr);gap:7px;min-height:210px}
+        .runnerVigSectionTitle{font-size:6.5px;margin-bottom:6px}
+        #runnerVigPicks .runnerCount{min-height:77px!important}
+        #runnerVigPicks .runnerCount b{font-size:35px!important;padding:1px 6px 4px!important}
+        #runnerVigContributors .instrumentRead b{font-size:22px!important}
+        #runnerVigContributors .instrumentLabel{font-size:8px!important}
+        .runnerVigScopeKey{font-size:7px}
+      }
+
+      /* Phone fallback only: stack the three sections. */
+      @media(max-width:720px){
+        #runnerLive{padding:8px!important}
+        #runnerLive .sessionStrip{overflow-x:auto!important;grid-template-columns:repeat(5,minmax(62px,1fr))!important}
+        .runnerVigScopeRow{grid-template-columns:1fr;gap:8px;min-height:0}
+        #runnerVigPicks .runnerCounts{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:1fr!important}
+        #runnerVigPicks .runnerCount{min-height:74px!important;border-top:0!important;border-left:1px solid #24475b!important}
+        #runnerVigPicks .runnerCount:first-child{border-left:0!important}
+        #runnerVigPicks .runnerCount b{font-size:34px!important;padding:1px 5px 4px!important}
+        #runnerVigContributors .instrumentCluster{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:1fr!important}
+        #runnerVigContributors .instrument{min-height:70px!important;grid-template-columns:1fr!important;grid-template-areas:'label' 'read' 'rail' 'conf'!important;gap:2px!important;border-top:0!important;border-left:1px solid #23482f!important;text-align:center!important}
+        #runnerVigContributors .instrument:first-child{border-left:0!important}
+        #runnerVigContributors .instrumentLabel,#runnerVigContributors .instrumentConf{text-align:center!important}
+        #runnerVigContributors .instrumentRead{justify-content:center!important}
+        #runnerVigContributors .instrumentLabel{white-space:normal!important;line-height:1.25!important}
+        #runnerVigContributors .instrumentRead{flex-wrap:wrap!important;white-space:normal!important;line-height:1.2!important}
+        #runnerMarketIntel[data-meter-variant='blocks'] #runnerVigContributors .instrument{grid-template-columns:1fr!important;grid-template-areas:'label' 'read' 'blocks' 'conf'!important}
+        .runnerVigScopeFrame{min-height:200px;height:200px}
+      }
+    `;
+    d.head.appendChild(style);
+  }
+
+  function numberFromInstrument(instrument){
+    const raw=instrument&&instrument.querySelector('.instrumentRead b')?.textContent;
+    if(raw===null||raw===undefined||String(raw).trim()==='')return null;
+    const n=Number(raw);
+    return Number.isFinite(n)?n:null;
+  }
+
+  function stateFromCluster(cluster){
+    const instruments=[...cluster.querySelectorAll('.instrument')];
+    const values=instruments.map(instrument=>Number(instrument.dataset.meterMeasured==='true'?instrument.dataset.meterValue:instrument.dataset.meterDisplayValue));
+    const heatValue=Number.isFinite(values[0])?values[0]:0;
+    const pressureValue=Number.isFinite(values[1])?values[1]:50;
+    const agreementValue=Number.isFinite(values[2])?values[2]:0;
+    const pending=instruments.filter(instrument=>instrument.dataset.meterMeasured!=='true');
+    const error=String(cluster.textContent||'').includes('INTEGRITY ERROR');
+    const noDirection=instruments[1]?.dataset?.meterReason==='NO_DIRECTIONAL_REFERENCE';
+    // Match the calibrated 0–100 thresholds used by the issued report runtime.
+    const heat=heatValue<20?'low':heatValue<40?'medium':'high';
+    const pressure=pressureValue<48?'adverse':pressureValue<52?'neutral':'favorable';
+    const agreement=agreementValue<45?'low':'high';
+    const imageIndex=['low','medium','high'].indexOf(heat)*6+['adverse','neutral','favorable'].indexOf(pressure)*2+(agreement==='high'?2:1);
+    const detail=error?'TELEMETRY INTEGRITY ERROR — ALL METERS PARKED':pending.length?`PARKED: ${pending.map(instrument=>instrument.querySelector('.instrumentLabel')?.textContent||'meter').join(', ')}${noDirection?' — NO PICK DIRECTION':''}. Waiting for supported data; image includes display baselines.`:'';
+    return {heat,pressure,agreement,imageIndex,noDirection,pending:pending.length,error,file:`vig-${heat}-${pressure}-${agreement}.jpg`,key:`${heat} • ${pressure} • ${agreement}`,detail};
+  }
+
+  function updateContributorMeters(d,cluster){
+    const kinds=['heat','pressure','agreement'];
+    [...cluster.querySelectorAll('.instrument')].forEach((instrument,index)=>{
+      const measured=instrument.dataset.meterMeasured==='true';
+      const value=Math.max(0,Math.min(100,Number(instrument.dataset.meterDisplayValue)||0));
+      instrument.dataset.meterKind=kinds[index]||'agreement';
+      instrument.dataset.meterMeasured=String(measured);
+      instrument.style.setProperty('--meter-value',String(value));
+
+      let rail=instrument.querySelector('.runnerMiniRail');
+      if(!rail){
+        rail=d.createElement('div');rail.className='runnerMiniRail';rail.setAttribute('aria-hidden','true');
+        const track=d.createElement('span');track.className='runnerMiniRailTrack';
+        const marker=d.createElement('span');marker.className='runnerMiniRailMarker';
+        rail.append(track,marker);
+        const conf=instrument.querySelector('.instrumentConf');
+        if(conf)instrument.insertBefore(rail,conf);else instrument.appendChild(rail);
+      }
+
+      let blocks=instrument.querySelector('.runnerLedBlocks');
+      if(!blocks){
+        blocks=d.createElement('div');blocks.className='runnerLedBlocks';blocks.setAttribute('aria-hidden','true');
+        for(let i=0;i<10;i++)blocks.appendChild(d.createElement('span'));
+        const conf=instrument.querySelector('.instrumentConf');
+        if(conf)instrument.insertBefore(blocks,conf);else instrument.appendChild(blocks);
+      }
+      const lit=Math.max(1,Math.ceil(value/10));
+      [...blocks.children].forEach((seg,i)=>seg.classList.toggle('on',i<lit));
+    });
+  }
+
+  function ensureVigScope(d,cluster){
+    let scope=d.getElementById('runnerVigScope');
+    if(!scope){
+      scope=d.createElement('section');scope.id='runnerVigScope';scope.className='runnerVigSection';scope.setAttribute('aria-label','VIG meter condition');
+      const sectionTitle=d.createElement('div');sectionTitle.className='runnerVigSectionTitle';sectionTitle.textContent='VIG METER';
+      const legacyTitle=d.createElement('div');legacyTitle.className='runnerVigScopeTitle';legacyTitle.textContent='CURRENT CONDITION';
+      const frame=d.createElement('div');frame.className='runnerVigScopeFrame';
+      const img=d.createElement('img');img.className='runnerVigScopeAsset';img.decoding='async';img.loading='eager';
+      const fallback=d.createElement('div');fallback.className='runnerVigScopeFallback';fallback.textContent='VIG SCOPE CONDITION ASSET UNAVAILABLE';
+      frame.append(img,fallback);
+      const key=d.createElement('div');key.className='runnerVigScopeKey';
+      scope.append(sectionTitle,legacyTitle,frame,key);
+    }else{
+      scope.classList.add('runnerVigSection');
+      let sectionTitle=scope.querySelector(':scope > .runnerVigSectionTitle');
+      if(!sectionTitle){sectionTitle=d.createElement('div');sectionTitle.className='runnerVigSectionTitle';sectionTitle.textContent='VIG METER';scope.insertBefore(sectionTitle,scope.firstChild)}
+      else sectionTitle.textContent='VIG METER';
+    }
+
+    const state=stateFromCluster(cluster);
+    const img=scope.querySelector('.runnerVigScopeAsset');
+    const key=scope.querySelector('.runnerVigScopeKey');
+    const fallback=scope.querySelector('.runnerVigScopeFallback');
+    scope.classList.toggle('unmeasured',!state.file);
+    scope.classList.toggle('noDirection',Boolean(state.noDirection));
+    if(!state.file){
+      if(img){img.removeAttribute('src');img.alt='';}
+      const fallbackText=[state.key,state.summary].filter(Boolean).join('\n');
+      if(fallback&&fallback.textContent!==fallbackText)fallback.textContent=fallbackText;
+      const detail=state.detail||'ISSUED INPUTS INCOMPLETE';
+      if(key&&key.textContent!==detail)key.textContent=detail;
+      scope.dataset.vigScopeState='unmeasured';
+      return scope;
+    }
+    if(fallback)fallback.textContent='VIG SCOPE CONDITION ASSET UNAVAILABLE';
+    const src=`${ASSET_BASE}/${state.file}`;
+    if(img&&img.getAttribute('src')!==src){
+      scope.classList.remove('assetError');
+      img.onload=()=>scope.classList.remove('assetError');
+      img.onerror=()=>scope.classList.add('assetError');
+      img.setAttribute('src',src);
+    }
+    if(img)img.alt=`VIG meter condition ${state.imageIndex} of 18: ${state.heat}, ${state.pressure}, ${state.agreement}${state.pending?'; includes parked display baselines':''}`;
+    const displayKey=[`IMAGE ${state.imageIndex}/18`,state.key,state.detail].filter(Boolean).join(' • ');
+    if(key&&key.textContent!==displayKey)key.textContent=displayKey;
+    scope.dataset.vigScopeImage=String(state.imageIndex);scope.dataset.parkedMeters=String(state.pending);
+    scope.classList.toggle('parked',state.pending>0);
+    scope.dataset.vigScopeState=state.file.replace(/^vig-|\.jpg$/g,'');
+    return scope;
+  }
+
+  function ensureContributorWrap(d,cluster){
+    let wrap=d.getElementById('runnerVigContributors');
+    if(!wrap){
+      wrap=d.createElement('section');wrap.id='runnerVigContributors';wrap.className='runnerVigSection';wrap.setAttribute('aria-label','VIG Scope input meters');
+      const title=d.createElement('div');title.className='runnerVigSectionTitle';title.textContent='INPUT METERS';
+      const legacy=d.createElement('div');legacy.className='runnerContributorTitle';legacy.textContent='INPUT METERS';
+      wrap.append(title,legacy);
+    }else{
+      wrap.classList.add('runnerVigSection');
+      let title=wrap.querySelector(':scope > .runnerVigSectionTitle');
+      if(!title){title=d.createElement('div');title.className='runnerVigSectionTitle';title.textContent='INPUT METERS';wrap.insertBefore(title,wrap.firstChild)}
+      else title.textContent='INPUT METERS';
+    }
+    if(cluster.parentElement!==wrap)wrap.appendChild(cluster);
+    updateContributorMeters(d,cluster);
+    return wrap;
+  }
+
+  function ensurePickWrap(d,counts){
+    let wrap=d.getElementById('runnerVigPicks');
+    if(!wrap){
+      wrap=d.createElement('section');wrap.id='runnerVigPicks';wrap.className='runnerVigSection';wrap.setAttribute('aria-label','VIG Scope picks');
+      const title=d.createElement('div');title.className='runnerVigSectionTitle';title.textContent='PUBLISHED CARDS';wrap.appendChild(title);
+    }else wrap.classList.add('runnerVigSection');
+    if(counts.parentElement!==wrap)wrap.appendChild(counts);
+    return wrap;
+  }
+
+  function patchDashboard(d){
+    if(!d||!d.head||!d.body)return;
+    ensureStyle(d);
+
+    const live=d.getElementById('runnerLive');
+    if(!live){
+      const empty=d.getElementById('runnerEmpty'),cluster=empty?.querySelector('.instrumentCluster');
+      if(cluster){updateContributorMeters(d,cluster);const scope=ensureVigScope(d,cluster);if(scope.parentElement!==empty)empty.appendChild(scope);}
+      return;
+    }
+    const head=live.querySelector(':scope > .runnerHead');
+    const session=live.querySelector(':scope > .sessionStrip');
+    const counts=live.querySelector('.runnerCounts');
+    const cluster=live.querySelector('.instrumentCluster');
+    const summary=live.querySelector('.runnerSummary.edgeReadout')||live.querySelector(':scope > .runnerSummary');
+    const coverage=live.querySelector('#runnerCoverage');
+    if(!head||!cluster||!counts)return;
+
+    const meterVariant=selectedMeterVariant();
+    cluster.dataset.meterStyle=meterVariant==='blocks'?'segmented-led':'terminal-rail';
+    if(summary)summary.classList.add('edgeReadout');
+
+    let intel=d.getElementById('runnerMarketIntel');
+    if(!intel){
+      intel=d.createElement('section');intel.id='runnerMarketIntel';intel.setAttribute('aria-label','VIG Scope instrument');
+      const title=d.createElement('div');title.className='runnerMarketIntelTitle';title.textContent='VIG SCOPE';
+      const row=d.createElement('div');row.className='runnerVigScopeRow';
+      intel.append(title,row);
+    }
+    intel.dataset.meterVariant=meterVariant;
+
+    const title=intel.querySelector('.runnerMarketIntelTitle');
+    if(title&&title.textContent!=='VIG SCOPE')title.textContent='VIG SCOPE';
+    let row=intel.querySelector('.runnerVigScopeRow');
+    if(!row){
+      row=intel.querySelector('.runnerMarketIntelGrid');
+      if(row)row.className='runnerVigScopeRow';
+      else{row=d.createElement('div');row.className='runnerVigScopeRow';intel.appendChild(row)}
+    }
+
+    const picks=ensurePickWrap(d,counts);
+    const contributors=ensureContributorWrap(d,cluster);
+    const scope=ensureVigScope(d,cluster);
+    [picks,contributors,scope].forEach(section=>{if(section.parentElement!==row)row.appendChild(section)});
+    if(row.children[0]!==picks)row.insertBefore(picks,row.children[0]||null);
+    if(row.children[1]!==contributors)row.insertBefore(contributors,row.children[1]||null);
+    if(row.children[2]!==scope)row.insertBefore(scope,row.children[2]||null);
+
+    if(summary&&summary.parentElement!==intel)intel.appendChild(summary);
+    if(summary&&row.nextElementSibling!==summary)row.insertAdjacentElement('afterend',summary);
+
+    // Coverage stays immediately after the report heading; the instrument
+    // moves after it even when a summary is moved into the instrument footer.
+    if(coverage&&head.nextElementSibling!==coverage)head.insertAdjacentElement('afterend',coverage);
+    const reportAnchor=coverage||head;
+    if(intel.parentElement!==live||reportAnchor.nextElementSibling!==intel){
+      reportAnchor.insertAdjacentElement('afterend',intel);
+    }
+
+    const refresh=live.querySelector('.runnerRefresh');
+    let utility=live.querySelector(':scope > .runnerUtilityDock');
+    if(refresh){
+      if(!utility){utility=d.createElement('div');utility.className='runnerUtilityDock'}
+      if(refresh.parentElement!==utility)utility.appendChild(refresh);
+      if(intel.nextElementSibling!==utility)intel.insertAdjacentElement('afterend',utility);
+    }
+
+    if(session){
+      let dock=live.querySelector(':scope > .runnerSessionDock');
+      if(!dock){dock=d.createElement('div');dock.className='runnerSessionDock'}
+      if(session.parentElement!==dock)dock.appendChild(session);
+      const anchor=utility||intel;
+      if(anchor.nextElementSibling!==dock)anchor.insertAdjacentElement('afterend',dock);
+    }
+  }
+
+patchDashboard(document);
+document.querySelector('#runnerVigPicks .runnerVigSectionTitle').textContent='OFFICIAL PICKS · NONE ISSUED';
+})();</script></body></html>
