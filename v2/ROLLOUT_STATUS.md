@@ -27,3 +27,7 @@ Run 50393975499, attempt 2 used the 14:36 Vancouver Pinnacle snapshot from main 
 The current collector can populate the paired ESPN/MoneyPuck moneylines. Neither establishes an independently validated fair. Bet Better projections supply point and goal context only. The venue benchmark is research-only. A later price refresh or confirmed lineups alone cannot complete acceptance. A validated model or eligible probability source per exact market plus proper settlement is still needed. Do not infer a cover probability from a projected score or relabel unfinished reviews.
 
 Stage 3 now separates return from probability gap and checks conservative endpoints, approved stakes and exposure. It has no live stake authorization input wired into the audit. The branch includes prospective result scoring, but no automated promotion, live rollout or production switch.
+
+## Operational routing amendment — December 18
+
+The owner directed migration of all active tasks and Betting Edge runs to V2. V2 is the operational dispatcher and research engine on main. See v2/OPERATIONS.md. The five existing schedules, market-free Graham writers, issued-history grading, specialist writers and staged publication controls remain intact. The previous hold on switching task routing is superseded. Unrestricted automated issuance and independent-fair acceptance have not passed. Missing contract reviews remain incomplete. Integration run 50396292580 exercised 50 tests and the production input bridge with 19 current games and 114 selections. No history was issued by that test.
