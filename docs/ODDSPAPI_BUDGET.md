@@ -4,7 +4,7 @@ Approved October 28, 2026 and deployed before the November 1 free-quota reset. T
 
 ## Request allocation
 
-- Collect Pinnacle only via OddsPapi for the three active slots (2, 4, 5). Keep the conservative five-slot reserve calculation.
+- Collect Pinnacle only via OddsPapi for the five active slots (1 through 5). Keep the conservative five-slot reserve calculation.
 - Limit automated OddsPapi spending to seven charged attempts per America/Vancouver day, including catalogue requests and HTTP failures. At most two attempts are additional tournament batches. An optional batch cannot consume the allowance reserved for later Main reports or the remaining month's five daily base calls.
 - Preserve five requests from the provider's actual monthly allowance. All external/manual account usage is reconciled from `/account`; it reduces the remaining allowance rather than creating another pool.
 - Seven routine requests per day means at most 210 in November's 30 days or 217 in a 31-day month. The remaining allowance covers deliberate recovery and reserve; manual calls still count toward the provider's total.

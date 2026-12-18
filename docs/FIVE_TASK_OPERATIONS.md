@@ -25,8 +25,8 @@ The existing collector checks for a missed primary request at +7 and +32 minutes
 ## Physical tasks and execution
 
 Exactly five enabled automations:
-- VigScope Morning (6a7b3e283f088191af11ffd569fe7f32): daily 08:00, canonical slot 2.
-- VigScope Main (6a7b3f1426288191a2c7361eab3f63ff): daily 15:15, canonical slot 4.
+- VigScope Morning (6a7b3e283f088191af11ffd569fe7f32): daily 06:00 and 08:00, canonical slots 1 and 2 respectively.
+- VigScope Main (6a7b3f1426288191a2c7361eab3f63ff): daily 09:30 and 15:15, canonical slots 3 and 4 respectively.
 - VigScope Late (6a7b3f251b248191b1ae5ae92ece6ea4): daily 18:15, canonical slot 5, with a 19:15 recovery check in the same task.
 
 The 19:15 Vancouver check uses the same date and Late identity. Verify an existing issue and repair failed delivery only. Follow any active writer and resume accepted work without duplicating collection or publication. For a missing, unowned slot check the normal request immediately. The 18:05 pulse expires at 19:20 including feed generation. A delayed check can still resume eligible saved work under the ordinary quote, evidence and start-time rules. Preserve original clocks. If no eligible input exists, record the missed issue and repair the failed step where possible. Never backfill. The check runs independently of the first session's ability to report failure.
@@ -35,7 +35,7 @@ The 19:15 Vancouver check uses the same date and Late identity. Verify an existi
 
 All other enabled predecessors are paused, not deleted. Original prompts/schedules are retained in docs/releases/five-task-migration-before.json. A future failure does not authorize reactivation or new recurring tasks.
 
-The three VigScope lanes keep BETTING_EDGE_SCHEDULED_REPORT_AUTHORITY.md and their existing exact report times, controller, odds request/reuse, full supported inventory, shared game evidence, useful cards, American odds and three meters. Morning establishes the slate; Main updates changed evidence/prices and relevant Syndicate selections; Late focuses on unstarted games and named rechecks. Preserve supported opinion routes and Pinnacle display as context. Canonical 1/3 remain historical compatibility lanes, with no active producer or scheduled odds request. Do not introduce extra odds pulls for this consolidation. Shared research never grants stale price/personnel clearance.
+The three VigScope lanes keep BETTING_EDGE_SCHEDULED_REPORT_AUTHORITY.md and their existing exact report times, controller, odds request/reuse, full supported inventory, shared game evidence, useful cards, American odds and three meters. Use the scheduled invocation to select exactly one report identity. Morning establishes the slate at 06:00 and rechecks it at 08:00; Main updates changed evidence/prices and relevant Syndicate selections; Late focuses on unstarted games and named rechecks. Preserve supported opinion routes and Pinnacle display as context. Canonical 1/3 remain historical compatibility lanes, with no active producer or scheduled odds request. Do not introduce extra odds pulls for this consolidation. Shared research never grants stale price/personnel clearance.
 
 ### VigScope collection handoff
 

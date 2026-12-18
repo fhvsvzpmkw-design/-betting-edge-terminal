@@ -8,7 +8,7 @@ import {shouldCollect} from './odds-slot-state.mjs';
 const requestPath='data/odds-run-request.json';
 const read=p=>JSON.parse(fs.readFileSync(p));
 export function due(now){
-  for(const reportTime of ['08:00','15:15','18:15']){
+  for(const reportTime of ['06:00','08:00','09:30','15:15','18:15']){
     const pulse=plannedMainPulse({now,reportTime});
     const minutes=(now-Date.parse(pulse.scheduledAt))/60000-10;
     if(minutes>=5 && minutes<=55)return {...pulse,reportTime,minutes};

@@ -25,7 +25,7 @@ function localTimestamp(now) {
 export function verifySlot({feed,sha,pulse,receipt,now,root}) {
   const age=now.getTime()-Date.parse(feed.generatedAt);
   assert(age>=0 && age<=75*60000,'Stale or future feed');
-  assert([2,4,5].includes(pulse.canonicalSlot),'Inactive lane');
+  assert([1,2,3,4,5].includes(pulse.canonicalSlot),'Inactive lane');
   const slot=slotForFeed(feed,root), row=receipt?.slots?.[pulse.canonicalSlot];
   assert(slot?.operatingDate===pulse.operatingDate && slot.canonicalSlot===pulse.canonicalSlot &&
     slot.slotName===pulse.slot && feed.scheduleMeta.triggerSource==='report-task-recovery','Wrong feed lane or source');

@@ -10,11 +10,11 @@ fs.mkdirSync(root+'/data');
 fs.copyFileSync('data/main-schedule.json',root+'/data/main-schedule.json');
 const plan=extra=>reserve({root,now,history:{runs:[]},previous:{},feed:{generatedAt:'2026-12-13T15:00:00Z'},...extra});
 test('only current active slots including late across UTC midnight',()=>{
-  for(const [time,slot] of [['15:07',2],['22:21',4],['01:21',5],['13:07',undefined],['16:37',undefined],['15:03',undefined],['16:01',undefined]])
+  for(const [time,slot] of [['15:07',2],['22:21',4],['01:21',5],['13:07',1],['16:37',3],['17:02',3],['15:03',undefined],['16:01',undefined]])
     assert.equal(due(new Date('2026-12-14T'+time+':00Z'))?.canonicalSlot,slot);
 });
 test('no scheduled reservation at any active pulse or report time',()=>{
-  for(const [time,slot] of [['14:50',2],['22:05',4],['01:05',5]]){
+  for(const [time,slot] of [['12:50',1],['14:50',2],['16:20',3],['22:05',4],['01:05',5]]){
     const pulse=Date.parse('2026-12-'+(slot===5?'15':'14')+'T'+time+':00Z');
     for(const offset of [0,10,14])assert.equal(due(new Date(pulse+offset*60000)),undefined);
     for(const offset of [17,42]){

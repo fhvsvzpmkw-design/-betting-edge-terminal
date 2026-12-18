@@ -13,7 +13,7 @@ The previous accumulated authority is retained in archive/authorities/BETTING_ED
 
 ## 1. Main schedule gate and Core production preflight
 
-Use authoritative main and data/main-schedule.json. The active report tasks use EXPECTED_REPORT_TIME 08:00, 15:15 and 18:15 America/Vancouver. The 06:00 and 09:30 producers are retired by the November 15 user-authorized consolidation. data/main-schedule.json retains their canonical identities for historical replay and existing validators; retaining a canonical lane does not authorize a scheduled run or odds request. Read docs/FIVE_TASK_OPERATIONS.md for current physical-task bindings. Preserve activation, schedules and timezone. Use actual timestamps with current timezone data; do not hand-code winter offsets. A failure never authorizes disabling or rescheduling a task.
+Use authoritative main and data/main-schedule.json. The active report tasks use EXPECTED_REPORT_TIME 06:00, 08:00, 09:30, 15:15 and 18:15 America/Vancouver. Starting December 18, 2026, all five canonical reports are active. Each invocation handles one report. Read docs/FIVE_TASK_OPERATIONS.md for current physical-task bindings. Preserve activation, schedules and timezone. Use actual timestamps with current timezone data; do not hand-code winter offsets. A failure never authorizes disabling or rescheduling a task.
 
 Routine connected GitHub reads, governed checkpoint/request/staging/receipt writes, publication and readback are already authorized. Do not ask again to resume or publish. Respect actual tool-enforced denials and preserve saved work.
 
