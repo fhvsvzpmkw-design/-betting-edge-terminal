@@ -12,12 +12,18 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: v2
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - name: Read current production inputs without changing production
         run: |
-          git fetch origin main --depth=1
+          for attempt in 1 2 3 4; do
+            if git fetch origin main --depth=1; then break; fi
+            if [ "$attempt" = 4 ]; then exit 1; fi
+            sleep $((attempt * 5))
+          done
           git show FETCH_HEAD:data/live-odds.json > "$RUNNER_TEMP/feed.json"
           git show FETCH_HEAD:data/game-intelligence/current.json > "$RUNNER_TEMP/capture.json"
       - name: Verify live research coverage
