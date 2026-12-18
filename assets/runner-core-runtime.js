@@ -207,8 +207,14 @@ function hasPrimaryMarketTelemetry(run){
   if(!(m&&m.eligibleSelections===sample.availableSelections&&m.identityEligibleSelections===sample.availableSelections&&count(m.comparableSelections)&&m.comparableSelections<=sample.availableSelections&&m.sameBookComparisons===m.comparableSelections&&m.reportComparisons===0&&m.snapshotComparisons===m.comparableSelections&&score(m.rawConfidence)&&validComparisons(m.comparisons)&&m.comparisons.length===m.comparableSelections))return false;
   if(!(p?.basis==='VERIFIED_BET_LEAN_WAIT_REFERENTS'&&['directionalSelections','comparableSelections','conflictingSelections','unverifiedReferences'].every(k=>count(p[k]))&&p.comparableSelections<=p.directionalSelections&&p.directionalSelections<=sample.availableSelections&&validComparisons(p.comparisons)&&p.comparisons.length===p.comparableSelections&&p.comparisons.every(c=>(run.recs||[]).some(r=>['BET','LEAN','WAIT'].includes(String(r.status||'').toUpperCase())&&r.book===c.book&&r.feed?.selectionKey===c.selectionKey))))return false;
   if(!p.comparableSelections&&(p.state!=='UNMEASURED'||p.rawConfidence!==0||p.rawValue!==50||!['NO_DIRECTIONAL_REFERENCE','CONFLICTING_DIRECTIONAL_REFERENCES','UNVERIFIED_DIRECTIONAL_REFERENCES','NO_EXACT_DIRECTIONAL_SAME_BOOK_BASELINE'].includes(p.reason)))return false;
-  if(!(['BOUND_PRIMARY_FEED_BET365_DRAFTKINGS','BOUND_PRIMARY_FEED_DRAFTKINGS_FANDUEL','BOUND_FEED_PINNACLE_ONLY'].includes(a?.source)&&count(a.pairs)&&a.pairs<=sample.availableSelections&&Array.isArray(a.comparisons)&&a.comparisons.length===a.pairs&&new Set(a.comparisons.map(c=>c.selectionId)).size===a.pairs&&a.comparisons.every(c=>ids.has(c.selectionId))))return false;
+  if(!(['BOUND_PRIMARY_FEED_BET365_DRAFTKINGS','BOUND_PRIMARY_FEED_DRAFTKINGS_FANDUEL','BOUND_FEED_PINNACLE_ONLY','FORECAST_FAMILIES_V1'].includes(a?.source)&&count(a.pairs)&&a.pairs<=sample.availableSelections&&Array.isArray(a.comparisons)&&a.comparisons.length===a.pairs&&new Set(a.comparisons.map(c=>c.selectionId)).size===a.pairs&&a.comparisons.every(c=>ids.has(c.selectionId))))return false;
   if(![t.heat,p,a].every(r=>r&&score(r.rawConfidence)&&['MEASURED','PARTIAL','UNMEASURED'].includes(r.state))||!score(t.heat.rawValue)||!score(p.rawValue)||!score(a.rawScore))return false;
+  if(a.source==='FORECAST_FAMILIES_V1'){
+    if(!a.comparisons.every(c=>count(c.families)&&c.families>=2&&[c.supporting,c.opposing,c.neutral].every(count)&&
+      c.supporting+c.opposing+c.neutral===c.families&&c.agreement===100*Math.abs(c.supporting-c.opposing)/c.families))return false;
+    const expected=a.pairs?a.comparisons.reduce((sum,c)=>sum+c.agreement,0)/a.pairs:50;
+    if(Math.abs(expected-a.rawScore)>1e-6||a.score!==Math.round(expected)||a.confidence!==Math.round(100*a.pairs/(sample.availableSelections||1)))return false;
+  }
   const coverage=run.coverageSummary;
   return !coverage||(coverage.source?.feedBlobSha===s.feedBlobSha&&coverage.source?.feedGeneratedAt===s.feedGeneratedAt&&coverage.selections?.required===sample.requiredSelections&&coverage.selections?.available===sample.availableSelections&&coverage.selections?.unavailable===sample.unavailableSelections);
 }
@@ -457,7 +463,7 @@ function deriveInstrumentReadings(run){
   const mags=signals.map(x=>x.magnitude),avgMag=mean(mags)||0;
   const breadth=recs.length?signals.filter(x=>x.magnitude>=.0025).length/recs.length:0;
   const th=(recs.map(thresholdActivity).filter(x=>x!==null));const threshold=mean(th)||0;
-  const agreement=instrumentAgreement(run),agreementScore=clamp(agreement?.score??50),agreementConfidence=clamp(agreement?.confidence??0);
+  const agreement=instrumentAgreement(run),agreementScore=clamp(agreement?.score??50),agreementConfidence=clamp(agreement?.source==='FORECAST_FAMILIES_V1'?agreement.rawConfidence:agreement?.confidence??0);
   const dispersion=agreementConfidence>0?(100-agreementScore)/100:0;
   const confidenceFactor=agreementConfidence===0?0:0.50+0.50*Math.sqrt(agreementConfidence/100);
   const heat=clamp((avgMag/.03)*40+breadth*25+threshold*20+dispersion*15*confidenceFactor);
@@ -472,7 +478,7 @@ function deriveInstrumentReadings(run){
   return {
     heat:structured?{value:Math.round(structuredHeatValue),rawValue:structuredHeatValue,label:structuredHeatConfidence?(structuredHeat.state==='PARTIAL'?'PARTIAL':heatLabel(structuredHeatValue)):'NO DATA',confidence:Math.round(structuredHeatConfidence)}:{value:Math.round(heat),rawValue:heat,label:heatConf?heatLabel(heat):'NO DATA',confidence:Math.round(heatConf)},
     pressure:structured?{value:Math.round(structuredPressureValue),rawValue:structuredPressureValue,label:structuredPressureConfidence?pressureLabel(structuredPressureValue):(structuredPressure.reason==='NO_DIRECTIONAL_REFERENCE'?'NO DIRECTION':'NO DATA'),reason:structuredPressure.reason,conflictingSelections:structuredPressure.conflictingSelections,unverifiedReferences:structuredPressure.unverifiedReferences,confidence:Math.round(structuredPressureConfidence)}:{value:Math.round(pressure),rawValue:pressure,label:pressureConf?pressureLabel(pressure):'NO DATA',confidence:Math.round(pressureConf)},
-    agreement:{value:Math.round(agreementScore),rawValue:agreementScore,label:agreementConfidence?agreementLabel(agreementScore):'UNMEASURED',confidence:Math.round(agreementConfidence),rawConfidence:agreementConfidence,evidenceQuality:agreementQuality,pairs:agreement.pairs||0}
+    agreement:{forecast:agreement.source==='FORECAST_FAMILIES_V1',value:Math.round(agreementScore),rawValue:agreementScore,label:agreementConfidence?agreementLabel(agreementScore):'UNMEASURED',confidence:Math.round(agreementConfidence),rawConfidence:agreementConfidence,evidenceQuality:agreement.source==='FORECAST_FAMILIES_V1'?null:agreementQuality,pairs:agreement.pairs||0}
   }
 }
 function vancouverIso(date=new Date()){try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'longOffset'}).formatToParts(date);const o=Object.fromEntries(parts.map(p=>[p.type,p.value]));const hh=o.hour==='24'?'00':o.hour;let off=String(o.timeZoneName||'GMT-07:00').replace('GMT','');if(!/^[+-]\d{2}:\d{2}$/.test(off))off='-07:00';return `${o.year}-${o.month}-${o.day}T${hh}:${o.minute}:${o.second}${off}`}catch(e){return date.toISOString()}}
@@ -783,7 +789,7 @@ function gaugePalette(type){
   return ['#00ff78','#a9d92e','#ffd43b','#ff7a2f','#ff334f']
 }
 function instrumentGauge(d,title,type,reading){
-  const measured=Number(reading.confidence)>0,displayValue=measured?clamp(reading.value):(type==='pressure'?50:0);
+  const measured=reading.forecast?reading.pairs>0:Number(reading.confidence)>0,displayValue=measured?clamp(reading.value):(type==='pressure'?50:0);
   const wrap=el(d,'div','instrument'),lab=el(d,'div','instrumentLabel',title);
   wrap.dataset.meterMeasured=String(measured);wrap.dataset.meterValue=String(clamp(reading.rawValue??reading.value));wrap.dataset.meterDisplayValue=String(displayValue);
   if(reading.reason){wrap.dataset.meterReason=reading.reason;wrap.title=pressureReasonText(reading.reason)}wrap.appendChild(lab);
@@ -802,14 +808,14 @@ function instrumentGauge(d,title,type,reading){
   const needle=d.createElementNS(ns,'g');needle.setAttribute('class','gaugeNeedle');needle.style.transform=`rotate(${-72+displayValue*1.44}deg)`;
   const line=d.createElementNS(ns,'line');line.setAttribute('x1','80');line.setAttribute('y1','72');line.setAttribute('x2','80');line.setAttribute('y2','27');line.setAttribute('stroke','#f4fff9');line.setAttribute('stroke-width','2.2');
   const hub=d.createElementNS(ns,'circle');hub.setAttribute('cx','80');hub.setAttribute('cy','72');hub.setAttribute('r','4');hub.setAttribute('fill','#f4fff9');needle.append(line,hub);svg.appendChild(needle);wrap.appendChild(svg);
-  const read=el(d,'div','instrumentRead');read.append(el(d,'b','',String(displayValue)),d.createTextNode(reading.label));wrap.appendChild(read);
+  const read=el(d,'div','instrumentRead');read.append(el(d,'b','',reading.forecast&&!measured?'—':String(displayValue)),d.createTextNode(reading.label));wrap.appendChild(read);
   const defs=type==='heat'?[['DORM','g'],['QUIET','g'],['FORM','y'],['ACTIVE','y'],['PRESS','y'],['HOT','r'],['EXTREME','r']]:type==='pressure'?[['AGAINST','r'],['NEUTRAL','y'],['FAVOR','g']]:[['FRAG','r'],['MIXED','y'],['STRONG','g'],['CONSENSUS','g']];
   const band=el(d,'div',`instrumentBand ${type}`);defs.forEach(([label,c])=>band.appendChild(el(d,'span',c,label)));wrap.appendChild(band);
-  const evidence=reading.evidenceQuality?` • ${reading.evidenceQuality}`:'',excluded=`${reading.conflictingSelections?` • ${reading.conflictingSelections} CONFLICTING SIDES EXCLUDED`:''}${reading.unverifiedReferences?` • ${reading.unverifiedReferences} UNVERIFIED REFERENCES EXCLUDED`:''}`;wrap.appendChild(el(d,'div','instrumentConf',`${measured?'':'PARKED • '}CONF ${reading.confidence}%${evidence}${reading.pairs?` • ${reading.pairs} PAIRS`:''}${excluded}`));
-  wrap.appendChild(el(d,'div','runnerMeterHelp',({heat:'How actively prices are moving.',pressure:'Whether prices improve for our selected sides.',agreement:'How closely the two books agree.'})[type]));
+  const evidence=reading.evidenceQuality?` • ${reading.evidenceQuality}`:'',excluded=`${reading.conflictingSelections?` • ${reading.conflictingSelections} CONFLICTING SIDES EXCLUDED`:''}${reading.unverifiedReferences?` • ${reading.unverifiedReferences} UNVERIFIED REFERENCES EXCLUDED`:''}`;wrap.appendChild(el(d,'div','instrumentConf',`${measured?'':'PARKED • '}${reading.forecast?'COVERAGE':'CONF'} ${reading.confidence}%${evidence}${reading.pairs?` • ${reading.pairs} ${reading.forecast?'SIDES':'PAIRS'}`:''}${excluded}`));
+  wrap.appendChild(el(d,'div','runnerMeterHelp',({heat:'How actively prices are moving.',pressure:'Whether prices improve for our selected sides.',agreement:reading.forecast?(measured?'How often model families take the same view of the price. They can agree against a play.':'Needs at least two comparable model families on one side.'):'How closely the two books agree.'})[type]));
   return wrap
 }
-function instrumentCluster(d,run){const r=deriveInstrumentReadings(run),cluster=el(d,'div','instrumentCluster');cluster.append(instrumentGauge(d,'MARKET HEAT','heat',r.heat),instrumentGauge(d,'PRICE PRESSURE','pressure',r.pressure),instrumentGauge(d,'MARKET AGREEMENT','agreement',r.agreement));return cluster}
+function instrumentCluster(d,run){const r=deriveInstrumentReadings(run),cluster=el(d,'div','instrumentCluster');cluster.append(instrumentGauge(d,'MARKET HEAT','heat',r.heat),instrumentGauge(d,'PRICE PRESSURE','pressure',r.pressure),instrumentGauge(d,r.agreement.forecast?'FORECAST AGREEMENT':'MARKET AGREEMENT','agreement',r.agreement));return cluster}
 function marketState(run){
   if(telemetryIntegrityState(run)==='ERROR')return {emoji:'🔴',label:'TELEMETRY INTEGRITY ERROR',agreementState:'ERROR',agreementRender:'ERROR'};
   const r=deriveInstrumentReadings(run);
@@ -820,6 +826,7 @@ function marketState(run){
   const pressure=p<VIG_PRESSURE_ADVERSE_MAX?'ADVERSE':p<VIG_PRESSURE_FAVORABLE_MIN?'NEUTRAL':'FAVORABLE';
   const agreement=agreementConfidence>0?(a<VIG_AGREEMENT_HIGH_MIN?'LOW':'HIGH'):'LOW';
   if(heatConfidence<=0||pressureConfidence<=0){const label=heatConfidence<=0&&pressureConfidence<=0?'MARKET STATE UNMEASURED':'MARKET STATE PARTIAL';return {emoji:'⚪',label,agreementState:agreementConfidence>0?agreement:'UNMEASURED',agreementRender:agreement}}
+  if(r.agreement.forecast)return {emoji:'📈',label:heat+' MARKET HEAT · '+pressure+' PRICE PRESSURE',agreementState:agreementConfidence?agreement:'UNMEASURED',agreementRender:agreement};
   const key=[heat,pressure,agreement].join('|');
   const states={
     'HIGH|FAVORABLE|HIGH':['🟢','COORDINATED FAVORABLE'],

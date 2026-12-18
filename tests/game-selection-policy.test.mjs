@@ -283,3 +283,61 @@ test('the existing saved game reference records the policy version without chang
   assert.equal(saved.selectionPolicy,GAME_SELECTION_FROM);
   assert.equal(JSON.stringify(f.sidecar.forecastEvidence),original);
 });
+
+import {familySignal,forecastMeter,reviewContext} from '../tools/pinnacle-selector.mjs';
+function point(id,p,family=id,extra={}){
+  return {recordId:id,sourceId:id,modelFamily:family,probability:p,side:'home',period:'FULL_GAME',marketDetail:'full_game_moneyline',
+    ...forecastPriceComparison({probability:p,probabilityBasis:'UNCONDITIONAL',settlement:{pushRule:'NO_PUSH'}},2),...extra};
+}
+test('Pinnacle ranking counts related sources once and reviews contrary evidence',()=>{
+  const a=point('a',.64,'shared'),b=point('b',.64,'shared'),c=point('c',.46);
+  const split=familySignal([a,b,c,a]);
+  assert.equal(split.families,2);assert.equal(split.agreement,0);assert.equal(split.lean,false);
+  assert.equal(split.route,'REVIEW_CONFLICT');
+  assert.equal(familySignal([a,c,point('d',.47)]).lean,false);
+  assert.equal(familySignal([a,point('e',.51),point('f',.52)]).representativeId,'f');
+  assert.equal(familySignal([a,point('e',.51),point('f',.52)]).betReview,true);
+  assert.equal(familySignal([a]).betReview,false);
+  assert.equal(familySignal([point('c',.502)]).priceWait,true);
+  assert.equal(familySignal([point('c',.505)]).lean,true);
+  assert.equal(familySignal([a,{...c,probabilityBasis:'CONDITIONAL_ON_NO_PUSH'}]).route,'REVIEW_SETTLEMENT');
+  assert.equal(familySignal([a,{...b,line:1}]).agreement,null);
+  assert.equal(familySignal([]).route,'INCOMPLETE');
+});
+test('Pinnacle recommendation, candidate, source replay and meter use the same exact quote',()=>{
+  const f=fixture({p:.53});
+  f.base.book=f.base.feed.book=f.receipt.quote.book='Pinnacle';
+  const rec=f.bind(createSourceLedForecastLean(f.report,f.base,f.judgment));
+  assert.ok(validateBoundForecastLean(f));
+  const universe={selections:[f.selection]};
+  const run=()=>{
+    const forecastCoverage=buildForecastCoverage({...f,universe});
+    f.sidecar.forecastCoverage=forecastCoverage;
+    return buildCandidateAssessment({...f,forecastCoverage,universe});
+  };
+  const first=run();
+  assert.equal(first.shortlist.length,1);
+  assert.equal(forecastMeter(universe.selections,f.sidecar).state,'UNMEASURED');
+  const raw={...f.raw,sourceId:'dratings',recordId:'opponent',probability:.49,url:'https://www.dratings.com/synthetic'};
+  f.sidecar.forecastEvidence.records.push(raw);
+  f.sidecar.forecastEvidence.revalidations.push({...f.sidecar.forecastEvidence.revalidations[0],recordId:raw.recordId});
+  const second=run();
+  assert.equal(second.shortlist.length,0);
+  assert.equal(second.selections[0].signal.route,'REVIEW_CONFLICT');
+  assert.equal(second.selections[0].opinionReview.leanDefault.applies,false);
+  rec.forecastReview.records=f.sidecar.forecastCoverage.selections[0].records;
+  assert.throws(()=>validateBoundForecastLean(f),/family majority/);
+  const meter=forecastMeter(universe.selections,f.sidecar);
+  assert.equal(meter.score,0);assert.equal(meter.confidence,100);
+});
+test('Pinnacle price movement and historical source form respect line, event and clock',()=>{
+  const f=fixture(),quote={...f.receipt.quote,book:'Pinnacle',quoteObservedAt:at};
+  const prior={...quote,observedAt:'2026-11-14T16:00:00Z',priceDecimal:2.2,startTime,marketDetail:f.selection.marketDetail};
+  const inputs={quoteHistory:[prior],strategyResearch:{feedback:{asOf:at,sourceForm:[{sourceId:'moneypuck',sport:'NHL',marketDetail:f.selection.marketDetail,games:30,brier:.21}]}}};
+  const context=()=>reviewContext(f.selection,quote,inputs,[f.raw],at);
+  assert.ok(context().movement.changePoints>0);
+  assert.equal(context().sourceForm[0].games,30);
+  prior.line=1;assert.equal(context().movement.changePoints,null);
+  prior.observedAt=at;inputs.strategyResearch.feedback.asOf=startTime;
+  assert.deepEqual(context(),{movement:null,sourceForm:[]});
+});

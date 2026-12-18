@@ -183,6 +183,7 @@ export function evaluateForecast(record, candidate, {asOf, revalidations = [], r
 
 // The publisher replays the original record and current applicability review.
 // A producer-written ELIGIBLE_EXACT display field is not sufficient authority.
+import {familySignal,reviewedRows} from './pinnacle-selector.mjs';
 export function validateBoundForecastLean({report, sidecar, selection, receipt, feed = null}) {
   const rec=receipt?.decision, a=rec?.forecastLean ?? rec?.forecastWait;
   if (a==null) return false;
@@ -197,11 +198,18 @@ export function validateBoundForecastLean({report, sidecar, selection, receipt, 
   if(adaptiveResearchActive(report)) {
     const other=list(sidecar.forecastEvidence?.records).filter(r=>String(r.eventId)===candidate.eventId && r.sport===candidate.sport &&
       r.marketDetail===candidate.marketDetail && r.period===candidate.period && r.side===candidate.side);
+    const applicable=[];
     for(const raw of other) {
       const reviewed=evaluateForecast(raw,candidate,{asOf:report.ts,revalidations:sidecar.forecastEvidence?.revalidations});
       if(reviewed.eligibility!=='ELIGIBLE_EXACT')continue;
+      applicable.push(reviewed);
       const shown=list(rec.forecastReview?.records).filter(r=>r.recordId===reviewed.recordId);
       if(shown.length!==1||!isDeepStrictEqual(shown[0],reviewed))throw new Error('Source-led opinion cannot omit or alter an applicable supporting or contrary forecast');
+    }
+    if(receipt.quote?.book==='Pinnacle'){
+      const signal=familySignal(reviewedRows(applicable,new Map(other.map(r=>[r.recordId,r])),receipt.quote));
+      if(signal.representativeId!==a.forecastRecordId||!(rec.forecastLean?signal.lean:signal.priceWait))
+        throw Error('Pinnacle forecast opinion requires a compatible family majority and the representative reviewed record');
     }
   }
   if(nhlCorroborationApplies(report,rec)) {

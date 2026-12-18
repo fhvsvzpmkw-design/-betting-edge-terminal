@@ -85,6 +85,8 @@ function personnelReview(receipt, review, report) {
     materialityExplanation: p?.materialityExplanation || null, decisionImpact: p?.decisionImpact || null};
 }
 
+import {familySignal,reviewContext} from './pinnacle-selector.mjs';
+const leanReview=option=>option.signal ? option.signal.lean : option.forecastComparisons.some(row=>forecastQualification(row).lean);
 function compareQuote(report, selection, quote, observer, forecast, records, receipt, feed, grahamInputs) {
   let market = null, marketUnavailable = null;
   try {
@@ -100,18 +102,22 @@ function compareQuote(report, selection, quote, observer, forecast, records, rec
     const comparison = raw ? forecastPriceComparison(raw, quote.priceDecimal) : close(record.comparison?.priceDecimal, quote.priceDecimal) ? record.comparison : null;
     return comparison ? {recordId: record.recordId, sourceId: record.sourceId, modelFamily: record.modelFamily,
       marketDependence: record.marketDependence, probability: record.probability,
+      ...(quote.book==='Pinnacle'?{forecastAt:record.forecastAt,observedAt:record.observedAt}:{}),
       eventId:String(selection.eventId),sport:selection.sport,startTime:selection.startTime||selection.eventDate,
       marketDetail:record.marketDetail,period:record.period,side:record.side,line:record.line??null,
       pushProbability:raw?.pushProbability ?? null,settlement:raw?.settlement ?? null,...comparison,
       referenceBreakEvenPriceDecimal: comparison.breakEvenProbability * quote.priceDecimal / record.probability} : null;
   }).filter(Boolean).sort((a, b) => b.edgeProbabilityPoints - a.edgeProbabilityPoints);
+  const signal=quote.book==='Pinnacle'?familySignal(forecasts.filter(r=>records.has(r.recordId))):null;
   const scores = [...(gameSelectionActive(report)?[]:[market?.edgeProbabilityPoints]), ...forecasts.map(row => row.edgeProbabilityPoints)].filter(finite);
   const nativeFairComparison = compareRecordedFair(report, selection, quote, receipt);
   const grahamFairHandoff = compareGrahamFair({report,selection,quote,feed,inputs:grahamInputs});
   return {quote, grahamFairHandoff, marketComparison: market, marketUnavailable, forecastComparisons: forecasts,
     forecastAggregation:aggregateForecastComparisons(forecasts),nativeFairComparison,
-    forecastComparison: forecasts[0] || null, score: scores.length ? Math.max(...scores) : null,
-    promising: scores.some(score => score > 1e-8) || nativeFairComparison?.supportsPointReview === true || grahamFairHandoff?.supportsPointReview === true};
+    ...(signal?{signal}:{}),
+    forecastComparison: signal?forecasts.find(r=>r.recordId===signal.representativeId)||null:forecasts[0]||null,
+    score: signal ? (signal.route==='REVIEW_CONFLICT'?null:signal.medianEdgePoints) : scores.length ? Math.max(...scores) : null,
+    promising: (signal ? signal.lean||signal.priceWait : scores.some(score => score > 1e-8)) || nativeFairComparison?.supportsPointReview === true || grahamFairHandoff?.supportsPointReview === true};
 }
 
 function conditionFor(review, option, receipt, report) {
@@ -164,7 +170,7 @@ function completion(report, selection, receipt, best, options, forecast, review,
   const forward=gameSelectionActive(report);
   const gamePassReviewRequired=forward && receipt?.decision?.status==='PASS' && receipt.decision.marketAssessment?.basis==='QUALIFIED_PINNACLE' &&
     !receipt.decision.fairValueEvidence && !receipt.decision.forecastLean && !receipt.decision.forecastWait;
-  const technicalLeanEligible = forward ? best.forecastComparisons.some(row=>forecastQualification(row).lean) && personnel.producerComplete : Boolean(best.marketComparison?.direction === 'FAVORABLE' && personnel.resolved);
+  const technicalLeanEligible = forward ? leanReview(best) && personnel.producerComplete : Boolean(best.marketComparison?.direction === 'FAVORABLE' && personnel.resolved);
   if(forward && receipt?.decision?.marketAssessment?.basis==='QUALIFIED_PINNACLE' && ['LEAN','WAIT'].includes(receipt.decision.status) &&
     !receipt.decision.forecastLean && !receipt.decision.forecastWait) missing.push('GAME_FORECAST_REQUIRED_PINNACLE_CONTEXT_ONLY');
   if (!best.promising && !gamePassReviewRequired) return {reviewState: missing.length?'UNFINISHED':'NOT_REQUIRED', missingResearch: missing, technicalLeanEligible,
@@ -277,6 +283,10 @@ export function buildCandidateAssessment({report, sidecar, universe, observer, f
       .sort((a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity) || b.quote.priceDecimal - a.quote.priceDecimal || String(a.quote.book).localeCompare(String(b.quote.book)));
     const nativeLead = option => option.nativeFairComparison?.supportsPointReview || option.grahamFairHandoff?.supportsPointReview;
     const best = options.find(option => nativeLead(option) && !options.some(other => other.promising && !nativeLead(other))) || options[0] || {quote: null, promising: false, score: null, marketComparison: null, forecastComparisons: []};
+    if(best.signal){
+      const inputs=sidecar?.gameIntelligenceInputs;
+      best.signal={...best.signal,...reviewContext(selection,best.quote,inputs, best.forecastComparisons.map(r=>({...r,sport:forecast?.sport||r.sport})),report.ts)};
+    }
     const review = receipt?.candidateAssessment;
     const researchReceipt = receipt?.state === 'BLOCKED' && receipt?.candidateDraft ? {...receipt,
       decision: receipt.candidateDraft.decision, evidence: receipt.candidateDraft.evidence} : receipt;
@@ -306,7 +316,7 @@ export function buildCandidateAssessment({report, sidecar, universe, observer, f
     const quarterbackFollowUp=inspectQuarterbackFollowUp({report,selection,receipt:researchReceipt});
     reviewed.quarterbackFollowUp=quarterbackFollowUp;
     if(!quarterbackFollowUp.complete){reviewed.reviewState='UNFINISHED';reviewed.missingResearch=unique([...reviewed.missingResearch,...quarterbackFollowUp.missing]);}
-    reviewed.reviewRequired=best.promising || reviewed.gamePassReviewRequired || forecastLeadReview.required || grahamReview.required || quarterbackFollowUp.required || opinionReview.required ||
+    reviewed.reviewRequired=best.signal?.route==='REVIEW_CONFLICT' || best.promising || reviewed.gamePassReviewRequired || forecastLeadReview.required || grahamReview.required || quarterbackFollowUp.required || opinionReview.required ||
       requireFinalHandoff && receipt?.state==='BLOCKED' && ['BET','LEAN','WAIT','PASS'].includes(receipt.candidateDraft?.decision?.status) &&
         sameQuote(receipt.candidateDraft.decision.feed,receipt.quote);
     reviewed.assessedPriceCondition = displayCondition(reviewed.priceCondition, receipt?.quote);
@@ -325,8 +335,8 @@ export function buildCandidateAssessment({report, sidecar, universe, observer, f
       blocker: receipt?.blocker ? {reason: receipt.blocker.reason, missing: receipt.blocker.missing, impact: receipt.blocker.impact} : null,
       forecastGapReasons: list(forecast?.gapReasons), forecastAttempted: list(forecast?.attempts).some(row => row.valid) || list(forecast?.records).some(row => row.revalidatedAt),
       marketComparisonAuthority:gameSelectionActive(report)?'CONTEXT_ONLY':'HISTORICAL_QUALIFICATION',
-      reason: best.promising ? [!gameSelectionActive(report)&&best.marketComparison?.direction === 'FAVORABLE' ? 'Favorable exact market-price comparison' : null,
-        best.forecastComparisons.some(row => row.direction === 'SUPPORTS_PRICE') ? 'Eligible exact forecast supports the price' : null,
+      reason: best.signal&&!best.promising ? ({INCOMPLETE:'No comparable forecast yet. Review matchup and native fair evidence.',REVIEW_CONFLICT:'Forecasts disagree. Review the competing assumptions.',REVIEW_SETTLEMENT:'Keep incompatible settlement conventions separate.'}[best.signal.route]||'The family median does not support this price.') : best.promising ? [!gameSelectionActive(report)&&best.marketComparison?.direction === 'FAVORABLE' ? 'Favorable exact market-price comparison' : null,
+        (best.signal?best.signal.lean||best.signal.priceWait:best.forecastComparisons.some(row => row.direction === 'SUPPORTS_PRICE')) ? 'Eligible exact forecast supports the price' : null,
         best.grahamFairHandoff?.supportsPointReview ? 'Graham native spread supports price review' : null,
         best.nativeFairComparison?.supportsPointReview ? 'Recorded native-unit fair supports a separate LEAN/BET review' : null].filter(Boolean).join('; ') : gameSelectionActive(report)?'No supported game-forecast or native-fair advantage identified yet':'No positive qualified price comparison identified',
       action: reviewed.reviewState === 'UNFINISHED' ? 'Complete the named research and producer assessment before recording a decision.' :
@@ -341,14 +351,14 @@ export function buildCandidateAssessment({report, sidecar, universe, observer, f
     const market = grouped.get(key);
     const existing = market.selections.find(row => row.selectionId === selection.selectionId);
     const row = {...selection, ...option, title: quoteTitle(option.quote, selection.teamLabel),
-      technicalLeanEligible: gameSelectionActive(report) ? option.forecastComparisons.some(row=>forecastQualification(row).lean) && selection.personnel.producerComplete : Boolean(option.marketComparison?.direction === 'FAVORABLE' && selection.personnel.resolved)};
+      technicalLeanEligible: gameSelectionActive(report) ? leanReview(option) && selection.personnel.producerComplete : Boolean(option.marketComparison?.direction === 'FAVORABLE' && selection.personnel.resolved)};
     delete row.options;
     if (!existing) market.selections.push(row);
     else if ((option.score ?? -Infinity) > (existing.score ?? -Infinity)) Object.assign(existing, row);
   }
   const markets = [...grouped.values()].map(market => {
     const sides = market.marketDetail.includes('total') ? ['over', 'under'] : ['home', 'away'];
-    const sorted = market.selections.sort((a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity));
+    const sorted = market.selections.sort((a, b) => (a.signal&&b.signal?Number(b.promising)-Number(a.promising):0) || (b.score ?? -Infinity) - (a.score ?? -Infinity));
     return {...market, pairComplete: sides.every(side => sorted.some(row => row.side === side)),
       score: sorted[0]?.score ?? null, promising: sorted.some(row => row.promising), preferredSelectionId: sorted[0]?.promising ? sorted[0].selectionId : null};
   }).sort((a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity) || a.marketId.localeCompare(b.marketId));

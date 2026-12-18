@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {forecastMeter} from './pinnacle-selector.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -373,7 +374,7 @@ export function deriveResilientInstrumentTelemetry({report,feed,feedBlobSha,prio
 // contribute unsigned movement magnitude; only an actual BET/LEAN/WAIT stance
 // can supply direction for the separate recommendation-price pressure meter.
 // The v1/v2 derivations above remain untouched for exact historical replay.
-export function derivePrimaryMarketInstrumentTelemetry({report,feed,policy,feedBlobSha,coverageAuthorityBlobSha=null,oddsIndexBlobSha=null,oddsSnapshots=[]}={}){
+export function derivePrimaryMarketInstrumentTelemetry({report,feed,policy,sidecar,feedBlobSha,coverageAuthorityBlobSha=null,oddsIndexBlobSha=null,oddsSnapshots=[]}={}){
   if(!Array.isArray(report?.recs)||feed?.generatedAt!==report.feedGeneratedAt)throw new Error('Primary market meters require the exact bound current feed');
   const inventory=derivePrimarySelectionInventory(report,feed,policy);
   const selections=inventory.selections.filter(s=>s.quotes.length);
@@ -424,7 +425,8 @@ export function derivePrimaryMarketInstrumentTelemetry({report,feed,policy,feedB
   const avgDiff=pairs.length?pairs.reduce((n,p)=>n+p.gap,0)/pairs.length:0;
   const agreementScore=pairs.length?clamp(100-avgDiff/0.10*100):50;
   const agreementConfidence=total?pairs.length/total*100:0;
-  const agreement={score:Math.round(agreementScore),rawScore:round(agreementScore),confidence:Math.round(agreementConfidence),rawConfidence:round(agreementConfidence),
+  const single=feed.bookmakers?.length===1&&feed.bookmakers[0]==='Pinnacle';
+  const agreement=single?forecastMeter(selections,sidecar):{score:Math.round(agreementScore),rawScore:round(agreementScore),confidence:Math.round(agreementConfidence),rawConfidence:round(agreementConfidence),
     pairs:pairs.length,identityEligible:total,averageImpliedProbabilityGap:pairs.length?round(avgDiff):null,
     source:agreementSource(feed,true),state:pairs.length?'MEASURED':'UNMEASURED',
     reason:pairs.length?null:total?'NO_EXACT_CROSS_BOOK_PRIMARY_PAIR':'NO_VERIFIED_PRIMARY_QUOTES',comparisons:pairs};
@@ -456,8 +458,8 @@ export function derivePrimaryMarketInstrumentTelemetry({report,feed,policy,feedB
     reason:directionalComparisons.length?null:directional.length?'NO_EXACT_DIRECTIONAL_SAME_BOOK_BASELINE':conflicted.size?'CONFLICTING_DIRECTIONAL_REFERENCES':unverifiedReferences?'UNVERIFIED_DIRECTIONAL_REFERENCES':'NO_DIRECTIONAL_REFERENCE',
     directionalSelections:directional.length,comparableSelections:directionalComparisons.length,conflictingSelections:conflicted.size,unverifiedReferences,
     weightedFavor:round(signedFavor),comparisons:directionalComparisons};
-  const heatRaw=calibratedHeat({avgMagnitude:movement.averageMagnitude,breadth:movement.breadth,thresholdActivity:0,agreementScore:agreement.rawScore,agreementConfidence:agreement.rawConfidence});
-  const heatConfidence=clamp(movement.rawConfidence*.7+agreement.rawConfidence*.3);
+  const heatRaw=calibratedHeat({avgMagnitude:movement.averageMagnitude,breadth:movement.breadth,thresholdActivity:0,agreementScore:single?50:agreement.rawScore,agreementConfidence:single?0:agreement.rawConfidence});
+  const heatConfidence=single?movement.rawConfidence:clamp(movement.rawConfidence*.7+agreement.rawConfidence*.3);
   const requiredSelections=Object.values(inventory.sports).reduce((n,s)=>n+s.primary.required,0);
   return {schema:VIG_METER_TELEMETRY_SCHEMA,calculationVersion:3,calibrationId:VIG_METER_CALIBRATION_ID,authority:VIG_METER_TELEMETRY_AUTHORITY,derivedAt:report.ts,
     source:{feedBlobSha,feedGeneratedAt:report.feedGeneratedAt,coverageAuthorityBlobSha,oddsIndexBlobSha,priorRunTs:null,priorRunPath:null,priorRunBlobSha:null,
@@ -466,7 +468,7 @@ export function derivePrimaryMarketInstrumentTelemetry({report,feed,policy,feedB
       quoteCount:selections.reduce((n,s)=>n+s.quotes.length,0),gamesWithQuotes:new Set(selections.map(s=>`${s.sport}|${s.eventId}`)).size,
       selectionIds:selections.map(s=>s.selectionId),weighting:'EQUAL_LOGICAL_SELECTION',thresholdActivityIncluded:false},movement,
     heat:{value:Math.round(heatRaw),rawValue:round(heatRaw),confidence:Math.round(heatConfidence),rawConfidence:round(heatConfidence),state:heatConfidence>0?(count?'MEASURED':'PARTIAL'):'UNMEASURED',
-      basis:'PRIMARY_PRICE_MOVEMENT_AND_DISPERSION',reason:heatConfidence>0?(count?null:'CURRENT_AGREEMENT_ONLY'):'NO_MEASURABLE_PRIMARY_INPUTS'},pressure,agreement};
+      basis:single?'PINNACLE_MOVEMENT_ONLY':'PRIMARY_PRICE_MOVEMENT_AND_DISPERSION',reason:heatConfidence>0?(count?null:'CURRENT_AGREEMENT_ONLY'):'NO_MEASURABLE_PRIMARY_INPUTS'},pressure,agreement};
 }
 
 function attachPrimaryMarketTelemetry({root,report,sidecar,replaySource}){
@@ -486,7 +488,7 @@ function attachPrimaryMarketTelemetry({root,report,sidecar,replaySource}){
     if(snapshot.generatedAt!==entry.generatedAt)throw new Error('Meter odds index timestamp mismatch');
     return {blobSha:entry.snapshotBlobSha,feed:snapshot};
   });
-  return derivePrimaryMarketInstrumentTelemetry({report,feed,policy,feedBlobSha,coverageAuthorityBlobSha,oddsIndexBlobSha,oddsSnapshots});
+  return derivePrimaryMarketInstrumentTelemetry({report,feed,policy,sidecar,feedBlobSha,coverageAuthorityBlobSha,oddsIndexBlobSha,oddsSnapshots});
 }
 function attachResilientTelemetry({root,index,report,sidecar,replaySource}){
   const feedBlobSha=sidecar?.provenance?.feedBlobSha,feed=readGitJson(root,feedBlobSha);

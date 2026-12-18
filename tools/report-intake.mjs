@@ -82,7 +82,7 @@ export function contractTriage(plan,now=Date.now()){
       contracts++;
       const options=[...quotes.values()];
       if(options.some(option=>option.pending.length))matched++;
-      return {selectionId,route,options};
+      return {selectionId,route,options,...(row.signal?{signal:row.signal}:{})};
     });
     const sources=new Map();
     for(const r of reviews){

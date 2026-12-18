@@ -210,3 +210,18 @@ test('CLI publishes the exact supplied staging snapshot and rejects bad candidat
   assert.notEqual(run(['--unknown-option']).status,0);assert.notEqual(run(['--staging']).status,0);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('Guy accepts a Pinnacle primary price and rejects a self-comparison or unmarked historical quote',()=>{
+ const f=fixture();
+ const prices=f.board.games.flatMap(g=>g.markets.flatMap(m=>m.quotes));
+ for(const q of prices)q.book='Pinnacle';
+ assert.equal(buildShortlist(f.board,{at}).rows.filter(r=>r.book==='Pinnacle').length,0);
+ for(const q of prices)q.priceSource='OddsPapi v4';
+ assert.equal(buildShortlist(f.board,{at}).rows.filter(r=>r.book==='Pinnacle').length,0);
+ for(const q of prices)q.benchmark=null;
+ f.sourceBoardBytes=Buffer.from(JSON.stringify(f.board));
+ f.staging.sourceBoardBlobSha=gitBlobSha(f.sourceBoardBytes);
+ f.staging.chosen.pinnacleAssessment={status:'UNAVAILABLE',reason:'Pinnacle supplies the price. No second market comparison.'};
+ const call=publish(f).entries[0].call;
+ assert.equal(call.book,'Pinnacle');assert.equal(call.marketEdge,null);
+});

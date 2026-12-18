@@ -195,7 +195,8 @@ export function buildGameIntelligence({report,sidecar={},feed,universe,forecastC
           const reference=exactMarketReference(report,{...quote,eventDate:event.startTime},observer);
           benchmark={...marketComparison(quote.priceDecimal,reference.selected.noVigProbability),observedAt:reference.generatedAt};
         }catch(error){benchmarkUnavailable=error.message;}
-        return {book:quote.bookmaker||quote.book,selectionKey:quote.selectionKey,side:quote.side,line:c.line,priceDecimal:quote.priceDecimal,
+        return {...(feed?.source==='OddsPapi v4'&&feed.bookmakers?.length===1&&feed.bookmakers[0]==='Pinnacle'&&quote.book==='Pinnacle'?{priceSource:'OddsPapi v4'}:{}),
+          book:quote.bookmaker||quote.book,selectionKey:quote.selectionKey,side:quote.side,line:c.line,priceDecimal:quote.priceDecimal,
           observedAt,changedAt,ageMinutes:Number.isFinite(ageMinutes)?ageMinutes:null,
           priceState:Number.isFinite(ageMinutes)&&ageMinutes>=0&&ageMinutes<=75?'RECENT_SNAPSHOT':'REFRESH_REQUIRED',
           movement:previous?{from:previous.observedAt,to:observedAt||changedAt,previousLine:previous.line,previousPrice:previous.priceDecimal,

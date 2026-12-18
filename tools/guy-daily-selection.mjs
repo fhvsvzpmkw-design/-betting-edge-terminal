@@ -106,7 +106,7 @@ function sideQuote(game,side,boardAsOf,at,policy){
   const pair=blue.moneyPuckPair(game,boardAsOf);
   if(!pair||!fresh(pair.home.observedAt,at,policy.maxForecastAgeMinutes))return null;
   const choices=list(game.markets).filter(m=>m.marketDetail==='full_game_moneyline'&&m.side===side).flatMap(m=>list(m.quotes))
-    .filter(q=>q.side===side&&q.line==null&&text(q.book)&&q.book.toLowerCase()!=='pinnacle'&&finite(q.priceDecimal)&&q.priceDecimal>1
+    .filter(q=>q.side===side&&q.line==null&&text(q.book)&&(q.book.toLowerCase()!=='pinnacle'||(q.priceSource==='OddsPapi v4'&&q.benchmark==null))&&finite(q.priceDecimal)&&q.priceDecimal>1
       &&fresh(q.observedAt,at,policy.maxQuoteAgeMinutes)&&time(q.observedAt)<=time(boardAsOf)&&time(q.observedAt)<time(game.startTime))
     .sort((a,b)=>b.priceDecimal-a.priceDecimal||time(b.observedAt)-time(a.observedAt)||a.book.localeCompare(b.book));
   if(!choices.length)return null;

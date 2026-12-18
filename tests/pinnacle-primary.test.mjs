@@ -43,3 +43,22 @@ test('fail closed on stale, mismatched, suspended, partial-period and failed acq
     {...sample(),status:'odds-error'},{...sample(),primaryBook:null}])assert.throws(()=>buildPrimary(o,asOf));
   assert.throws(()=>buildPrimary(sample(),new Date(+asOf+76*60000)));
 });
+
+test('published Forecast Agreement survives dashboard validation and cannot generate market heat',()=>{
+  const feed=buildPrimary(sample(),asOf),universe=derivePrimarySelectionInventory(report,feed,policy),s=universe.selections[0];
+  const quote=s.quotes[0];
+  const records=['one','two'].map((id,i)=>({recordId:id,modelFamily:id,sourceId:id,eligibility:'ELIGIBLE_EXACT',
+    probability:.55+i*.01,marketDetail:s.marketDetail,side:s.side,line:-4.5,period:'FULL_GAME',
+    comparison:{probabilityBasis:'UNCONDITIONAL',priceDecimal:quote.priceDecimal,edgeProbabilityPoints:100*(.55+i*.01-1/quote.priceDecimal)}}));
+  const sidecar={forecastEvidence:{records:records.map(r=>({...r,eventId:s.eventId,startTime:s.eventDate,sport:s.sport}))},
+    forecastCoverage:{selections:[{selectionId:s.selectionId,selectionKey:quote.selectionKey,eventId:s.eventId,
+      startTime:s.eventDate,side:s.side,marketDetail:s.marketDetail,records}]}};
+  const telemetry=derivePrimaryMarketInstrumentTelemetry({report,feed,policy,sidecar,feedBlobSha:'a'.repeat(40),coverageAuthorityBlobSha:'b'.repeat(40)});
+  assert.equal(telemetry.agreement.score,100);assert.equal(telemetry.agreement.confidence,50);
+  assert.equal(telemetry.heat.state,'UNMEASURED');
+  const runtime=fs.readFileSync('assets/runner-core-runtime.js','utf8');
+  const check=Function('run',runtime.slice(runtime.indexOf('function hasPrimaryMarketTelemetry('),runtime.indexOf('function coverageSummaryState('))+';return hasPrimaryMarketTelemetry(run)');
+  assert.equal(check({...report,instrumentTelemetry:telemetry}),true);
+  telemetry.agreement.score=0;
+  assert.equal(check({...report,instrumentTelemetry:telemetry}),false);
+});

@@ -31,20 +31,24 @@ const waitPriceTarget = (report, rec, r) => gameSelectionActive(report) ? foreca
   nhlCorroborationApplies(report,rec) ? nhlCorroborationPriceTarget(report,rec,r.recordId) : targetPrice(r.probability);
 // Producer guidance only: current exact forecast comparisons still come from
 // the bound-record/applicability validators. This does not create a decision.
+import {familySignal} from './pinnacle-selector.mjs';
 export function forecastLeanDefault(report, decision, comparisons = []) {
   if (gameSelectionActive(report)) {
     const exact=list(comparisons).filter(r=>close(r.priceDecimal,Number(decision?.feed?.priceDecimal)));
-    const qualified=exact.filter(r=>forecastQualification(r).lean);
-    const waiting=exact.filter(r=>forecastQualification(r).priceWait && list(decision?.forecastReview?.records).some(record=>{
+    const signal=decision?.book==='Pinnacle'||decision?.feed?.book==='Pinnacle'?familySignal(exact):null;
+    const eligible=signal?exact.filter(r=>r.recordId===signal.representativeId):exact;
+    const qualified=eligible.filter(r=>forecastQualification(r).lean);
+    const waiting=eligible.filter(r=>forecastQualification(r).priceWait && list(decision?.forecastReview?.records).some(record=>{
       if(record.recordId!==r.recordId)return false;
       try {forecastLeanPriceTarget(record);return true;}catch{return false;}
     }));
     return {active:true,applies:qualified.length>0,flexible:false,decisionAuthority:false,
       minimumEdgeProbabilityPoints:LEAN_MIN_PROBABILITY_POINTS,betReviewMinimumProbabilityPoints:BET_MIN_PROBABILITY_POINTS,
-      qualifyingRecordIds:qualified.map(r=>r.recordId),betReviewRecordIds:exact.filter(r=>forecastQualification(r).betReview).map(r=>r.recordId),
+      qualifyingRecordIds:qualified.map(r=>r.recordId),betReviewRecordIds:signal&&!signal.betReview?[]:eligible.filter(r=>forecastQualification(r).betReview).map(r=>r.recordId),
       waitApplies:!qualified.length&&waiting.length>0,waitingRecordIds:waiting.map(r=>r.recordId),
       recommendedStatus:qualified.length?'LEAN':waiting.length?'WAIT':null,
-      instruction:'Use the current game forecast: 0.50 probability point supports LEAN review; 2.00 points triggers supported-fair BET review with a conservative endpoint above break-even and normal Core/risk clearance. An eligible supported LEAN is the default unless actual source-grounded contrary evidence invalidates the preference. A smaller positive gap can support a source-led price WAIT with a concrete 0.50-point trigger. Pinnacle is retained context and cannot qualify or veto the pick. Ordinary unconfirmed lineups or missing published confidence intervals alone do not reject a provisional zero-stake opinion. Review original opposing forecasts and material assumptions; never choose a source just for the desired answer or invent a range.'};
+      ...(signal?{signal}:{}),
+      instruction:signal?'Use the family median and the representative exact record. Review disagreement, current matchup and personnel. A supported fair and normal risk checks remain mandatory for BET. Record missing analysis separately.':'Use the current game forecast: 0.50 probability point supports LEAN review; 2.00 points triggers supported-fair BET review with a conservative endpoint above break-even and normal Core/risk clearance. An eligible supported LEAN is the default unless actual source-grounded contrary evidence invalidates the preference. A smaller positive gap can support a source-led price WAIT with a concrete 0.50-point trigger. Pinnacle is retained context and cannot qualify or veto the pick. Ordinary unconfirmed lineups or missing published confidence intervals alone do not reject a provisional zero-stake opinion. Review original opposing forecasts and material assumptions; never choose a source just for the desired answer or invent a range.'};
   }
   if (adaptiveResearchActive(report)) return {active:true,applies:false,flexible:true,
     minimumEdgeProbabilityPoints:null,recommendedStatus:null,decisionAuthority:false,

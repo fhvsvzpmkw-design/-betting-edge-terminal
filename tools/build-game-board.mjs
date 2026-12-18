@@ -7,7 +7,7 @@ import {derivePrimarySelectionInventory} from './major-sport-market-coverage-gat
 import {loadNovigCapture} from './novig-market-data.mjs';
 export function buildBoard(root=process.cwd(),at=null){
   const feed=readOptional(path.join(root,'data/live-odds.json')),capture=readOptional(path.join(root,'data/game-intelligence/current.json'));
-  const now=new Date().toISOString(),novig=loadNovigCapture(root,now);
+  const now=new Date().toISOString(),novig=feed?.bookmakers?.includes('Pinnacle')?null:loadNovigCapture(root,now);
   // Optional collection finishes after forecast collection. The board must
   // represent both captures without advancing either source's own clock.
   const boardAt=[capture?.collectedAt,novig?.collectedAt].filter(t=>Number.isFinite(Date.parse(t))&&Date.parse(t)<=Date.parse(now))

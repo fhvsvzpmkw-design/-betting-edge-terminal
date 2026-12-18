@@ -45,7 +45,7 @@ Unbounded card-output amendment: there is no numeric card minimum, target, profi
 
 ## 4. Single-book pricing
 
-Bind the raw Pinnacle quote in data/live-odds.json. The same observation in data/oddspapi-observer.json supports provenance and Graham. It cannot provide independent confirmation or determine fair value. Use SOURCE_LED_OPINION for supported forecast opinions or the existing independently supported fair route. Record PINNACLE_BENCHMARK_UNAVAILABLE for a missing independent comparison and leave benchmarkComparison null. Cross-book agreement is unmeasured. No second provider, retry, invented edge or automatic PASS. Keep the normal exposure limits and American odds.
+Bind the raw Pinnacle quote in data/live-odds.json. The same observation in data/oddspapi-observer.json supports provenance and Graham. It cannot provide independent confirmation or determine fair value. Use SOURCE_LED_OPINION for supported forecast opinions or the existing independently supported fair route. Record PINNACLE_BENCHMARK_UNAVAILABLE for a missing independent comparison and leave benchmarkComparison null. Show Forecast Agreement across eligible model families. Missing comparable families leave that meter unmeasured. Apply the Pinnacle selector in docs/GAME_SELECTION_RULES.md. Use signal.representativeId for forecast opinions and inspect the opposing records, movement and source form. One publication from a family counts once. Keep native fair and Graham reviews separate. No second provider, retry, invented edge or automatic PASS. Keep the normal exposure limits and American odds.
 
 ### Historical multi-book reports only
 

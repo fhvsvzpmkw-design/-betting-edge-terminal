@@ -108,7 +108,7 @@ const actionFor = route => ({
   DEEP_REVIEW: 'Use the event package, disposition applicable forecasts and directional findings, resolve material inputs, then assess the exact paired market under existing Core rules.',
   MARKET_PASS_REVIEW: 'Finish the shared event scan and selection-specific applicability check. A justified unfavorable market comparison may conclude PASS without an exhaustive exact-probability search. Escalate close calls, contradictory forecasts or decision-sensitive facts; do not auto-PASS.',
   REFERENCE_OR_FORECAST_RESEARCH: 'Reuse the event scan, then obtain a compatible exact reference or defensible sourced forecast. Missing reference is not proof of no value.',
-  GAME_FORECAST_RESEARCH: 'Assess the current game forecast, matchup, personnel and native fair at the exact offered contract. Pinnacle is retained comparison context, not a strategy, qualifier or rejection. Review an eligible 0.50-point forecast advantage for LEAN and 2.00 points for supported-fair BET with conservative-bound/Core/risk clearance. Smaller positive gaps may receive a source-led price WAIT; unfinished research remains incomplete.',
+  GAME_FORECAST_RESEARCH: 'Assess the current game forecast, matchup, personnel and native fair at the exact offered contract. For Pinnacle use the offered price and family signal. Check current matchup, lineup sensitivity, price changes and past source accuracy before deciding. Review an eligible 0.50-point forecast advantage for LEAN and 2.00 points for supported-fair BET with conservative-bound/Core/risk clearance. Smaller positive gaps may receive a source-led price WAIT; unfinished research remains incomplete.',
   IDENTITY_REVIEW: 'Resolve exact sport, event and start-time identity before sharing research.'
 }[route]);
 
@@ -136,6 +136,7 @@ export function buildEventResearchPlan({report = {}, sidecar = {}, candidateAsse
     if (!event.label && row.eventLabel) event.label = row.eventLabel;
     const recordedMissing=receipt?.blocker?.missing || row.blocker?.missing;
     event.selections.push({selectionId:row.selectionId, marketDetail:row.marketDetail, side:row.side,
+      ...(row.signal?{signal:row.signal,grahamFairHandoff:row.grahamFairHandoff}:{}),
       candidateReviewPending:candidatePending.has(row.selectionId),
       producerReviewPending:candidatePending.has(row.selectionId) ||
         row.state!=='EVALUATED' && producerReviewPlaceholder(recordedMissing || list(row.missingResearch).join(',')),
@@ -231,6 +232,19 @@ export function buildEventResearchPlan({report = {}, sidecar = {}, candidateAsse
         queued.questions.push({selectionId:row.selectionId, marketDetail:row.marketDetail, side:row.side, line:row.line, role:source.role});
       }
     }
+    // One event-level follow-up, chosen from existing routes. Never launch a second odds request.
+    const targeted=event.selections.filter(s=>s.signal&&s.route!=='COMPLETED'&&
+      (s.signal.split||s.signal.families===1&&(s.signal.lean||s.signal.priceWait)));
+    for(const s of targeted){
+      const existing=new Set(list(forecastRows.find(r=>r.selectionId===s.selectionId)?.records)
+        .filter(r=>r.eligibility==='ELIGIBLE_EXACT').map(r=>r.modelFamily));
+      const next=[...sourceQueue.values()].find(q=>q.modelFamily&&!existing.has(q.modelFamily)&&
+        q.marketDependence!=='SYNDICATED_CATALOG'&&q.questions.some(x=>x.selectionId===s.selectionId&&x.role==='EXACT_CANDIDATE'));
+      if(next){
+        next.priorityReason='Check a distinct model family for the same full-game price and settlement. Reuse the result across this game.';
+        break;
+      }
+    }
     const curatedPicks=list(sidecar.gameIntelligenceInputs?.curatedPicks).filter(row=>validCuratedRecord(row,null,report.ts)&&
       String(row.eventId)===String(event.eventId)&&time(row.startTime)===time(event.eventDate)&&
       (row.sport===event.sport||event.sport==='NBA_WNBA'&&['NBA','WNBA'].includes(row.sport)));
@@ -239,7 +253,7 @@ export function buildEventResearchPlan({report = {}, sidecar = {}, candidateAsse
     const forecastRetrieval = {state:'RETRIEVAL_QUEUE_NOT_EXECUTED',
       selectionsWithoutExactForecast:forecastRows.filter(row => !list(row.eligibleExactRecordIds).length).length,
       attempts:forecastRows.flatMap(row => list(row.attempts).map(attempt => ({selectionId:row.selectionId,...attempt}))),
-      nextSources:[...sourceQueue.values()],
+      nextSources:[...sourceQueue.values()].sort((a,b)=>Number(!!b.priorityReason)-Number(!!a.priorityReason)),
       instruction:time(report.ts)>=time(SLATE_FOCUSED_FROM)?'Use captured opinions and saved game research first. Open an additional source only for a named decision-changing gap or conflict. Record actual access limits once; do not repeat the whole catalogue. Preserve current exact-price and source-applicability checks.':'Start with captured curated opinions and existing forecast records. Use remaining source routes for a consequential gap or conflict, including when ESPN is already present. Respect documented collection/reuse limits. Record real access/field gaps, capture permitted numeric findings and compare agreement plus contrary evidence at each exact price. Assess BET first, then LEAN, WAIT or PASS; listing a source is not completed retrieval.'};
     return {eventKey:event.eventKey, sport:event.sport, eventId:event.eventId, eventDate:event.eventDate,
       label:event.label || `${event.sport} event ${event.eventId}`, available:event.selections.length,
@@ -309,11 +323,12 @@ export function buildResearchWorkPlan(plan = {}, {eventId = null} = {}) {
     forecastReviews:list(event.forecastReviews),curatedResearch:event.curatedResearch,strategyResearch:event.strategyResearch,
     opinionResearch:list(event.opinionResearch),
     selections:list(event.selections).filter(row => row.route !== 'COMPLETED').map(row => ({
+      ...(row.signal?{signal:row.signal,grahamFairHandoff:row.grahamFairHandoff,nativeFairComparison:row.nativeFairComparison}:{}),
       selectionId:row.selectionId, route:row.route, reviewState:row.reviewState,missingResearch:list(row.missingResearch),recordedBlocker:row.blocker||null,quote:row.quote, comparison:row.priceComparison,
       forecastAggregation:row.forecastAggregation||null,quarterbackFollowUp:row.quarterbackFollowUp || null,
       opinionReview:row.opinionReview || null,forecastCaptureReviews:list(row.forecastCaptureReviews), nextAction:row.nextAction})),
     forecastSources:list(event.forecastRetrieval?.nextSources).map(source => ({
-      sourceId:source.sourceId,urls:source.urls,questions:source.questions,collectionMode:source.collectionMode,
+      ...(source.priorityReason?{priorityReason:source.priorityReason}:{}),sourceId:source.sourceId,urls:source.urls,questions:source.questions,collectionMode:source.collectionMode,
       automatedReuse:source.automatedReuse,usageUrl:source.usageUrl,notes:source.notes})),
     nextAction:workloadByEvent.get(String(event.eventId))?.nextAction || (event.forecastReviews?.length ? 'Review the captured forecast fields and current applicability before repeating source discovery or treating this event as fully reviewed. Completed market cards remain publishable under their own evidence rules.' : event.personnelFollowUp?.required ? event.personnelFollowUp.instruction : event.sourceReviewPending ? event.forecastRetrieval.instruction :
       'Revalidate named event facts, review captured forecasts and any qualified market comparison, then finish the exact source-led opinion or supported market/fair assessment before opening another event. Escalate decision-changing news and record genuine remaining gaps.'

@@ -62,7 +62,7 @@ export function inspectOpinionReview({report, receipt, forecastComparisons = [],
   const decision = receipt?.decision;
   const quote = receipt?.quote;
   const supported = list(forecastComparisons).filter(row => row.direction === 'SUPPORTS_PRICE');
-  const leanDefault = forecastLeanDefault(report, decision, supported);
+  const leanDefault = forecastLeanDefault(report, decision, quote?.book==='Pinnacle'?forecastComparisons:supported);
   const earlier = prior?.row?.decision;
   const sameEvent = earlier?.feed?.selectionKey === quote?.selectionKey &&
     Number.isFinite(time(earlier?.feed?.eventDate)) && time(earlier.feed.eventDate) === time(decision?.feed?.eventDate);
@@ -120,5 +120,5 @@ export function inspectOpinionReview({report, receipt, forecastComparisons = [],
     ...(corroborationFollowUp.required ? {corroborationFollowUp} : {}),
     ...(leanDefault.active ? {leanDefault} : {}),
     supportingForecastRecordIds:supported.map(row => row.recordId),
-    instruction:leanDefault.applies || leanDefault.corroboration?.active ? leanDefault.instruction : 'Review the exact positive point and earlier opinion. Separate BET eligibility from directional preference; assess a visible zero-stake provisional LEAN. Record a source-linked directional objection or correct the actual decision. No automatic LEAN or BET.'};
+    instruction:leanDefault.signal || leanDefault.applies || leanDefault.corroboration?.active ? leanDefault.instruction : 'Review the exact positive point and earlier opinion. Separate BET eligibility from directional preference; assess a visible zero-stake provisional LEAN. Record a source-linked directional objection or correct the actual decision. No automatic LEAN or BET.'};
 }

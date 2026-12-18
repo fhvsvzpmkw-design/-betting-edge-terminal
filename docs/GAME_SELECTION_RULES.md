@@ -1,5 +1,19 @@
 # Game selection rules
 
+## Pinnacle-only reports from December 18, 2026
+
+Pinnacle via OddsPapi supplies the price. Compare reviewed exact forecasts with break-even including any refund probability. Keep each line, side, period, overtime rule and probability basis separate. Within each compatible group use the latest reviewed point per source, the median within each model family, then the median family edge. Exclude syndicated catalogues and unknown families. Model families may share data or incorporate market prices. Never describe their agreement as proof of independence.
+
+Use the group with the most families. Resolve equally populated incompatible groups before a forecast opinion. A majority must support the price. A split without a majority needs review. Use signal.representativeId, the closest eligible original point in the same threshold band, for a source-led LEAN or price WAIT. Never invent a consensus fair. Record the strongest contrary assumption. A solitary suitable point may support a zero-stake opinion. Check one prioritized different family when it could change the decision. Missing analysis stays incomplete.
+
+Treat signal.betReview as research priority for agreement at two points or more. Always review genuinely supported fairs and Graham in their own units under the normal rules. A forecast score alone never clears a BET. Review matchup, absences, rest, line changes and earlier source results for that sport and market. Use recent and overall Brier loss with their sample sizes as context. No automatic staking or source-weight changes.
+
+Use 06:00 for the opening review, 08:00 to check the key assumptions, 09:30 for early starts, 15:15 for personnel and repricing, and 18:15 for remaining games. Every run still covers the eligible slate. Reuse verified evidence across runs while rechecking the exact current price. Track changes only at the same book and distinguish line changes from price changes.
+
+Forecast Agreement averages the absolute difference between supporting and opposing family counts divided by the family count for each eligible side with at least two families. Coverage is the percentage of priced sides measured. Both unanimous opposition and unanimous support mean full agreement. Market Heat uses Pinnacle movement only. Earlier multi-book reports retain their original interpretation.
+
+## Existing decision rules and historical comparisons
+
 Forward amendment for new reports at/after **`2026-11-14T17:00:00Z`**, authorized by the user's request to revise rules/thresholds and retain the Pinnacle comparison without using it as a strategy. This supersedes the conflicting market-first qualifier and discretionary no-floor language in older guides. Issued reports retain their original rules.
 
 Start with a current game forecast or supported native fair, assess the matchup and material personnel, then compare that estimate with the actual executable price. Use the same event research across its markets. Pinnacle's exact signed comparison, arithmetic, source and display remain available as **context only**. It cannot create a candidate, improve its research rank, qualify LEAN/WAIT/BET, or reject an otherwise supported game opinion. An unavailable comparison does not block the source-led route. Do not delete comparisons or their history.

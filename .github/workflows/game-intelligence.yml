@@ -16,6 +16,7 @@ on:
       - tools/guy-goalie-context.mjs
       - tests/guy-goalie-context.test.mjs
       - tools/forecast-aggregation.mjs
+      - tools/pinnacle-selector.mjs
       - tools/event-research-plan.mjs
       - tests/forecast-source-expansion.test.mjs
       - tests/opportunity-pricing.test.mjs
@@ -29,8 +30,6 @@ on:
       - tools/build-game-board.mjs
       - tools/grade-game-intelligence.mjs
       - tools/track-guy-value.mjs
-      - tools/novig-market-data.mjs
-      - tests/novig-market-data.test.mjs
       - assets/guy-blue-line.js
       - assets/guy-value.js
       - tests/guy-value.test.mjs
@@ -68,6 +67,7 @@ jobs:
           fs.appendFileSync(process.env.GITHUB_OUTPUT,`run=${process.env.EVENT_NAME!=='schedule'||clock==='03'}\n`);
           NODE
       - name: Collect and save shared source observations
+        id: observations
         if: steps.due.outputs.run == 'true'
         run: |
           node tests/official-personnel.test.mjs
@@ -76,15 +76,16 @@ jobs:
           node --test tests/strategy-research.test.mjs
           node --test tests/guy-value.test.mjs
           node --test tests/guy-goalie-context.test.mjs
+          if [ "$GITHUB_EVENT_NAME" = push ]; then node --test tests/game-selection-policy.test.mjs tests/pinnacle-primary.test.mjs; fi
+          if ! node -e "const f=require('./data/live-odds.json'); process.exit(f.source==='OddsPapi v4'&&f.bookmakers?.length===1&&f.bookmakers[0]==='Pinnacle'?0:1)"; then
+            echo "Awaiting the first Pinnacle-only feed. Leave the prior board untouched."
+            exit 0
+          fi
           node tools/collect-game-intelligence.mjs
           cp data/game-intelligence/current.json /tmp/game-intelligence-candidate.json
-      - name: Collect optional Novig NHL moneyline observations
-        if: steps.due.outputs.run == 'true'
-        continue-on-error: true
-        timeout-minutes: 2
-        run: node tools/novig-market-data.mjs --candidate /tmp/novig-candidate.json
+          echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: Publish collection, source results and game board
-        if: steps.due.outputs.run == 'true'
+        if: steps.observations.outputs.ready == 'true'
         run: |
           set -euo pipefail
           git config user.name betting-edge-bot
@@ -99,15 +100,6 @@ jobs:
           const current=fs.existsSync('data/game-intelligence/current.json')?JSON.parse(fs.readFileSync('data/game-intelligence/current.json')):null;
           if(!current||Date.parse(current.collectedAt)<=Date.parse(capture.collectedAt))saveCapture(process.cwd(),capture);
           NODE
-            # Preserve the captured Novig bytes across publication collisions.
-            # Missing or invalid optional data never prevents the core board.
-            node --input-type=module - <<'NODE'
-          import fs from 'node:fs';
-          import {saveNovigCapture} from './tools/novig-market-data.mjs';
-          try {
-            if(fs.existsSync('/tmp/novig-candidate.json'))saveNovigCapture(process.cwd(),JSON.parse(fs.readFileSync('/tmp/novig-candidate.json')));
-          } catch(error) { console.warn('Optional Novig snapshot skipped: '+error.message); }
-          NODE
             node tools/grade-game-intelligence.mjs
             node tools/build-game-board.mjs
             node tools/track-guy-value.mjs
@@ -119,7 +111,6 @@ jobs:
               echo '::warning::Guy call refresh needs review; shared intelligence publication continues.'
             fi
             git add -- data/game-intelligence data/characters/guy-laflame/value-ledger.json
-            if [ -d data/novig ]; then git add -- data/novig; fi
             if git diff --cached --quiet; then exit 0; fi
             git commit -m 'Refresh shared game intelligence and prospective source tracking'
             if git push origin HEAD:main; then exit 0; fi

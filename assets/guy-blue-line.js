@@ -28,7 +28,7 @@
       for(const m of list(g.markets)){
         if(m.marketDetail!=='full_game_moneyline'||!['home','away'].includes(m.side))continue;
         for(const q of list(m.quotes)){
-          if(!finite(q.priceDecimal)||q.priceDecimal<=1||q.line!=null||q.side!==m.side||!q.book||q.book.toLowerCase()==='pinnacle')continue;
+          if(!finite(q.priceDecimal)||q.priceDecimal<=1||q.line!=null||q.side!==m.side||!q.book||(q.book.toLowerCase()==='pinnacle'&&(q.priceSource!=='OddsPapi v4'||q.benchmark!=null)))continue;
           if(!Number.isFinite(time(q.observedAt))||time(q.observedAt)>time(board.asOf)||time(q.observedAt)>=time(g.startTime))continue;
           const forecast=pair?.[m.side],breakEven=1/q.priceDecimal;
           choices.push({side:m.side,team:g[m.side],book:q.book,priceDecimal:q.priceDecimal,price:american(q.priceDecimal),quoteObservedAt:q.observedAt,selectionKey:q.selectionKey,breakEven,probability:forecast?.probability??null,edge:forecast?(forecast.probability-breakEven)*100:null,marketEdge:finite(q.benchmark?.edgeProbabilityPoints)?q.benchmark.edgeProbabilityPoints:null});
