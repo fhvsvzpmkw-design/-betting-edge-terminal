@@ -35,12 +35,12 @@ try{
 }finally{globalThis.fetch=savedFetch;}
 assert.equal(calls,0);
 assert.deepEqual(book,original,'retention must not change source quotes');
-assert.equal(result.markets.length,27,'24 original slots plus three exact alternate totals');
+assert.equal(result.markets.length,28,'24 original slots plus three exact alternate totals and one full-game main');
 assert.equal(result.marketCount,Object.keys(book.markets).length);
 const ids=new Set(result.markets.map(m=>m.marketId));
 for(let i=0;i<12;i++)assert.ok(ids.has(`ordinary-${i}`)&&ids.has(`main-${i}`),'all original retained markets survive');
-for(const id of ['early-extra-total','late-total','later-total'])assert.ok(ids.has(id),id);
-for(const id of ['early-extra-spread','late-spread','late-period','late-team-total','late-main'])assert.ok(!ids.has(id),`ordinary retention rules unchanged: ${id}`);
+for(const id of ['early-extra-total','late-total','later-total','late-main'])assert.ok(ids.has(id),id);
+for(const id of ['early-extra-spread','late-spread','late-period','late-team-total'])assert.ok(!ids.has(id),`ordinary retention rules unchanged: ${id}`);
 const total=result.markets.find(m=>m.marketId==='late-total');
 assert.deepEqual(total.outcomes.flatMap(o=>o.players).map(q=>({changed:q.bookmakerChangedAt,providerChanged:q.changedAt,observed:q.observedAt,main:q.mainLine})),[
   {changed:changedAt,providerChanged:changedAt,observed:observedAt,main:false},
@@ -55,5 +55,7 @@ for(let i=0;i<40;i++)ordinaryOnly.markets[`alt-${i}`]=market(`altLine/15/889/123
 assert.equal(summarizePinnacle(ordinaryOnly,observedAt).markets.length,12,'ordinary alternate sample remains capped at 12');
 const mainsOnly={bookmakerIsActive:true,suspended:false,markets:{}};
 for(let i=0;i<40;i++)mainsOnly.markets[`main-${i}`]=market(`line/15/889/123/${i}/0/totals`,{mainLine:true});
-assert.equal(summarizePinnacle(mainsOnly,observedAt).markets.length,24,'ordinary main-line budget remains capped at 24');
+assert.equal(summarizePinnacle(mainsOnly,observedAt).markets.length,40,'full-game main lines survive the ordinary retention cap');
+for(const m of Object.values(mainsOnly.markets))m.bookmakerMarketId=m.bookmakerMarketId.replace('/0/totals','/1/totals');
+assert.equal(summarizePinnacle(mainsOnly,observedAt).markets.length,24,'period markets remain capped at 24');
 console.log('PINNACLE TOTAL RETENTION: PASS // late exact totals retained, ordinary caps preserved, timestamps unchanged, no new requests or default qualification changes');

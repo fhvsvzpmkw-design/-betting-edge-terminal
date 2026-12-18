@@ -22,7 +22,7 @@ function shell(name){
 
 assert.match(workflow,/push:\n\s+branches: \[main\]\n\s+paths:\n\s+- data\/odds-run-request\.json/);
 assert.deepEqual([...workflow.matchAll(/^    - cron: '([^']+)'$/gm)].map(m=>m[1]),
-  ['7,32 15 * * *','22,47 22,1 * * *'],
+  ['7,32 13,15 * * *','37 16 * * *','2 17 * * *','22,47 22,1 * * *'],
   'task owns the first pull, only missed-request checks at +7 and +32 are scheduled');
 assert.match(workflow,/^  workflow_dispatch:/m,'explicit manual workflow runs remain available');
 const entryName='Accept report requests, bounded watchdog or explicit manual pulls';
@@ -85,7 +85,9 @@ try{
   fs.rmSync(temp,{recursive:true,force:true});
 }
 
-const collector=step('Pull quota-balanced FanDuel + DraftKings odds');
+const collector=step('Collect Pinnacle once through OddsPapi');
+assert.match(collector,/node tools\/oddspapi-observer\.mjs/);
+assert.doesNotMatch(workflow,/ODDS_API_KEY|odds-api\.io/i);
 assert.match(collector,/if: steps\.schedule\.outputs\.should_run == 'true' && steps\.gate\.outputs\.execute == 'true'/,
   'accepted entries still require schedule and durable duplicate gates before spending quota');
 assert.match(workflow,/group: betting-edge-odds-refresh\n  cancel-in-progress: false/,
