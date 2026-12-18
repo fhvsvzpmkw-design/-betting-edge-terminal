@@ -34,6 +34,7 @@ permissions:
 
 jobs:
   refresh:
+    if: false # Retired provider disabled pending Pinnacle-only collector
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -146,7 +147,7 @@ jobs:
         id: primary
         if: steps.schedule.outputs.should_run == 'true' && steps.gate.outputs.execute == 'true'
         env:
-          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ODDS_API_KEY: ""
           # The preserved worker treats workflow_dispatch as an intentional
           # accepted run. Main-schedule timing/duplicate rejection happened above.
           EVENT_NAME: workflow_dispatch
