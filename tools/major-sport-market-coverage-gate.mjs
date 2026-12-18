@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import quoteObservation from '../assets/quote-observation.js';
 import { validateRecommendationEvidence } from './report-evidence-gate.mjs';
 import {marketAssessmentEnabled, loadBoundMarketObserver, validateBoundMarketAssessment} from './market-price-assessment.mjs';
-import {validateBoundForecastLean} from './forecast-evidence.mjs';
+import {validateBoundForecastLean,forecastCandidate,evaluateForecast} from './forecast-evidence.mjs';
 import { validatePersonnelSemantics } from './personnel-semantic-gate.mjs';
 import { evaluate as evaluateCore, loadProductionFramework, matchCondition, validateContext } from './core-handicap-framework.mjs';
 import {localDateKey, evaluatedDecisionLookup} from './coverage-validation-lookups.mjs';
@@ -535,6 +535,50 @@ function validatePrimaryBlocker(report, receipt, selection) {
   }
   for (const field of ['decision', 'evidence', 'fairValueEvidence', 'fair', 'status', 'marketFair']) ensure(receipt[field] == null, `${label} BLOCKED cannot carry a fabricated decision or fair`);
 }
+// Single-book PASS is an authored rejection, never a quote-only fallback.
+// Replay the original event observation. A score projection may inform why
+// a side is declined, but cannot become a cover probability or an adopted fair.
+export function validateSourcedPass({report,sidecar,selection,receipt,feed}){
+  const d=receipt.decision, r=d.marketAssessment?.rejection, review=receipt.candidateAssessment;
+  const dir=review?.decision?.directionalReview;
+  const raw=sidecar.forecastEvidence?.records?.filter(row=>row.recordId===r?.recordId);
+  const source=d.sourceEvidence?.find(row=>row.id===r?.modelSourceId);
+  ensure(feed?.events && r?.selectionKey===receipt.quote.selectionKey &&
+    r.priceDecimal===receipt.quote.priceDecimal && r.side===receipt.quote.side && r.line===receipt.quote.line &&
+    Date.parse(dir?.checkedAt)===Date.parse(receipt.checkedAt) &&
+    Date.parse(source?.checkedAt)<=Date.parse(receipt.checkedAt) && Date.parse(receipt.checkedAt)<=Date.parse(report.ts),
+    'PASS review must match exact quote and review clock');
+  const event=feed.events.find(row=>String(row.eventId||row.id)===String(selection.eventId));
+  const candidate=forecastCandidate(selection,{receipt,feed,at:report.ts});
+  ensure(feed.source==='OddsPapi v4' && feed.bookmakers?.length===1 && feed.bookmakers[0]==='Pinnacle' &&
+    d.status==='PASS' && r && raw?.length===1 && source?.kind==='MODEL' && event &&
+    dir?.state==='REJECTED' && dir.rationale===r.rationale && dir.sourceIds?.includes(source.id) &&
+    dir.sourceIds.some(id=>d.marketAssessment.informationReview.sourceIds.includes(id)) &&
+    review.decision.status==='PASS' && review.selectionId===selection.selectionId,
+    'PASS requires original forecast and explicit directional review');
+  const row=raw[0], capture=row.capture;
+  ensure(row.eventId===candidate.eventId && row.sport===candidate.sport &&
+    row.home===event.home && row.away===event.away && Date.parse(row.startTime)===Date.parse(event.date) &&
+    row.state==='PRE_GAME' && row.period==='FULL_GAME' && row.marketDetail===selection.marketDetail &&
+    row.url===source.url && capture?.sourceUrl===row.url && capture?.observedAt===row.observedAt &&
+    Date.parse(row.observedAt)>=Date.parse(report.feedGeneratedAt) &&
+    Date.parse(row.observedAt)<=Date.parse(source.checkedAt) && Date.parse(report.ts)<Date.parse(event.date) &&
+    sidecar.gameIntelligenceInputs?.records?.some(original=>original.recordId===row.recordId && exactObject(original,row)),
+    'PASS source must match the pinned current game and market');
+  if(selection.marketClass==='moneyline'){
+    const replay=evaluateForecast(row,candidate,{asOf:report.ts,revalidations:sidecar.forecastEvidence.revalidations});
+    ensure(replay.eligibility==='ELIGIBLE_EXACT' && replay.comparison &&
+      d.forecastReview.records.some(rec=>rec.recordId===row.recordId && exactObject(replay,rec)),
+      'PASS moneyline requires an exact reviewed forecast');
+  }else{
+    const key=selection.marketClass==='total'?'total':'homeSpread';
+    ensure(row.kind==='SCORE_CONTEXT' && Number.isFinite(row.projection?.[key]) &&
+      r.projection===row.projection[key] && row.probability==null &&
+      r.line===receipt.quote.line && r.side===receipt.quote.side,
+      'PASS requires matching native point context and exact contract');
+  }
+}
+
 function receiptCore(decision, evidence, framework, label, marketAssessment = false, reportTs = null) {
   const assessment = decision.coreAssessment, context = assessment?.context;
   ensure(isObject(assessment) && isObject(context) && exactObject(assessment, evidence.coreAssessment), `${label} requires identical recorded Core assessment in decision and evidence`);
@@ -589,7 +633,7 @@ export function summarizePrimaryAnalysis(receipts) {
   return { primaryAvailable: primaryEvaluated + primaryBlocked, primaryEvaluated, primaryBlocked, outcomeCounts };
 }
 
-export function validatePrimaryAnalysis(report, sidecar, { feed = null, policy = null, inventory = null, framework = null, observer = null } = {}) {
+export function validatePrimaryAnalysis(report, sidecar, { feed = null, policy = null, inventory = null, framework = null, observer = null, rejectionFeed = feed } = {}) {
   if (!primaryAnalysisRequired(report)) return { enforced: false, reason: 'pre-cutover' };
   ensure(inventory || (feed && policy), 'Primary analysis validation requires the exact bound feed and coverage policy');
   const bound = inventory || derivePrimarySelectionInventory(report, feed, policy), analysis = sidecar?.primaryAnalysis;
@@ -631,6 +675,8 @@ export function validatePrimaryAnalysis(report, sidecar, { feed = null, policy =
     if (decision.status !== 'BET') ensure(/^\$?0(?:\.0+)?$/.test(String(decision.stake)), `${label} non-BET decision must carry zero stake`);
     validateRecommendationEvidence(report, decision, evidence, index);
     validateBoundForecastLean({report,sidecar,selection,receipt,feed});
+    if(decision.status==='PASS' && decision.marketAssessment?.basis==='SOURCE_LED_OPINION')
+      validateSourcedPass({report,sidecar,selection,receipt,feed:rejectionFeed});
     const marketAssessment = marketAssessmentEnabled(report) && decision.marketAssessment != null;
     if (marketAssessment) validateBoundMarketAssessment(report, decision, observer);
     else {
@@ -981,7 +1027,7 @@ export function validateCoverageAudit(report, sidecar, { root = process.cwd(), r
   const bound = receiptRequired ? derivePrimarySelectionInventory(report, boundFeed, policy) : deriveBoundCoverage(report, boundFeed, policy);
   const framework = receiptRequired && sidecar?.primaryAnalysis?.receipts?.some(receipt => receipt.state === 'EVALUATED') ? loadBoundCoreFramework(root, sidecar, requireCurrentAuthority) : null;
   const observer = sidecar?.primaryAnalysis?.receipts?.some(receipt => receipt.decision?.marketAssessment != null) ? loadBoundMarketObserver(sidecar, root) : null;
-  const primaryAnalysis = receiptRequired ? validatePrimaryAnalysis(report, sidecar, { inventory: bound, framework, observer }) : null;
+  const primaryAnalysis = receiptRequired ? validatePrimaryAnalysis(report, sidecar, { inventory: bound, framework, observer, rejectionFeed: boundFeed }) : null;
   const mismatches = [];
   for (const sport of sportKeys) {
     const actual = audit.sports[sport];

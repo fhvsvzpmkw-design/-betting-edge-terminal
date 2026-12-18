@@ -43,6 +43,27 @@ After a successful scheduled collection, the receipt-intake workflow can save th
 
 Save the initial checkpoint once, verify its remote hash, then execute the printed next command and the normal event reviews through publication and readback. An unfinished contract must stay unfinished until reviewed. A draft is never a public result. If a full clone is slow, begin acquiring the checkout while the existing collection runs. Preserve the original clocks and the independent quote and personnel checks.
 
+### Pinnacle game review (December 18)
+
+Before opening a priced draft, check that the aggregation for this exact feed has landed (current.json feedGeneratedAt matches live-odds.json generatedAt). If running, follow it for up to three minutes. Preserve intake if delayed. A delayed or missing model is a named limitation. Check confirmed starters before relying on projections. Revisit personnel-news findings at their original timestamps.
+
+For NBA and NHL run these commands against the current DRAFT checkpoint. Keep the worksheet and edits in temporary storage. Never edit a frozen or published checkpoint.
+
+```sh
+node tools/review-slate.mjs worksheet "$checkpoint" > "$work/games.json"
+node tools/review-slate.mjs template "$checkpoint" > "$work/notes.json"
+```
+
+Review each game once, then judge each contract separately. Keep the binding. Supply actual checkedAt, official source origin, url, asOf, officialFact, current fact, risk and recheck. Include goalie names keyed by home and away for NHL and explain any conflict. A fallback uses origin, url, asOf and fact. List only individually verified record IDs in reviewedWinnerIds (full game including OT, no push, current provisional personnel suitability), reviewedScoreIds (context only) and otherWinnerReviews (Bet Better winner fields with unclear settlement). For each reviewed selection write status, reason and contrary. Include an exception for rejecting a supported or earlier lean. Never default unresolved work to PASS. Use the standard route for fair values, BET, clearance, other sports and any exceptional cases.
+
+Advance the untouched intake using report-run retime-intake with actual current Vancouver time after research and the current expected revision. If games started, check the remaining scope. Run the following command before the normal checkpoint, prepare, diagnose and publication sequence.
+
+```sh
+node tools/review-slate.mjs compile "$checkpoint" "$work/notes.json" "$work/reviewed"
+```
+
+Import reviewed/report.json and reviewed/sidecar.json with report-run checkpoint at the new revision. Inspect accepted and pending counts. Address gaps game by game before freeze and publish the supported remainder if still incomplete. An intake with no review is not a completed report. Never reuse a prior worksheet as today's approval.
+
 ## Graham dispatcher
 
 This is a scheduler merger, not a merger of numerical writers or market contexts. Read GRAHAM_SCHEDULED_TASK_AUTHORITY.md, GRAHAM_WEEKLY_PRODUCTION.md, the schedule/binding manifests and only the applicable task-specific authority.

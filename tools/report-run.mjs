@@ -147,9 +147,12 @@ export function runCommand({command,root=process.cwd(),checkpoint,report,sidecar
     }
     if(command==='next'||command==='triage'){
       const audit=buildEvidenceAudit({root,report:state.report,sidecar:state.sidecar});
-      if(command==='triage')return {run:state.identity,revision:state.revision,...contractTriage(audit.eventResearchPlan)};
+      const reviewTools=state.phase==='DRAFT' && state.sidecar.gameIntelligenceInputs && state.sidecar.primaryAnalysis?.receipts?.some(r=>r.state==='BLOCKED' && r.quote?.book==='Pinnacle') ?
+        {reviewWorksheet:['node','tools/review-slate.mjs','worksheet',checkpoint],
+         reviewNote:'Inspect current facts and sources. One game review can support separate exact-side judgments. Omitted decisions remain unfinished.'}:{};
+      if(command==='triage')return {run:state.identity,revision:state.revision,...reviewTools,...contractTriage(audit.eventResearchPlan)};
       const intelligence=audit.gameIntelligence;
-      return {...summary(state),workPlan:buildResearchWorkPlan(audit.eventResearchPlan,{eventId:eventId||null}),
+      return {...summary(state),...reviewTools,workPlan:buildResearchWorkPlan(audit.eventResearchPlan,{eventId:eventId||null}),
         gameIntelligence:intelligence?(eventId?projectGameIntelligence(intelligence,eventId):
           {asOf:intelligence.asOf,collectedAt:intelligence.collectedAt,counts:intelligence.counts,sources:intelligence.sources,
             games:intelligence.games.map(g=>({eventId:g.eventId,label:g.label,...g.summary}))}):null,warnings:audit.warnings};

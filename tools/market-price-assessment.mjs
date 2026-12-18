@@ -83,7 +83,20 @@ export function validateMarketAssessment(report, rec, item, ids) {
     ensure(adaptiveResearchActive(report),`${label} source-led route predates activation`);
     ensure(m.schema===1 && m.selectionKey===rec.feed?.selectionKey && rec.fairValueEvidence==null,`${label} source-led route requires exact identity without an adopted fair`);
     ensure(m.referenceProbability==null && m.referencePriceDecimal==null && m.referenceGeneratedAt==null,`${label} source-led route cannot invent a market reference`);
-    ensure(validateForecastLean(report,rec,ids)||validateForecastWait(report,rec,ids),`${label} source-led route requires a reviewed forecast opinion`);
+    if(rec.status==='PASS') {
+      const rejection=m.rejection;
+      ensure(Date.parse(report.ts)>=Date.parse('2026-12-18T16:00:00Z') && rec.book==='Pinnacle' &&
+        rec.feed?.book==='Pinnacle' && !rec.forecastLean && !rec.forecastWait && !rec.priceWatch &&
+        !rec.waitQualification && rec.playTo==='NO BET' && /^\$?0(?:\.0+)?$/.test(String(rec.stake)) &&
+        rec.coreAssessment?.context?.fairValueBasis==='UNAVAILABLE' && rec.fair==='No fair established' &&
+        rec.pinnacleBenchmark?.state!=='QUALIFIED' && rec.benchmarkComparison==null,
+        label+' rejection requires a single-book zero-risk PASS without a fair');
+      ensure(nonEmpty(rejection?.rationale) && nonEmpty(rejection?.contrary) &&
+        rejection.rationale!==rejection.contrary && nonEmpty(rejection.reconsider) &&
+        rejection.selectionKey===rec.feed.selectionKey && rejection.priceDecimal===rec.feed.priceDecimal &&
+        nonEmpty(rejection.recordId) && ids.get(rejection.modelSourceId)?.kind==='MODEL' &&
+        rec.analysis.includes(rejection.rationale),label+' requires a priced and source-linked rejection');
+    } else ensure(validateForecastLean(report,rec,ids)||validateForecastWait(report,rec,ids),`${label} source-led route requires a reviewed forecast opinion`);
     ensure(nonEmpty(m.settlementRationale)&&nonEmpty(m.limitations)&&nonEmpty(m.decisionRationale),`${label} source-led assessment requires settlement and current judgment`);
     const review=m.informationReview;
     ensure(review&&Date.parse(review.checkedAt)>=Date.parse(report.feedGeneratedAt)&&Date.parse(review.checkedAt)<=Date.parse(report.ts)&&
@@ -126,6 +139,8 @@ export function validateMarketAssessment(report, rec, item, ids) {
 export function validateBoundMarketAssessment(report, rec, observer) {
   if(rec.marketAssessment?.basis==='SOURCE_LED_OPINION' && rec.pinnacleBenchmark?.state!=='QUALIFIED') {
     ensure(adaptiveResearchActive(report),'Source-led opinion predates activation');
+    if(rec.status==='PASS')ensure(observer?.primaryBook==='Pinnacle' && observer.status==='ok' &&
+      observer.generatedAt===report.feedGeneratedAt,'PASS requires matching single-book observer');
     let available=false;
     try {exactMarketReference(report,rec.feed,observer);available=true;}catch {}
     ensure(!available,'Source-led opinion must retain an available exact Pinnacle reference');

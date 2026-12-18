@@ -168,7 +168,7 @@ function completion(report, selection, receipt, best, options, forecast, review,
   const selected = options.find(option => sameQuote(option.quote, receipt?.quote));
   const condition = conditionFor(review, selected || best, receipt, report);
   const forward=gameSelectionActive(report);
-  const gamePassReviewRequired=forward && receipt?.decision?.status==='PASS' && receipt.decision.marketAssessment?.basis==='QUALIFIED_PINNACLE' &&
+  const gamePassReviewRequired=forward && receipt?.decision?.status==='PASS' && ['QUALIFIED_PINNACLE','SOURCE_LED_OPINION'].includes(receipt.decision.marketAssessment?.basis) &&
     !receipt.decision.fairValueEvidence && !receipt.decision.forecastLean && !receipt.decision.forecastWait;
   const technicalLeanEligible = forward ? leanReview(best) && personnel.producerComplete : Boolean(best.marketComparison?.direction === 'FAVORABLE' && personnel.resolved);
   if(forward && receipt?.decision?.marketAssessment?.basis==='QUALIFIED_PINNACLE' && ['LEAN','WAIT'].includes(receipt.decision.status) &&
