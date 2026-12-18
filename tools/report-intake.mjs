@@ -68,7 +68,7 @@ export function contractTriage(plan,now=Date.now()){
       const {selectionId,route}=row;
       const quotes=new Map();
       for(const quote of [row.quote,...(row.exactOptions||[]).map(option=>option.quote)].filter(Boolean)){
-        assert(String(quote.eventId)===String(eventId) && quote.side===row.side && ['DraftKings','FanDuel'].includes(quote.book),'Triage quote identity mismatch');
+        assert(String(quote.eventId)===String(eventId) && quote.side===row.side && ['Pinnacle','DraftKings','FanDuel'].includes(quote.book),'Triage quote identity mismatch');
         const odds=americanFromDecimal(quote.priceDecimal);
         assert(odds && quote.selectionKey && quote.book,'Triage requires an exact executable quote');
         const key=JSON.stringify([quote.book,quote.selectionKey]);

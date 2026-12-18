@@ -25,7 +25,7 @@ Resolve Core with tools/core-release.mjs and pin its returned production path/SH
 
 The normal report owns its default odds pull. Follow docs/ODDS_RUN_REQUEST.md: reuse an eligible fulfilled exact-slot feed or normally eligible fresh same-day manual feed. Otherwise submit one exact-slot scheduled_recovery request only when no matching submitted/queued/running/failed request already owns the attempt. Verify the request's actual collection, saved feed and slot receipt. Green skipped jobs and queued requests are not successful pulls. No duplicate spending, price-driven refreshes or retry after possible API spend without the established provider/budget check.
 
-Use current bound FanDuel/DraftKings books; preserve historical Bet365 snapshots. Respect docs/ODDSPAPI_BUDGET.md and the existing protected monthly/daily allocation. Missing optional references never authorize extra odds calls.
+From 2026-12-18T02:07:02Z use only Pinnacle via OddsPapi v4 for new prices. Never call Odds-API.io, reuse its feeds, or substitute another bookmaker. Keep earlier prices and issued reports for historical replay. Check source and coverage before reusing any snapshot. Respect docs/ODDSPAPI_BUDGET.md and the existing protected monthly/daily allocation. Missing optional references never authorize extra odds calls.
 
 Preserve exact feed bytes/SHA and oddsSnapshot acceptance at the saved run start. The 75-minute input rule and eligible manual provenance stay in force; quote observation freshness and last-price-change clocks remain distinct. Keep the independent executable/benchmark quote-age checks under docs/ODDS_OBSERVATION_FRESHNESS.md. Retiming cannot refresh source or quote observations. Exclude started events at actual issue time.
 
@@ -33,7 +33,7 @@ Bind event, sport, kickoff, full-game period, side, handicap/total, settlement, 
 
 ## 3. Major-sport market coverage
 
-Use derivePrimarySelectionInventory with data/major-sport-market-coverage-v1.json and BETTING_EDGE_MAJOR_SPORT_MARKET_COVERAGE.md. Cover MLB, NHL, NBA/WNBA, NFL, NCAAF and CFL plus eligible professional soccer. NFL, NCAAF and CFL are independently eligible.
+Use derivePrimarySelectionInventory with data/major-sport-market-coverage-v1.json and BETTING_EDGE_MAJOR_SPORT_MARKET_COVERAGE.md. Cover MLB, NHL, NBA/WNBA, NFL, NCAAF and CFL within the active OddsPapi tournament list. Disclose excluded or deferred competitions separately. NFL, NCAAF and CFL are independently eligible.
 
 Inventory both moneyline sides, both primary spreads, MLB primary run line, NHL primary puck line, and primary Over/Under. Never preselect an underdog, favorite or total direction. Screen the full inventory cheaply, then share research once per game and assess exact contracts. A shortlist is not the full inventory.
 
@@ -43,7 +43,11 @@ PRIMARY_FULL_GAME_ONLY remains active. Do not collect, research or carry props f
 
 Unbounded card-output amendment: there is no numeric card minimum, target, profile or maximum. Publish every EVALUATED primary decision unchanged, including PASS, with coverageAudit.presentation mode UNBOUNDED_ANALYSIS_OUTPUT, allEvaluatedPublished=true and fillerAdded=0. Never invent selections to fill cards.
 
-## 4. Pinnacle official sharp benchmark
+## 4. Single-book pricing
+
+Bind the raw Pinnacle quote in data/live-odds.json. The same observation in data/oddspapi-observer.json supports provenance and Graham. It cannot provide independent confirmation or determine fair value. Use SOURCE_LED_OPINION for supported forecast opinions or the existing independently supported fair route. Record PINNACLE_BENCHMARK_UNAVAILABLE for a missing independent comparison and leave benchmarkComparison null. Cross-book agreement is unmeasured. No second provider, retry, invented edge or automatic PASS. Keep the normal exposure limits and American odds.
+
+### Historical multi-book reports only
 
 Use loadBoundMarketObserver and exactMarketReference from tools/market-price-assessment.mjs for exact paired no-vig comparisons. Preserve a valid signed comparison and its display, including disagreement. From `2026-11-14T17:00:00Z` this is context only: it cannot originate/rank a candidate, qualify a LEAN/WAIT/BET or veto a supported game opinion. It cannot replace an unavailable execution quote.
 

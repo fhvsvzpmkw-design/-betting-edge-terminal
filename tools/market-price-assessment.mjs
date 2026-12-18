@@ -32,6 +32,7 @@ export function loadBoundMarketObserver(sidecar, root) {
 // Main lines retain their original behavior. Future assessments can also use
 // the exact full-game alternate total; never substitute another line or period.
 export function exactMarketReference(report, quote, observer) {
+  ensure(observer?.primaryBook!=='Pinnacle','Single Pinnacle price is not an independent benchmark');
   ensure(observer?.schema === 3 && observer.mode === 'official-sharp-benchmark' && observer.status === 'ok' && observer.authoritative === true && observer.benchmarkAuthority === AUTHORITY && observer.executionAuthority === false, 'Market assessment requires an official available Pinnacle observer');
   const age = (Date.parse(snapshotReferenceAt(report)) - Date.parse(observer.generatedAt)) / 60000;
   ensure(Number.isFinite(age) && age >= -5 && age <= 75, 'Market assessment Pinnacle observer is stale');

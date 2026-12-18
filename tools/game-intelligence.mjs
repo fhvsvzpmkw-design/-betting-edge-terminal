@@ -104,7 +104,7 @@ export function bindIntelligence({root,report,sidecar,feed,universe,liveBoard=fa
     limitation:'Original observation times are preserved. Report decisions must assess current event, personnel and exact quote applicability.'};
   // Optional exchange observations are pinned separately from forecasts and
   // never enter forecastEvidence, consensus, candidate authority or gate rules.
-  const novig=loadNovigCapture(root,report.ts);
+  const novig=feed?.bookmakers?.includes('Pinnacle')?null:loadNovigCapture(root,report.ts);
   if(novig)inputs.novigMarketData={...novig,
     observations:novig.observations.filter(row=>events.some(e=>sameEvent(row,e)&&row.home===e.home&&row.away===e.away)).map(({raw,...row})=>row),
     eventStates:novig.eventStates.filter(row=>events.some(e=>sameEvent(row,e))),

@@ -8,7 +8,7 @@ import {formatOddsPapiUsage} from './oddspapi-usage-summary.mjs';
 
 const API_BASE='https://api.oddspapi.io/v4';
 const API_KEY=String(process.env.ODDSPAPI_API_KEY||'').trim();
-const PRIMARY_FILE=path.join('data','live-odds.json');
+
 const OUTFILE=path.join('data','oddspapi-observer.json');
 const BUDGET_FILE=path.join('data','oddspapi-budget-state.json');
 const MARKET_CACHE_FILE=path.join('data','oddspapi-market-cache.json');
@@ -106,7 +106,8 @@ export function summarizePinnacle(book,observedAt,hockeyCatalogue=null){
     const alternateTotal=isFullGameAlternateTotalMarket(m);
     // Preserve the original first-12/main-line budget for ordinary markets.
     // Exact alternate totals must survive even when they arrive after that budget.
-    if(legacyRetained>=24&&!alternateTotal&&!definition)continue;
+    const fullGame=/^line\/.*\/0\/(moneyline|totals|spreads)$/.test(m.bookmakerMarketId);
+    if(legacyRetained>=24&&!alternateTotal&&!definition&&!fullGame)continue;
     const outcomes=[];let main=false;
     for(const[oid,o]of Object.entries(m?.outcomes||{})){
       const players=playerRows(o,observedAt);
@@ -118,15 +119,24 @@ export function summarizePinnacle(book,observedAt,hockeyCatalogue=null){
     if(!outcomes.length)continue;
     const retainedByOriginalRules=legacyRetained<24&&(main||legacyRetained<12);
     if(retainedByOriginalRules)legacyRetained++;
-    if(retainedByOriginalRules||alternateTotal||definition)markets.push({marketId:String(mid),marketActive:m?.marketActive!==false,bookmakerMarketId:m?.bookmakerMarketId||null,outcomes,...(definition?{definition}:{})});
+    if(retainedByOriginalRules||alternateTotal||definition||fullGame)markets.push({marketId:String(mid),marketActive:m?.marketActive!==false,bookmakerMarketId:m?.bookmakerMarketId||null,outcomes,...(definition?{definition}:{})});
   }
   return{bookmakerIsActive:book?.bookmakerIsActive!==false,suspended:book?.suspended===true,activeQuotes,suspendedQuotes,marketCount:Object.keys(book?.markets||{}).length,markets};
 }
-function matchPrimary(f,events){const a=token(f?.participant1Name),b=token(f?.participant2Name),st=Date.parse(f?.startTime||'');if(!a||!b||!Number.isFinite(st))return null;for(const e of events||[]){const h=token(e?.home),aw=token(e?.away),es=Date.parse(e?.date||'');if(!h||!aw||!Number.isFinite(es)||Math.abs(es-st)>3*3600000)continue;if((a===h&&b===aw)||(a===aw&&b===h))return{eventId:String(e?.id||''),eventKey:String(e?.eventKey||e?.identity?.eventKey||''),matchedBy:'exact-participant-pair+start-time'}}return null}
-
-const primary=readJson(PRIMARY_FILE),now=Date.now();
-const primaryBooks=Array.isArray(primary?.bookmakers)?primary.bookmakers:['FanDuel','DraftKings'];
-const observation={schema:3,quoteObservationVersion:1,collectionStartedAt:new Date(now).toISOString(),mode:'official-sharp-benchmark',authoritative:true,authorityScope:'sharp-market-benchmark-only',benchmarkAuthority:AUTHORITY,executionAuthority:false,decisionAuthority:false,fairValueAuthority:false,source:'OddsPapi v4',generatedAt:new Date(now).toISOString(),horizonHours:RETENTION_HORIZONS_HOURS.default,retentionHorizonsHours:{...RETENTION_HORIZONS_HOURS},benchmarkPolicy:{path:'core/pinnacle-sharp-benchmark-v1.4.json',policyId:'pinnacle-sharp-benchmark-v1.4-2026-09-01',quoteFreshnessMinutes:QUOTE_FRESHNESS_MINUTES,futureClockSkewToleranceMinutes:FUTURE_CLOCK_SKEW_TOLERANCE_MINUTES,requiresExactMarketAndSelectionMatchAtReportTime:true},sourceOfTruth:{...Object.fromEntries(primaryBooks.map(book=>[book,'Odds-API.io v3'])),Pinnacle:'OddsPapi v4'},status:'not-run',acquisitionComplete:false,coverageStatus:'NOT_REQUESTED',quota:null,budget:null,requestedBookmaker:'pinnacle',tournaments:[],fixtureCountRaw:0,fixtureCount:0,primaryMatches:0,qualifiedBenchmarkMarkets:0,fixtures:[],diagnostics:{billableRequestsThisRun:0,discoveryRequests:0,oddsRequests:0,plannedOddsRequests:0,allowedOddsRequests:0,requestSpacingMs:ODDS_REQUEST_SPACING_MS,tournamentBatches:[],requestedTournaments:[],deferredTournaments:[],activePrimaryCategories:[],alwaysObservedCategories:[...ALWAYS_OBSERVE].sort(),excludedCompetitions:[],skippedCategories:[],errors:[]}};
+// No prior feed is required. Keep core seasonal competitions in the first batch.
+export function primaryTournaments(date){
+  const month=Number(new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:'America/Vancouver'}).format(date));
+  const order=['NFL'];
+  if(month<=6||month>=9)order.push('NHL','NBA');
+  if(month>=2&&month<=11)order.push('MLB');
+  if(month===1||month>=8)order.push('NCAAF');
+  if(month>=5&&month<=11)order.push('WNBA','CFL');
+  if(month===8||month===9)order.push('NFL_PRESEASON');
+  order.push('BOXING');
+  return order.map(key=>TOURNAMENTS.find(t=>t.key===key));
+}
+const now=Date.now();
+const observation={schema:3,quoteObservationVersion:1,collectionStartedAt:new Date(now).toISOString(),mode:'official-sharp-benchmark',authoritative:true,authorityScope:'sharp-market-benchmark-only',benchmarkAuthority:AUTHORITY,executionAuthority:false,decisionAuthority:false,fairValueAuthority:false,source:'OddsPapi v4',generatedAt:new Date(now).toISOString(),horizonHours:RETENTION_HORIZONS_HOURS.default,retentionHorizonsHours:{...RETENTION_HORIZONS_HOURS},benchmarkPolicy:{path:'core/pinnacle-sharp-benchmark-v1.4.json',policyId:'pinnacle-sharp-benchmark-v1.4-2026-09-01',quoteFreshnessMinutes:QUOTE_FRESHNESS_MINUTES,futureClockSkewToleranceMinutes:FUTURE_CLOCK_SKEW_TOLERANCE_MINUTES,requiresExactMarketAndSelectionMatchAtReportTime:true},primaryBook:'Pinnacle',sourceOfTruth:{Pinnacle:'OddsPapi v4'},status:'not-run',acquisitionComplete:false,coverageStatus:'NOT_REQUESTED',quota:null,budget:null,requestedBookmaker:'pinnacle',tournaments:[],fixtureCountRaw:0,fixtureCount:0,primaryMatches:0,qualifiedBenchmarkMarkets:0,fixtures:[],diagnostics:{billableRequestsThisRun:0,discoveryRequests:0,oddsRequests:0,plannedOddsRequests:0,allowedOddsRequests:0,requestSpacingMs:ODDS_REQUEST_SPACING_MS,tournamentBatches:[],requestedTournaments:[],deferredTournaments:[],activePrimaryCategories:[],alwaysObservedCategories:[...ALWAYS_OBSERVE].sort(),excludedCompetitions:[],skippedCategories:[],errors:[]}};
 let budgetState=null;
 function saveBudget(){
   if(!budgetState)return;
@@ -161,11 +171,11 @@ function cachedDefinitions(){
   }catch{return null;}
 }
 async function main(){
-  if(!primary||!Array.isArray(primary.events)){observation.status='primary-snapshot-unavailable';finish();return;}
+
   if(!API_KEY){observation.status='missing-secret';observation.diagnostics.errors.push('ODDSPAPI_API_KEY is not available.');finish();return;}
-  const selection=selectRelevantTournaments(primary,now),selected=selection.selected;
-  observation.diagnostics.activePrimaryCategories=selection.activeCategories;
-  observation.diagnostics.excludedCompetitions=selection.excluded;
+  const selected=primaryTournaments(now);
+  observation.diagnostics.activePrimaryCategories=selected.map(t=>t.key);
+  observation.diagnostics.excludedCompetitions=TOURNAMENTS.filter(t=>!selected.includes(t)).map(t=>({...t,reason:'OUTSIDE_SEASON_WINDOW'}));
   observation.diagnostics.candidateTournaments=selected;
   if(!selected.length){observation.status='no-supported-active-tournaments';finish();return;}
   const batches=planTournamentBatches(selected);
@@ -231,7 +241,8 @@ async function main(){
       if(!Number.isFinite(st)||st<now-2*3600000||st>end)continue;
       const hockey=Number(f.sportId)===15;if(hockey&&!observation.marketDefinitions?.length)continue;
       const pinnacle=summarizePinnacle(f?.bookmakerOdds?.pinnacle,observedAt,hockey?observation.marketDefinitions:null);if(!pinnacle)continue;
-      const match=matchPrimary(f,primary.events);if(match)observation.primaryMatches++;
+      const match={eventId:String(f.fixtureId),eventKey:'oddspapi:'+f.fixtureId,matchedBy:'native-fixture-id'};
+      observation.primaryMatches++;
       annotatePinnacle(pinnacle,{generatedAt:observation.generatedAt,primaryMatch:match,quoteObservationVersion:observation.quoteObservationVersion,quoteFreshnessMinutes:QUOTE_FRESHNESS_MINUTES,futureClockSkewToleranceMinutes:FUTURE_CLOCK_SKEW_TOLERANCE_MINUTES});
       observation.qualifiedBenchmarkMarkets+=Number(pinnacle.qualifiedBenchmarkMarkets||0);
       observation.fixtures.push({fixtureId:f.fixtureId,sportId:f.sportId??null,tournamentId:f.tournamentId??null,startTime:f.startTime,updatedAt:f.updatedAt||null,statusName:f.statusName||null,participant1Name:f.participant1Name||null,participant2Name:f.participant2Name||null,retentionHorizonHours,primaryMatch:match,pinnacle});

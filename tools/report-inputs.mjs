@@ -37,7 +37,7 @@ export function buildPinnacleInputCoverage(report, inventory, observer, {eventId
     acquisitionComplete:observer.acquisitionComplete ?? null,coverageStatus:observer.coverageStatus || null,
     deferredTournaments:observer.diagnostics?.deferredTournaments || [],budget:observer.budget || null,
     ...(eventId !== null ? {selections} : {}),
-    instruction:'Inspect missing/stale exact references and collection errors before research. Recheck the scheduled snapshot binding; use the existing forecast alternative where needed. This diagnostic creates no PASS, LEAN, BET or publication clearance.'};
+    instruction:observer.primaryBook==='Pinnacle'?'Pinnacle is the sole quote. No independent benchmark is available. Use independent forecasts or supported fair evidence.':'Inspect missing/stale exact references and collection errors before research. Recheck the scheduled snapshot binding; use the existing forecast alternative where needed. This diagnostic creates no PASS, LEAN, BET or publication clearance.'};
 }
 
 function readBound(root, relative, parse = true) {
@@ -54,6 +54,12 @@ export function buildReportInputs({root = process.cwd(), at, reportTime, eventId
   if (!lane) throw new Error('--report-time must identify a current Main report lane');
   const feed = readBound(root, 'data/live-odds.json');
   const observer = readBound(root, 'data/oddspapi-observer.json');
+  if(Date.parse(at)>=Date.parse('2026-12-18T02:07:02Z') && (feed.value.source!=='OddsPapi v4'||
+      feed.value.bookmakers?.length!==1||feed.value.bookmakers[0]!=='Pinnacle'||observer.value.primaryBook!=='Pinnacle'||
+      observer.value.status!=='ok'||observer.value.generatedAt!==feed.value.generatedAt||
+      feed.value.events.some(e=>Object.keys(e.bookmakers||{}).join()!=='Pinnacle'))){
+    throw Error('Current intake requires a fresh Pinnacle-only OddsPapi snapshot and matching observation. Check the existing slot request and receipt.');
+  }
   const policy = readBound(root, 'data/major-sport-market-coverage-v1.json');
   if (policy.value.schema !== 1 || policy.value.state !== 'OPERATIONAL' || policy.value.authorityId !== 'major-sport-market-coverage-v1')
     throw new Error('Primary coverage authority conflict');

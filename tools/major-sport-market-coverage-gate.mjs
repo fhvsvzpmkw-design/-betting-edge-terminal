@@ -21,7 +21,7 @@ export {majorSportKey} from './primary-sport-identity.mjs';
 const AUTHORITY_PATH = 'data/major-sport-market-coverage-v1.json';
 const FEED_PATH = 'data/live-odds.json';
 const EXPECTED_AUTHORITY_ID = 'major-sport-market-coverage-v1';
-const BOOKS = Object.freeze(['Bet365', 'DraftKings', 'FanDuel']);
+const BOOKS = Object.freeze(['Bet365', 'DraftKings', 'FanDuel', 'Pinnacle']);
 const QUOTE_MAX_AGE_MINUTES = 30;
 const PRIMARY_SCORE_EPSILON = 1e-8;
 const FEED_MARKET_KEYS = Object.freeze({ moneyline: 'ml', spread: 'spread', total: 'totals' });
@@ -478,7 +478,7 @@ export function buildPrimaryResearchPlan(report, sidecar, inventory, priorResear
       warnings: priorResearch.warnings, authority: 'HISTORICAL_CONTEXT_ONLY'},
     workflow: gameSelectionActive(report) ? [
       'Start with the current game forecast, matchup, personnel and available native fair; share the event research across its exact markets.',
-      'Use the current executable price to assess the game advantage. Preserve the exact signed Pinnacle comparison as context only; it cannot qualify or reject a selection or prioritize price-only research.',
+      'Use the current executable price to assess the game advantage. A Pinnacle-only feed has no independent comparison. For earlier multi-book reports preserve the signed comparison as context only; it cannot qualify or reject a selection or prioritize price-only research.',
       'Review eligible exact forecasts at 0.50 probability point for a zero-stake LEAN and 2.00 points for supported-fair BET with conservative-bound/Core/risk clearance. Explain real contrary evidence before rejecting a supported LEAN; no source vote or pick quota.',
       'Use a concrete source-led price WAIT for a smaller positive forecast gap. Keep a provisional label/recheck for a reviewed material assumption; genuine unfinished research remains incomplete. Do not invent confidence intervals or probabilities from score/point projections.',
       'Record current game-specific BET/LEAN/WAIT/PASS judgments and publish validated decisions with honest remaining work. Keep original observations, exact settlement, grading, risk and history controls.'

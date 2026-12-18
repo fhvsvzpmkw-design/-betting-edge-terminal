@@ -429,7 +429,7 @@
         const row=add(grid,'article','');
         add(row,'small',e.league.slug.slice(4).toUpperCase()+' · '+clock(Date.parse(e.date))+' PT');
         add(row,'div',e.away+' at '+e.home).style.fontWeight='700';
-        for(const book of ['FanDuel','DraftKings']){
+        for(const book of ['Pinnacle']){
           const m=e.bookmakers?.[book]?.find(x=>x.marketKey==='ml'),q=m?.odds?.[0],t=Date.parse(m?.observedAt);
           if(!(now-stamp<=4500000&&t<=stamp&&now-t<=4500000&&m.odds.length===1&&q&&!q.draw&&
             ['away','home'].every(k=>Number.isFinite(+q[k])&&+q[k]>1&&q.selectionKeys?.[k]===e.id+'|ml|'+k+'||')))continue;

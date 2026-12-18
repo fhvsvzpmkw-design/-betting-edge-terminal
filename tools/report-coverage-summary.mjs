@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {primaryAnalysisRequired, validateCoverageAudit, describeResearchCompletion} from './major-sport-market-coverage-gate.mjs';
 
-const BOOKS = ['Bet365', 'DraftKings', 'FanDuel'];
+const BOOKS = ['Bet365', 'DraftKings', 'FanDuel', 'Pinnacle'];
 function activeBooks(feed) {
   const books = [...new Set((feed?.bookmakers || []).filter(book => BOOKS.includes(book)))];
   return books.length ? books : ['Bet365', 'DraftKings'];

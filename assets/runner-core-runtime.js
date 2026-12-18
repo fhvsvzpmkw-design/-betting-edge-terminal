@@ -10,7 +10,7 @@ const OddsFormat=globalThis.VigScopeOddsFormat;
 const SelectionLabel=globalThis.BettingEdgeSelectionLabel;
 const CardSummary=globalThis.BettingEdgeCardSummary;
 const CardInsights=globalThis.BettingEdgeCardInsights;
-const BOOK_PRIORITY=['Bet365','FanDuel','DraftKings'];
+const BOOK_PRIORITY=['Pinnacle','Bet365','FanDuel','DraftKings'];
 function feedBooks(feed){return Array.isArray(feed?.bookmakers)?feed.bookmakers.filter(book=>BOOK_PRIORITY.includes(book)):BOOK_PRIORITY}
 const VIG_METER_CALIBRATION_ID='vigscope-meter-calibration-v1';
 const VIG_METER_TELEMETRY_CUTOVER='2026-09-02T08:43:00-07:00';
@@ -180,7 +180,7 @@ function hasFirstSameDayTelemetry(run){
     matches(t.movement,{eligibleSelections:Array.isArray(run.recs)?run.recs.length:0,identityEligibleSelections:0,comparableSelections:0,changedSelections:0,sameBookComparisons:0,averageMagnitude:0,breadth:0,weightedFavor:0,confidence:0,rawConfidence:0,state:'UNMEASURED'})&&
     matches(t.heat,{value:0,rawValue:0,confidence:0,rawConfidence:0,state:'UNMEASURED'})&&
     matches(t.pressure,{value:50,rawValue:50,confidence:0,rawConfidence:0,state:'UNMEASURED'})&&
-    ['BOUND_FEED_BET365_DRAFTKINGS','BOUND_FEED_DRAFTKINGS_FANDUEL'].some(source=>matches(t.agreement,{score:50,rawScore:50,confidence:0,rawConfidence:0,pairs:0,source,state:'UNMEASURED'}))
+    ['BOUND_FEED_BET365_DRAFTKINGS','BOUND_FEED_DRAFTKINGS_FANDUEL','BOUND_FEED_PINNACLE_ONLY'].some(source=>matches(t.agreement,{score:50,rawScore:50,confidence:0,rawConfidence:0,pairs:0,source,state:'UNMEASURED'}))
   )
 }
 function hasPublisherTelemetry(run){
@@ -207,7 +207,7 @@ function hasPrimaryMarketTelemetry(run){
   if(!(m&&m.eligibleSelections===sample.availableSelections&&m.identityEligibleSelections===sample.availableSelections&&count(m.comparableSelections)&&m.comparableSelections<=sample.availableSelections&&m.sameBookComparisons===m.comparableSelections&&m.reportComparisons===0&&m.snapshotComparisons===m.comparableSelections&&score(m.rawConfidence)&&validComparisons(m.comparisons)&&m.comparisons.length===m.comparableSelections))return false;
   if(!(p?.basis==='VERIFIED_BET_LEAN_WAIT_REFERENTS'&&['directionalSelections','comparableSelections','conflictingSelections','unverifiedReferences'].every(k=>count(p[k]))&&p.comparableSelections<=p.directionalSelections&&p.directionalSelections<=sample.availableSelections&&validComparisons(p.comparisons)&&p.comparisons.length===p.comparableSelections&&p.comparisons.every(c=>(run.recs||[]).some(r=>['BET','LEAN','WAIT'].includes(String(r.status||'').toUpperCase())&&r.book===c.book&&r.feed?.selectionKey===c.selectionKey))))return false;
   if(!p.comparableSelections&&(p.state!=='UNMEASURED'||p.rawConfidence!==0||p.rawValue!==50||!['NO_DIRECTIONAL_REFERENCE','CONFLICTING_DIRECTIONAL_REFERENCES','UNVERIFIED_DIRECTIONAL_REFERENCES','NO_EXACT_DIRECTIONAL_SAME_BOOK_BASELINE'].includes(p.reason)))return false;
-  if(!(['BOUND_PRIMARY_FEED_BET365_DRAFTKINGS','BOUND_PRIMARY_FEED_DRAFTKINGS_FANDUEL'].includes(a?.source)&&count(a.pairs)&&a.pairs<=sample.availableSelections&&Array.isArray(a.comparisons)&&a.comparisons.length===a.pairs&&new Set(a.comparisons.map(c=>c.selectionId)).size===a.pairs&&a.comparisons.every(c=>ids.has(c.selectionId))))return false;
+  if(!(['BOUND_PRIMARY_FEED_BET365_DRAFTKINGS','BOUND_PRIMARY_FEED_DRAFTKINGS_FANDUEL','BOUND_FEED_PINNACLE_ONLY'].includes(a?.source)&&count(a.pairs)&&a.pairs<=sample.availableSelections&&Array.isArray(a.comparisons)&&a.comparisons.length===a.pairs&&new Set(a.comparisons.map(c=>c.selectionId)).size===a.pairs&&a.comparisons.every(c=>ids.has(c.selectionId))))return false;
   if(![t.heat,p,a].every(r=>r&&score(r.rawConfidence)&&['MEASURED','PARTIAL','UNMEASURED'].includes(r.state))||!score(t.heat.rawValue)||!score(p.rawValue)||!score(a.rawScore))return false;
   const coverage=run.coverageSummary;
   return !coverage||(coverage.source?.feedBlobSha===s.feedBlobSha&&coverage.source?.feedGeneratedAt===s.feedGeneratedAt&&coverage.selections?.required===sample.requiredSelections&&coverage.selections?.available===sample.availableSelections&&coverage.selections?.unavailable===sample.unavailableSelections);
@@ -564,7 +564,7 @@ async function refreshAndReprice(statusEl,button){
     return
   }
   refreshBusy=true;button.disabled=true;button.textContent='UPDATING…';
-  statusEl.textContent='Fetching latest published FanDuel/DraftKings snapshot…';
+  statusEl.textContent='Fetching latest published Pinnacle snapshot…';
   try{
     const res=await fetch(FEED_URL+'?t='+Date.now(),{cache:'no-store'});
     if(!res.ok)throw new Error('Feed HTTP '+res.status);
@@ -1356,7 +1356,7 @@ function apply(run){
       const actions=el(d,'div','runnerRefreshActions');
       refreshBtn=el(d,'button','runnerRefreshBtn','↻ REPRICE NOW');
       actions.append(refreshBtn);
-      const feedLabel=run.comparison?`Current prices checked ${vancouverClock(run.comparison.feedGeneratedAt)}. The issued report, grades, fair values, stakes, reasoning, and report meters are unchanged.`:'Checks the latest published FanDuel/DraftKings snapshot as a comparison. This does not run an odds pull; the issued report remains unchanged.';
+      const feedLabel=run.comparison?`Current prices checked ${vancouverClock(run.comparison.feedGeneratedAt)}. The issued report, grades, fair values, stakes, reasoning, and report meters are unchanged.`:'Checks the latest published Pinnacle snapshot as a comparison. This does not run an odds pull; the issued report remains unchanged.';
       refreshStatus=el(d,'div','runnerRefreshStatus',feedLabel);
       refreshBtn.onclick=()=>refreshAndReprice(refreshStatus,refreshBtn);
       refresh.append(actions,refreshStatus)

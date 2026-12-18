@@ -1,5 +1,8 @@
 # Betting Edge — five-task operations
 
+**December 17, 2026 pricing amendment for all lanes.** This overrides earlier collection, fallback and line-shopping instructions. Use only Pinnacle via OddsPapi v4. No Odds-API.io calls, prior-provider feed reuse, external odds fallback or alternate books. Independent sports research continues. Require a matching single-book feed and observer for new intake. Respect the task-owned request, existing receipt, freshness, duplicate and budget guards. Report missing sports or markets as unavailable. Never use a second copy of Pinnacle as corroboration. Existing historical reports and grading retain their original prices.
+
+
 Status: OPERATIONAL
 Effective: November 15, 2026. Explicitly authorized by the user.
 Timezone: America/Vancouver; use actual timezone data, never fixed offsets.

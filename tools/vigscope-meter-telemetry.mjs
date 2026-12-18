@@ -14,9 +14,9 @@ import {
 
 export const VIG_METER_TELEMETRY_SCHEMA=1;
 export const VIG_METER_TELEMETRY_AUTHORITY='PUBLISHER_BOUND_FEED_V1';
-export const EXECUTION_BOOKS=Object.freeze(['Bet365','DraftKings','FanDuel']);
-function agreementBooks(feed){return feed?.bookmakers?.includes('FanDuel')?['DraftKings','FanDuel']:['Bet365','DraftKings'];}
-function agreementSource(feed,primary=false){return `BOUND_${primary?'PRIMARY_':''}FEED_${agreementBooks(feed)[0]==='DraftKings'?'DRAFTKINGS_FANDUEL':'BET365_DRAFTKINGS'}`;}
+export const EXECUTION_BOOKS=Object.freeze(['Bet365','DraftKings','FanDuel','Pinnacle']);
+function agreementBooks(feed){if(feed?.bookmakers?.includes('Pinnacle'))return ['Pinnacle'];return feed?.bookmakers?.includes('FanDuel')?['DraftKings','FanDuel']:['Bet365','DraftKings'];}
+function agreementSource(feed,primary=false){if(feed?.bookmakers?.includes('Pinnacle'))return 'BOUND_FEED_PINNACLE_ONLY';return `BOUND_${primary?'PRIMARY_':''}FEED_${agreementBooks(feed)[0]==='DraftKings'?'DRAFTKINGS_FANDUEL':'BET365_DRAFTKINGS'}`;}
 export const QUOTE_MAX_AGE_MINUTES=30;
 export const RESILIENT_METER_CUTOVER='2026-09-05T11:00:00-07:00';
 export const PRIMARY_MARKET_METER_CUTOVER='2026-09-06T00:00:00-07:00';

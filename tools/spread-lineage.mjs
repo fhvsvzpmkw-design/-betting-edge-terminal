@@ -10,7 +10,7 @@ import quoteObservation from '../assets/quote-observation.js';
 import { latestMarket } from './major-sport-market-coverage-gate.mjs';
 import { lineageApplies, auditPrimaryLineage } from './primary-lineage.mjs';
 
-const BOOKS = ['Bet365', 'DraftKings', 'FanDuel'];
+const BOOKS = ['Bet365', 'DraftKings', 'FanDuel', 'Pinnacle'];
 const FEED_MAX_AGE_MINUTES = 75;
 const QUOTE_MAX_AGE_MINUTES = 30;
 const PRIMARY_SCORE_EPSILON = 1e-8;

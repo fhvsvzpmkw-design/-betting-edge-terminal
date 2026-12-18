@@ -4,7 +4,7 @@ Approved October 28, 2026 and deployed before the November 1 free-quota reset. T
 
 ## Request allocation
 
-- Keep the five Main reports and their FanDuel/DraftKings collections.
+- Collect Pinnacle only via OddsPapi for the three active slots (2, 4, 5). Keep the conservative five-slot reserve calculation.
 - Limit automated OddsPapi spending to seven charged attempts per America/Vancouver day, including catalogue requests and HTTP failures. At most two attempts are additional tournament batches. An optional batch cannot consume the allowance reserved for later Main reports or the remaining month's five daily base calls.
 - Preserve five requests from the provider's actual monthly allowance. All external/manual account usage is reconciled from `/account`; it reduces the remaining allowance rather than creating another pool.
 - Seven routine requests per day means at most 210 in November's 30 days or 217 in a 31-day month. The remaining allowance covers deliberate recovery and reserve; manual calls still count toward the provider's total.
@@ -12,9 +12,8 @@ Approved October 28, 2026 and deployed before the November 1 free-quota reset. T
 
 ## Competition selection and truthful coverage
 
-Select upcoming primary events within 30 hours with fresh, active, two-sided game prices from the bound primary feed. Drop completed, stale, suspended, unpriced and unrelated categories. Preserve regular-season NFL's existing 384-hour Graham runway. NFL preseason's 192-hour retention remains available only when actual relevant preseason events select it; regular-season NFL no longer automatically requests preseason.
+The collector requests Pinnacle directly by seasonal tournament IDs, with up to five per batch. December uses NHL, NBA, NFL, NCAAF and boxing in one batch. Preserve the NFL research horizon for Graham. Primary prices cover upcoming full games through 30 hours. Only the Vancouver operating day enters the report. No prior feed, bookmaker fallback or separate benchmark call is required. Deferred and excluded competitions are recorded in diagnostics. A failed acquisition cannot refresh a previous snapshot. Keep the NHL settlement catalogue and ledger across runs.
 
-Pack at most five competition IDs per request. NHL and NBA are first in the main batch, followed by relevant football/baseball competitions. The second batch is optional under the daily and monthly budget. Requested, candidate and deferred competitions are listed separately. Successful acquisition of the requested subset may have `status:ok` with `acquisitionComplete:false` and `coverageStatus:PARTIAL_BUDGET`; this does not claim full-slate coverage. `report-inputs.mjs` exposes the deferrals and exact missing references. No deferred or cached price is relabelled as fresh. All existing benchmark identity, settlement, observation and publication validators continue to apply.
 
 ## Accounting and catalogue cache
 

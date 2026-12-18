@@ -85,7 +85,7 @@ function validate(rt,report,sidecar){
   check(p.pinnacleBenchmarkAuthority===AUTHORITY,'Pinnacle benchmark authority missing or invalid');
   check(p.pinnacleBenchmarkExecutionAuthority===false,'Pinnacle benchmark must remain non-executable');
   for(const [index,rec] of (report.recs||[]).entries()){
-    check(rec?.book!=='Pinnacle',`Recommendation ${index+1} cannot use Pinnacle as the executable book`);
+    if(rec?.book==='Pinnacle')check(p.pinnacleStatus==='ok','Pinnacle requires a bound source');
     if(rec?.pinnacleBenchmark!==undefined){
       const b=rec.pinnacleBenchmark;
       check(b&&typeof b==='object'&&!Array.isArray(b),`Recommendation ${index+1} pinnacleBenchmark must be an object`);
@@ -103,6 +103,12 @@ function validate(rt,report,sidecar){
     try{observer=loadBoundMarketObserver({provenance:{...p,pinnacleObserverPath:p.pinnacleObserverPath||rt.policy.observerPath}},rt.root);}
     catch(error){fail(`Pinnacle observer SHA mismatch: ${error.message}`);}
     check(officialObserverShape(observer),'Official Pinnacle observer authority/schema shape is invalid');
+    for(const rec of report.recs||[]){
+      if(observer.primaryBook==='Pinnacle'){
+        check(rec.book==='Pinnacle'&&observer.source==='OddsPapi v4'&&observer.requestedBookmaker==='pinnacle','Single-book source mismatch');
+        check(rec.pinnacleBenchmark?.state!==QUALIFIED&&rec.benchmarkComparison==null,'Cannot benchmark a price against itself');
+      }else check(rec.book!=='Pinnacle','Historical benchmark cannot supply a primary quote');
+    }
     const result=validateObserver(observer,{observerFreshnessMinutes:rt.policy.rules.observerFreshnessMinutes,quoteFreshnessMinutes:rt.policy.rules.quoteFreshnessMinutes,futureClockSkewToleranceMinutes:rt.policy.rules.futureClockSkewToleranceMinutes,asOf:snapshotReferenceAt(report,sidecar)});
     check(result.ok,`Pinnacle observer validation failed: ${result.errors.join('; ')}`);
   }else{
