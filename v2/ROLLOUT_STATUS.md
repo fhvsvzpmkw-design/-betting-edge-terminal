@@ -1,0 +1,5 @@
+# VigScope V2 rollout
+
+Stage 1 approved and passed scoped core regression acceptance on 2026-12-18. GitHub run 50364951987, job 155376496963, tested commit 05d0dd47feadffee665b0fb7bcdece20fae334b9: 11 tests, 11 passed, 0 failed. Actual saved Pinnacle snapshot d592f4cf3a031e6e647f55f7461372641be4fbbd: 20 eligible events, 120 contracts, zero unavailable primary markets. No defects identified by this suite; no claim of exhaustive correctness or live API collection verification. Core modules have no legacy controller imports. Production unchanged.
+
+Stage 2 game intelligence: awaiting explicit user approval. Subsequent stages: 3 handicapping/selection, 4 adaptive agents, 5 website integration, 6 production rehearsal, 7 cutover. Each requires explicit approval. Preserve five production tasks, historical data, terminal layout and Pinnacle-only policy. No autonomous monitor confirmed active; do not claim otherwise.
