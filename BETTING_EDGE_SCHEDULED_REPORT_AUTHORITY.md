@@ -7,6 +7,8 @@
 **Branch:** main
 **Effective from:** 2026-11-13T02:15:00Z (November 12, 19:15 Vancouver)
 
+**V2 routing amendment, December 18, 2026.** Use v2/dispatch.mjs for all five active tasks and equivalent manual runs. Follow v2/OPERATIONS.md for the applicable lane. Graham remains isolated and uses only the dispatch mapping and independent Graham instructions. V2 supplies VigScope research and initial selection review. Existing ownership, evidence, pricing, staking, checkpoint, issuance, history and delivery controls remain in force. This supersedes prior engine routing only.
+
 This is the single operating path for the three active Main tasks. The user authorized this redesign to reduce usage, preserve card visuals, and answer: what is worth betting on tonight, at an available price, why, and what could change the decision?
 
 The previous accumulated authority is retained in archive/authorities/BETTING_EDGE_SCHEDULED_REPORT_AUTHORITY.2026-11-07.md for historical replay only. Do not load it for routine forward runs. This edition supersedes exhaustive source-catalogue review, slot-based broad research, routine research teams and dated recovery handoffs. It preserves the current analytical routes and the existing executable validators. Resolve schema details in the relevant guide only when authoring that route; do not reload every guide, research catalogue or historical review for every game.

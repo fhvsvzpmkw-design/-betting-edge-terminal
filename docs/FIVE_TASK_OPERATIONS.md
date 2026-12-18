@@ -1,5 +1,7 @@
 # Betting Edge — five-task operations
 
+**V2 routing amendment, December 18, 2026.** Use v2/dispatch.mjs for all five active tasks and equivalent manual runs. Follow v2/OPERATIONS.md for the applicable lane. Graham remains isolated and uses only the dispatch mapping and independent Graham instructions. V2 supplies VigScope research and initial selection review. Existing ownership, evidence, pricing, staking, checkpoint, issuance, history and delivery controls remain in force. This supersedes prior engine routing only.
+
 **December 17, 2026 pricing amendment for all lanes.** This overrides earlier collection, fallback and line-shopping instructions. Use only Pinnacle via OddsPapi v4. No Odds-API.io calls, prior-provider feed reuse, external odds fallback or alternate books. Independent sports research continues. Require a matching single-book feed and observer for new intake. Respect the task-owned request, existing receipt, freshness, duplicate and budget guards. Report missing sports or markets as unavailable. Never use a second copy of Pinnacle as corroboration. Existing historical reports and grading retain their original prices.
 
 
