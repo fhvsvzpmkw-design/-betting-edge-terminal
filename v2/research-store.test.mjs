@@ -29,3 +29,9 @@ test('live facts collected after start are accepted at completion',async()=>{
  assert.equal(result.plan[0].complete,true);
  assert.equal(result.plan[0].facts.length,3);
 });
+
+test('unconfirmed personnel is rechecked while other facts are reused',async()=>{
+ const first=await refreshResearch(board,[],async p=>p.missing.map(k=>({...fact(k),confirmed:k!=='personnel'})),{now});
+ const second=await refreshResearch(board,first.records,async p=>{assert.deepEqual(p.missing,['personnel']);return [fact('personnel')];},{now});
+ assert.equal(second.errors.length,0);assert.equal(second.plan[0].facts.length,3);assert.equal(second.plan[0].facts.find(f=>f.kind==='personnel').confirmed,true);
+});
