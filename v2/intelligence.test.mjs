@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {researchPlan,researchReviews} from './intelligence.mjs';
+const now=new Date('2026-12-18T19:00:00Z'),options={now};
+const game={id:'e',home:'Home',away:'Away',start:'2026-12-19T02:00:00Z',league:'NHL',contracts:[{key:'a'},{key:'b'}]};
+const board={games:[game]};
+const facts=['form','matchup','personnel','homeGoalie','awayGoalie'].map(kind=>({kind,finding:'Fixture only',url:'https://example.com',checkedAt:now.toISOString(),confirmed:true}));
+const record={eventId:'e',home:game.home,away:game.away,start:game.start,facts,forecasts:[{selectionKey:'a'},{selectionKey:'b'}]};
+test('shared facts feed both contract reviews',()=>{const r=researchReviews(board,[record],options);assert.equal(r.plan.length,1);assert.equal(r.reviews.length,2);assert.ok(r.reviews.every(x=>x.sources.length===5&&x.personnelConfirmed));});
+test('expired facts require refresh',()=>{const r=researchPlan(board,[record],{now:new Date(+now+76*60000)});assert.equal(r[0].missing.length,5);});
+test('wrong event identity never reused',()=>{assert.equal(researchPlan(board,[{...record,away:'Wrong'}],options)[0].complete,false);});
+test('missing goalie prevents completed research',()=>{assert.equal(researchReviews(board,[{...record,facts:facts.slice(0,4)}],options).reviews.length,0);});
+test('unconfirmed goalie does not clear personnel',()=>{const r=researchReviews(board,[{...record,facts:facts.map(f=>f.kind==='awayGoalie'?{...f,confirmed:false}:f)}],options);assert.equal(r.reviews[0].personnelConfirmed,false);});
+test('duplicate event records rejected',()=>assert.throws(()=>researchPlan(board,[record,record],options)));
