@@ -56,7 +56,9 @@ for(const token of [
   '0.50+0.50*Math.sqrt(agreementConfidence/100)',
   '50+50*Math.tanh(fav/0.028)',
   "label:agreementConfidence?agreementLabel(agreementScore):'UNMEASURED'",
-  'evidenceQuality:agreementQuality',
+  "agreement?.source==='FORECAST_FAMILIES_V1'?agreement.rawConfidence:agreement?.confidence??0",
+  "forecast:agreement.source==='FORECAST_FAMILIES_V1'",
+  "evidenceQuality:agreement.source==='FORECAST_FAMILIES_V1'?null:agreementQuality",
   'const h=r.heat.rawValue??r.heat.value,p=r.pressure.rawValue??r.pressure.value,a=r.agreement.rawValue??r.agreement.value;',
   "const agreement=agreementConfidence>0?(a<VIG_AGREEMENT_HIGH_MIN?'LOW':'HIGH'):'LOW';"
 ]) assert.ok(RUNTIME.includes(token),`runtime missing production token: ${token}`);
