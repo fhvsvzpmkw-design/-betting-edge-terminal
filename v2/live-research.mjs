@@ -1,3 +1,4 @@
+import {readiness} from './readiness.mjs';
 import {walkForward} from './validation.mjs';
 import {researchReviews} from './intelligence.mjs';
 import {evaluate} from './decisions.mjs';
@@ -25,6 +26,9 @@ saveRecords(cachePath,result.records);
 const {plan,reviews}=researchReviews(board,result.records,{now:end});
 const validated=new Set(reviews.filter(r=>r.independentForecastConfirmed===true).map(r=>r.selectionKey));
 const coverage=plan.map(p=>({
+ personnelObserved:p.facts.some(f=>f.kind==='personnel'&&(f.confirmed===true||f.url.startsWith('https://www.rotowire.com/')))||
+   (board.games.find(g=>g.id===p.eventId).league==='NHL'&&p.facts.some(f=>f.kind==='personnel')),
+ goalieCoverage:board.games.find(g=>g.id===p.eventId).league!=='NHL'||['homeGoalie','awayGoalie'].every(k=>p.facts.some(f=>f.kind===k)),
  validatedSides:board.games.find(g=>g.id===p.eventId).contracts.filter(c=>validated.has(c.key)).length,
  benchmarkSides:p.benchmarks.length,
  eventId:p.eventId,home:p.home,away:p.away,missing:p.missing,
@@ -40,12 +44,12 @@ try{
 }catch(e){
  if(e.message!=='Invalid snapshot age')throw e;
 }
-const ready=coverage.filter(p=>rehearsal&&p.validatedSides===6&&!p.missing.length&&!p.unconfirmed.length&&p.forecasts===2).length;
+const audit=readiness(coverage,errors,rehearsal);
 const snapshotAgeMinutes=Math.round((+end-Date.parse(feed.generatedAt))/60000);
-const summary={rehearsal,walkForward:walkForward(board,result.records),benchmarkSides:coverage.reduce((n,p)=>n+p.benchmarkSides,0),games:coverage.length,ready,snapshotAgeMinutes,
+const summary={rehearsal,walkForward:walkForward(board,result.records),benchmarkSides:coverage.reduce((n,p)=>n+p.benchmarkSides,0),games:coverage.length,audit,snapshotAgeMinutes,
  pairedMoneylines:coverage.filter(p=>p.forecasts===2).length,
  confirmedGoalies:coverage.flatMap(p=>p.goalies).filter(x=>x.endsWith('(confirmed)')).length,
  nbaLineups:plan.filter(p=>p.facts.some(f=>f.url.startsWith('https://www.rotowire.com/'))).length,
  personnelPending:coverage.filter(p=>p.unconfirmed.includes('personnel')||p.missing.includes('personnel')).length};
 console.log(JSON.stringify({...summary,coverage,errors,observations:observations.length,publicationState:'RESEARCH_ONLY',feedGeneratedAt:feed.generatedAt},null,2));
-if(!rehearsal||rehearsal.PENDING_REVIEW||!coverage.length||ready!==coverage.length||errors.length)process.exitCode=1;
+if(!audit.accepted)process.exitCode=1;
