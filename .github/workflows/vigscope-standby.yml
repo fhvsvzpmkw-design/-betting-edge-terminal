@@ -1,6 +1,8 @@
 name: VigScope early standby
 on:
   schedule:
+    - cron: '2 11 * * *'
+    - cron: '32 14 * * *'
     - cron: '2 13 * * *'
     - cron: '17 20 * * *'
     - cron: '17 23 * * *'
@@ -27,13 +29,15 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             # An explicit dated maintenance commit can arm a missed standby.
             # Ordinary workflow edits never request collection.
-            if [[ ! "$MESSAGE" =~ ^Arm\ standby\ ([0-9]{4}-[0-9]{2}-[0-9]{2})T(15:00|22:15|01:15)Z$ ]]; then
+            if [[ ! "$MESSAGE" =~ ^Arm\ standby\ ([0-9]{4}-[0-9]{2}-[0-9]{2})T(13:00|15:00|16:30|22:15|01:15)Z$ ]]; then
               echo "Dry run only"
               exit 0
             fi
             start=$(date -u -d "${BASH_REMATCH[1]} ${BASH_REMATCH[2]}" +%s)
           else
             case "$SCHEDULE" in
+              '2 11 * * *') target=13:00 ;;
+              '32 14 * * *') target=16:30 ;;
               '2 13 * * *') target=15:00 ;;
               '17 20 * * *') target=22:15 ;;
               '17 23 * * *') target=01:15 ;;
