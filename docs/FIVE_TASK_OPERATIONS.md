@@ -7,6 +7,10 @@ Status: OPERATIONAL
 Effective: November 15, 2026. Explicitly authorized by the user.
 Timezone: America/Vancouver; use actual timezone data, never fixed offsets.
 
+## Production-first stabilization (December 18)
+
+All five physical tasks and their existing schedules remain enabled. Prioritize the assigned customer-facing deliverable over optional engineering, agent orchestration, new diagnostics or redesign. Use the last verified successful implementation as a regression reference, retaining the December 17 Pinnacle-only policy, current safety and publication contracts, historical records and terminal visuals. Do not blindly revert old provider integrations. For VigScope, review each eligible game once, reuse verified game facts across its contracts and subsequent slots when applicable, and record individual decisions. Use the existing batch review path where supported; reserve specialist research for consequential gaps. A pending review is not a completed analysis and renaming blocked records is not recovery. Publish supported reviewed decisions promptly through the canonical publisher; report incomplete coverage honestly, without forced picks or invented evidence. Verify the exact slot and public readback. For Graham and Results & Specialty Desks, finish their independent existing deliverables first. If a regression prevents delivery, isolate the first failing step against a known-good run, make the smallest supported correction within writer authority, test and verify it; do not introduce new layers or schedules. Defer nonessential engineering until production is verified. Report actual completion counts and unresolved blockers.
+
 ## Check for missed runs across all five tasks
 
 At the first safe point in each execution, after any time-sensitive startup request and before optional work or a quiet exit, check for missed production in the preceding 24 hours. This is a read-only check across tasks. Keep each writer in its assigned lane.
