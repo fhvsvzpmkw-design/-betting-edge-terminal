@@ -11,6 +11,18 @@ export function run({feed,reviews=[],records=[],now=new Date(),policy={}}){
  const combined=[...reviews,...intelligence.reviews];
  const applicable=combined.filter(r=>keys.has(r.selectionKey));
  const report=evaluate(board,applicable,{...policy,now});
+ for(const game of report.games){
+   const evidence=intelligence.plan.find(p=>p.eventId===game.id);
+   for(const c of game.contracts){
+     const context=evidence.projections?.find(row=>row.selectionKey===c.key);
+     if(context)c.projection=context;
+     if(c.status==='PENDING_REVIEW'&&c.reason==='Missing exact contract review'){
+       if(evidence.missing.length)c.reason='Missing research: '+evidence.missing.join(', ');
+       else if(context)c.reason='Score projection only. Need exact-line probability and settlement.';
+       else if(evidence.benchmarks.length)c.reason='Historical estimate only. Need validated forecast.';
+     }
+   }
+ }
  const work=report.games.map(g=>({eventId:g.id,home:g.home,away:g.away,start:g.start,
    pending:g.contracts.filter(c=>c.status==='PENDING_REVIEW').map(c=>({selectionKey:c.key,market:c.market,side:c.side,line:c.line,american:c.american,reason:c.reason}))})).filter(g=>g.pending.length);
  return {...report,intelligence:intelligence.plan,work,complete:report.games.length>0&&work.length===0&&report.games.every(g=>!g.unavailable.length),publicationState:'UNISSUED',ignoredReviews:combined.length-applicable.length};

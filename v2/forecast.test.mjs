@@ -50,3 +50,18 @@ test('NHL personnel requires two full pregame rosters with named players and des
  box.playerByGameStats.awayTeam.forwards.pop();
  assert.deepEqual(await collect(),[]);
 });
+
+import {projectionContext} from './forecast.mjs';
+test('signed projection differences follow the chosen side, with no decision authority',()=>{
+ const selected=board.games.find(g=>g.league==='NBA'&&projectionContext(g,capture.records).length===4);
+ assert.ok(selected);
+ const context=projectionContext(selected,capture.records);
+ for(const market of ['spread','totals']){
+   const [a,b]=selected.contracts.filter(c=>c.market===market).map(c=>context.find(r=>r.selectionKey===c.key));
+   assert.ok(Math.abs(a.difference+b.difference)<1e-8);
+   assert.equal(a.decisionAuthority,false);
+   assert.equal(a.probability,undefined);
+ }
+ assert.deepEqual(projectionContext(selected,capture.records.map(r=>({...r,period:'FIRST_HALF'}))),[]);
+ assert.deepEqual(projectionContext(selected,[...capture.records,...capture.records]),[]);
+});

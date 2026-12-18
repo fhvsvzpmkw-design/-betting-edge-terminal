@@ -17,3 +17,13 @@ User authorizes continuation and resolution of all remaining stages without sepa
 ## December 18 follow-up
 
 Branch audit 50391066594 matched 38 full-game moneyline sides to 19 upcoming games. All 14 goalie listings were found, six confirmed. All 19 personnel checks remained open. The audit failed readiness as intended. No price or decision was issued. Source observations remain informational. Only matching paired ESPN NBA and MoneyPuck NHL probabilities inform provisional reviews. Neither provider clears the independent forecast requirement. No probability is inferred from a score projection. Current spreads, totals, independent validation, full personnel clearance and a fresh-price rehearsal remain outstanding. Daily Faceoff is checked once per NHL date, with official game data preferred. Keep the production branch and five schedules unchanged.
+
+## December 18 fresh-price rehearsal
+
+The consolidated authorization above supersedes earlier approval checkpoints. Keep production on its existing path until the acceptance criteria are actually met.
+
+Run 50393975499, attempt 2 used the 14:36 Vancouver Pinnacle snapshot from main commit 4d50d9c295b239a9ce23284d138f1022ab7236e7. All 19 upcoming games and 114 contracts had prices. All 38 moneyline sides were evaluated (16 WAIT, 22 PASS). The other 76 contracts lacked validated probability reviews. All 19 games had unconfirmed personnel. No wager or report was issued. The 114 pregame rows were saved in artifact 17269956707 for later scoring.
+
+The current collector can populate the paired ESPN/MoneyPuck moneylines. Neither establishes an independently validated fair. Bet Better projections supply point and goal context only. The venue benchmark is research-only. A later price refresh or confirmed lineups alone cannot complete acceptance. A validated model or eligible probability source per exact market plus proper settlement is still needed. Do not infer a cover probability from a projected score or relabel unfinished reviews.
+
+Stage 3 now separates return from probability gap and checks conservative endpoints, approved stakes and exposure. It has no live stake authorization input wired into the audit. The branch includes prospective result scoring, but no automated promotion, live rollout or production switch.

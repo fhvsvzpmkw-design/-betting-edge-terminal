@@ -51,7 +51,7 @@ try{
      return [m,{available:sides.length,reviewed:sides.filter(c=>c.status!=='PENDING_REVIEW').length,
        pending:pending.filter(c=>c.market===m).length}];
    }));
-   trace={available:contracts.length,unavailable:2*unavailable.length,pending:pending.length,
+   trace={available:contracts.length,unavailable:2*unavailable.length,pending:pending.length,projectionSides:contracts.filter(c=>c.projection).length,
      reviewed:contracts.length-pending.length,byMarket,totalRiskCents:report.totalRiskCents,
      state:report.publicationState};
    if(trace.available+trace.unavailable!==coverage.length*6||pending.length!==rehearsal.PENDING_REVIEW||

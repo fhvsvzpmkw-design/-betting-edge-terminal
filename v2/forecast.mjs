@@ -23,3 +23,28 @@ export function moneyline(game, rows) {
      finding:rationale,evidenceRef:row.evidenceRef}};
  });
 }
+
+// Native point/goal comparisons only. These do not estimate win or push odds.
+export function projectionContext(game,rows){
+ if(!['NBA','NHL'].includes(game.league))return [];
+ const url='https://betbetter.world/predicted-scores/'+game.league.toLowerCase();
+ const candidates=rows.filter(r=>r.eventId===game.id&&r.sourceId==='bet_better'&&
+   r.modelFamily==='BET_BETTER'&&r.kind==='SCORE_CONTEXT'&&r.period==='FULL_GAME'&&
+   r.url===url&&r.evidenceRef&&r.line===null);
+ return game.contracts.flatMap(c=>{
+   if(!['spread','totals'].includes(c.market)||!Number.isFinite(c.line))return [];
+   const total=c.market==='totals';
+   const detail=total?'full_game_primary_total':game.league==='NHL'?'full_game_primary_puck_line':'full_game_primary_spread';
+   const matches=candidates.filter(r=>r.marketDetail===detail&&r.side===(total?'over':'home'));
+   if(matches.length!==1)return [];
+   const r=matches[0],n=total?r.projection?.total:r.projection?.homeSpread;
+   if(!Number.isFinite(n)||(total&&n<=0))return [];
+   const projectedLine=c.side==='away'?-n:n;
+   const difference=total?(n-c.line)*(c.side==='over'?1:-1):c.line-projectedLine;
+   return [{selectionKey:c.key,line:c.line,projectedLine,difference:Number(difference.toFixed(4)),
+     units:game.league==='NHL'?'goals':'points',observedAt:r.observedAt,url:r.url,
+     evidenceRef:r.evidenceRef,attribution:r.attribution,licence:r.licence,
+     interpretation:'Positive difference favors this side before price. Cover and refund probabilities unavailable.',
+     decisionAuthority:false}];
+ });
+}

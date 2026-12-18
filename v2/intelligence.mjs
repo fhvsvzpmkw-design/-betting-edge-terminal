@@ -1,5 +1,5 @@
 import {benchmark} from './results.mjs';
-import {moneyline} from './forecast.mjs';
+import {moneyline,projectionContext} from './forecast.mjs';
 import {sourceObservations} from './source-adapter.mjs';
 // Event-level research cache. No network or agent runtime dependency.
 const timestamp=v=>Date.parse(v);
@@ -23,10 +23,13 @@ export function researchReviews(board,records,options={}){
  const plan=researchPlan(board,records,options),byId=new Map(records.map(r=>[r.eventId,r]));
  const reviews=[];
  for(const p of plan){
-  if(!p.complete)continue;
+
   const game=board.games.find(g=>g.id===p.eventId);
   const r=byId.get(p.eventId);
+  if(!r||r.home!==p.home||r.away!==p.away||r.start!==p.start)continue;
   const rows=sourceObservations({games:[game]},{schema:1,records:r.observations??[]},options);
+  p.projections=projectionContext(game,rows);
+  if(!p.complete)continue;
   const manual=r.forecasts??[];
   const generated=moneyline(game,rows).filter(f=>!manual.some(m=>m.selectionKey===f.selectionKey));
   for(const f of [...manual,...generated]){

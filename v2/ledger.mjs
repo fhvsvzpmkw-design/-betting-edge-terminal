@@ -14,7 +14,7 @@ export function freezeResearch(report,path){
        priceDecimal:c.decimal,observedAt:c.observedAt,status:c.status,reason:c.reason,
        forecast:c.probability==null?null:{probability:c.probability,pushProbability:c.pushProbability,
          basis:c.probabilityBasis,checkedAt:c.checkedAt,sources:c.sources.filter(s=>s.evidenceRef)},
-       benchmark:benchmark??null});
+       projection:c.projection??null,benchmark:benchmark??null});
    }
  }
  if(!rows.length||new Set(rows.map(r=>r.selectionKey)).size!==rows.length)throw Error('Invalid inventory');
