@@ -22,3 +22,10 @@ test('collection failure remains incomplete and recoverable',async()=>{
  const next=await refreshResearch(board,first.records,async p=>p.missing.map(fact),{now});
  assert.equal(next.plan[0].complete,true);
 });
+
+test('live facts collected after start are accepted at completion',async()=>{
+ let current=now;
+ const result=await refreshResearch(board,[],async p=>{current=new Date(+now+1000);return p.missing.map(k=>({...fact(k),checkedAt:current.toISOString()}));},{now,clock:()=>current});
+ assert.equal(result.plan[0].complete,true);
+ assert.equal(result.plan[0].facts.length,3);
+});
