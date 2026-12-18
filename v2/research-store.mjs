@@ -26,7 +26,7 @@ export async function refreshResearch(board,previous,collect,{now=new Date(),max
    }catch(e){errors.push({eventId:p.eventId,reason:String(e.message??e)});}
   }
   const old=previous.find(r=>r.eventId===p.eventId&&r.home===p.home&&r.away===p.away&&r.start===p.start);
-  records.push({eventId:p.eventId,home:p.home,away:p.away,start:p.start,facts,forecasts:old?.forecasts??[]});
+  records.push({eventId:p.eventId,home:p.home,away:p.away,start:p.start,facts,history:old?.history,forecasts:old?.forecasts??[]});
  }
  return {records,errors,plan:researchPlan(board,records,{now:clock(),maxAgeMinutes})};
 }

@@ -1,3 +1,4 @@
+import {benchmark} from './results.mjs';
 import {moneyline} from './forecast.mjs';
 import {sourceObservations} from './source-adapter.mjs';
 // Event-level research cache. No network or agent runtime dependency.
@@ -15,7 +16,7 @@ export function researchPlan(board,records=[],{now=new Date(),maxAgeMinutes=75}=
   const facts=matched&&Array.isArray(r.facts)?r.facts.filter(f=>typeof f.finding==='string'&&f.finding.trim()&&typeof f.url==='string'&&/^https:\/\//.test(f.url)&&validTime(f.checkedAt,now)&&(+now-timestamp(f.checkedAt))/60000<=maxAgeMinutes):[];
   const required=['form','matchup','personnel',...(g.league==='NHL'?['homeGoalie','awayGoalie']:[])];
   const missing=required.filter(k=>!facts.some(f=>f.kind===k));
-  return {eventId:g.id,home:g.home,away:g.away,start:g.start,facts,missing,complete:missing.length===0};
+  return {benchmarks:matched?benchmark(g,r.history,now):[],eventId:g.id,home:g.home,away:g.away,start:g.start,facts,missing,complete:missing.length===0};
  });
 }
 export function researchReviews(board,records,options={}){
