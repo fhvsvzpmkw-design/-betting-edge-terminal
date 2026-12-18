@@ -19,6 +19,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /run-history.json
+            /data/main-schedule.json
             /data/odds-pull-receipts/
       - name: Check delivery independently of report sessions
         env:
@@ -32,7 +33,8 @@ jobs:
           const file='data/odds-pull-receipts/'+date+'.json';
           const receipts=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)).slots:{};
           const {runs}=JSON.parse(fs.readFileSync('run-history.json'));
-          for(const [id,slot,time] of [[2,'main','08:00'],[4,'evening','15:15'],[5,'late','18:15']]){
+          const {slots}=JSON.parse(fs.readFileSync('data/main-schedule.json'));
+          for(const {canonicalSlot:id,slot,reportTime:time} of slots){
             const issue=runs.some(r=>r.date===date&&r.slot===slot);
             const collected=Boolean(receipts[id]?.feedBlobSha);
             const status=date+' '+time+' Vancouver | receipt '+collected+' | issued '+issue;

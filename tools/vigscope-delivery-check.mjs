@@ -14,3 +14,28 @@ export function needsBuild({head, main, last}) {
   return !!head && head === main && !!last?.commit && last.commit !== main &&
     ['built','errored'].includes(last.status);
 }
+
+/** Scheduled delivery checks are bound to their triggering UTC cron, not
+ * whichever Vancouver lane happens to be newest by the time a runner starts. */
+export function deliveryCheckOccurrence(cron, now) {
+  const clocks = {
+    '51 13 * * *': ['13:51', '06:00'],
+    '51 15 * * *': ['15:51', '08:00'],
+    '21 17 * * *': ['17:21', '09:30'],
+    '6 23 * * *': ['23:06', '15:15'],
+    '6 2 * * *': ['02:06', '18:15']
+  };
+  assert(Object.hasOwn(clocks, cron), 'Unknown VigScope delivery schedule');
+  const [utc, reportTime] = clocks[cron];
+  const today = now.toISOString().slice(0, 10);
+  const target = Date.parse(today + 'T' + utc + ':00Z');
+  const scheduledCheckAt = new Date(target > now.getTime() ? target - 86400000 : target);
+  assert(now - scheduledCheckAt <= 12 * 3600000, 'Scheduled delivery check started more than 12 hours late');
+  return {reportTime, scheduledCheckAt};
+}
+
+export function verifyScheduledReport(index, expected) {
+  assert(expected?.id && expected?.path && expected?.researchFitPath, 'Missing expected issue identity');
+  assert.deepEqual(index?.runs?.find(row => row.id === expected.id), expected, 'Scheduled issue differs on public site');
+  return expected;
+}

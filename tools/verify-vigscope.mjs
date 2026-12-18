@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import {verifySelectedReport,needsBuild} from './vigscope-delivery-check.mjs';
+import {verifySelectedReport,needsBuild,deliveryCheckOccurrence,verifyScheduledReport} from './vigscope-delivery-check.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {plannedMainPulse} from './main-schedule.mjs';
@@ -9,9 +9,11 @@ import {validateStagedBundle,blobSha} from './extract-staged-report.mjs';
 const read=path=>JSON.parse(fs.readFileSync(path));
 const api=(...args)=>execFileSync('gh',['api',...args],{encoding:'utf8'});
 const now=new Date();
-const lane=['18:15','15:15','08:00'].map(reportTime=>plannedMainPulse({reportTime,now}))
-  .find(p=>now-Date.parse(p.scheduledAt)>=600000);
+const occurrence=process.env.GITHUB_EVENT_NAME==='schedule'
+  ?deliveryCheckOccurrence(process.env.VIGSCOPE_CHECK_CRON,now):null;
+const lane=occurrence?plannedMainPulse({reportTime:occurrence.reportTime,now:occurrence.scheduledCheckAt}):null;
 const history=read('run-history.json').runs;
+const scheduledIssue=lane?history.findLast(r=>r.date===lane.operatingDate&&r.slot===lane.slot):null;
 const feed=fs.readFileSync('data/live-odds.json');
 const sha=blobSha(feed);
 async function remote(path){
@@ -24,11 +26,15 @@ async function verify(){
   const index=JSON.parse(await remote('run-history.json'));
   const latest=history.at(-1);
   const row=verifySelectedReport(index,latest);
-  for(const path of [row.path,row.researchFitPath,'data/live-odds.json','assets/report-dashboard-vigscope.js']){
+  const exact=scheduledIssue?verifyScheduledReport(index,scheduledIssue):null;
+  const files=new Set([row.path,row.researchFitPath,'data/live-odds.json','assets/report-dashboard-vigscope.js']);
+  if(exact){files.add(exact.path);files.add(exact.researchFitPath);}
+  for(const path of files){
     assert.equal(blobSha(await remote(path)),blobSha(fs.readFileSync(path)),path+' differs on public site');
     console.log('Verified public bytes',path);
   }
   console.log('Latest verified issue',latest.id);
+  if(exact)console.log('Verified scheduled issue',exact.id);
 }
 function retryPublisher(){
   const path='data/history/staging/report-bundle.json';
@@ -53,9 +59,9 @@ function retryPublisher(){
   api('-X','POST',base+'/actions/runs/'+run.id+'/rerun-failed-jobs');
   console.log('Requested one exact publisher retry',run.id);
 }
-if(lane && process.env.GITHUB_EVENT_NAME==='schedule'){
-  const issued=history.some(r=>r.date===lane.operatingDate&&r.slot===lane.slot);
-  if(!issued){
+if(lane){
+  console.log('Checking scheduled issue',lane.operatingDate,lane.slot,occurrence.scheduledCheckAt.toISOString());
+  if(!scheduledIssue){
     console.error('::error::No issued report for '+lane.operatingDate+' '+lane.slot);
     process.exitCode=1;
     retryPublisher();
