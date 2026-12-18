@@ -15,12 +15,14 @@ export async function refreshResearch(board,previous,collect,{now=new Date(),max
  const records=[],errors=[];
  for(const p of plan){
   let facts=p.facts;
-  if(p.missing.length){
+  const requested=[...new Set([...p.missing,...p.facts.filter(f=>['personnel','homeGoalie','awayGoalie'].includes(f.kind)&&f.confirmed!==true).map(f=>f.kind)])];
+  if(requested.length){
    try{
-    const incoming=await collect({eventId:p.eventId,league:board.games.find(g=>g.id===p.eventId).league,home:p.home,away:p.away,start:p.start,missing:p.missing});
+    const incoming=await collect({eventId:p.eventId,league:board.games.find(g=>g.id===p.eventId).league,home:p.home,away:p.away,start:p.start,missing:requested});
     if(!Array.isArray(incoming))throw Error('Collector must return facts');
     const checked=researchPlan({games:board.games.filter(g=>g.id===p.eventId)},[{eventId:p.eventId,home:p.home,away:p.away,start:p.start,facts:incoming}],{now:clock(),maxAgeMinutes})[0];
-    facts=[...facts,...checked.facts.filter(f=>p.missing.includes(f.kind))];
+    const accepted=checked.facts.filter(f=>requested.includes(f.kind));
+    facts=[...facts.filter(f=>!accepted.some(a=>a.kind===f.kind&&a.url===f.url&&Date.parse(a.checkedAt)>=Date.parse(f.checkedAt))),...accepted];
    }catch(e){errors.push({eventId:p.eventId,reason:String(e.message??e)});}
   }
   const old=previous.find(r=>r.eventId===p.eventId&&r.home===p.home&&r.away===p.away&&r.start===p.start);
