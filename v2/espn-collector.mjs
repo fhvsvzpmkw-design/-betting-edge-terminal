@@ -16,7 +16,14 @@ export function espnCollector({fetcher=fetch,clock=()=>new Date()}={}){
  if(teams.every(t=>t.records.length))add('matchup',teams.map(t=>t.name+': '+t.records.join(', ')).join('; '));
  const last=s.lastFiveGames;
  if(Array.isArray(last)&&last.length===2&&last.every(t=>Array.isArray(t.events)&&t.events.length))add('form',JSON.stringify(last.map(t=>({team:t.team?.displayName,results:t.events.map(e=>({result:e.gameResult,score:e.score,opponent:e.opponent?.displayName}))}))));
- if(Array.isArray(s.injuries)&&s.injuries.length===2&&s.injuries.every(t=>Array.isArray(t.injuries)))add('personnel',JSON.stringify(s.injuries.map(t=>({team:t.team?.displayName,injuries:t.injuries.map(i=>({name:i.athlete?.displayName,status:i.status}))}))));
+ const starters=['home','away'].map(side=>{
+   const team=s.boxscore?.players?.find(t=>norm(t.team?.displayName)===norm(p[side]));
+   const names=team?.statistics?.[0]?.athletes?.filter(a=>a.starter===true).map(a=>a.athlete?.displayName).filter(Boolean)??[];
+   return [...new Set(names)];
+ });
+ if(['NBA','WNBA'].includes(p.league)&&starters.every(a=>a.length===5)&&s.header?.competitions?.[0]?.status?.type?.state==='pre')
+   add('personnel',p.home+' starters: '+starters[0].join(', ')+'; '+p.away+' starters: '+starters[1].join(', '),true);
+ else if(Array.isArray(s.injuries)&&s.injuries.length===2&&s.injuries.every(t=>Array.isArray(t.injuries)))add('personnel',JSON.stringify(s.injuries.map(t=>({team:t.team?.displayName,injuries:t.injuries.map(i=>({name:i.athlete?.displayName,status:i.status}))}))));
  // Injury lists do not establish confirmed lineups or starting goalies.
  return facts;
  };

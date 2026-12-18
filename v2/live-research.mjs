@@ -1,17 +1,29 @@
 import {readFileSync} from 'node:fs';
 import {intake} from './intake.mjs';
 import {loadRecords,saveRecords,refreshResearch} from './research-store.mjs';
-import {espnCollector} from './espn-collector.mjs';
+import {liveCollector,combineRows} from './collect.mjs';
+import {moneyline} from './forecast.mjs';
 import {sourceObservations} from './source-adapter.mjs';
 const [feedPath,cachePath,capturePath]=process.argv.slice(2);
 if(!feedPath||!cachePath)throw Error('Usage: node v2/live-research.mjs FEED CACHE [CAPTURE]');
 const read=p=>JSON.parse(readFileSync(p,'utf8')),feed=read(feedPath),now=new Date();
 const historical=intake(feed,{now:new Date(feed.generatedAt)});
 const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver'}).format(t);
-const board={games:historical.games.filter(g=>Date.parse(g.start)>+now&&day(new Date(g.start))===day(now)).map(g=>({...g,contracts:[]}))};
-const result=await refreshResearch(board,loadRecords(cachePath),espnCollector(),{now,clock:()=>new Date()});
-const observations=capturePath?sourceObservations(board,read(capturePath),{now}):[];
+const board={games:historical.games.filter(g=>Date.parse(g.start)>+now&&day(new Date(g.start))===day(now))};
+const previous=loadRecords(cachePath),errors=[],capture=capturePath?read(capturePath):null;
+const rows=combineRows(board,previous,capture,now);
+const result=await refreshResearch(board,previous,liveCollector(rows,errors),{now,clock:()=>new Date()});
+errors.push(...result.errors);
+const end=new Date();
+const observations=sourceObservations(board,{schema:1,records:rows},{now:end});
+for(const record of result.records)record.observations=observations.filter(r=>r.eventId===record.eventId);
 saveRecords(cachePath,result.records);
-const coverage=result.plan.map(p=>({eventId:p.eventId,home:p.home,away:p.away,missing:p.missing,facts:p.facts.length}));
-console.log(JSON.stringify({games:coverage.length,complete:coverage.filter(p=>!p.missing.length).length,coverage,errors:result.errors,observations:observations.length,publicationState:'RESEARCH_ONLY',feedGeneratedAt:feed.generatedAt},null,2));
-if(!coverage.length||coverage.some(p=>p.missing.length)||result.errors.length)process.exitCode=1;
+const coverage=result.plan.map(p=>({
+ eventId:p.eventId,home:p.home,away:p.away,missing:p.missing,
+ unconfirmed:p.facts.filter(f=>['personnel','homeGoalie','awayGoalie'].includes(f.kind)&&!f.confirmed).map(f=>f.kind),
+ forecasts:moneyline(board.games.find(g=>g.id===p.eventId),observations).length,
+ facts:p.facts.length
+}));
+const ready=coverage.filter(p=>!p.missing.length&&!p.unconfirmed.length&&p.forecasts===2).length;
+console.log(JSON.stringify({games:coverage.length,ready,coverage,errors,observations:observations.length,publicationState:'RESEARCH_ONLY',feedGeneratedAt:feed.generatedAt},null,2));
+if(!coverage.length||ready!==coverage.length||errors.length)process.exitCode=1;

@@ -1,3 +1,5 @@
+import {moneyline} from './forecast.mjs';
+import {sourceObservations} from './source-adapter.mjs';
 // Event-level research cache. No network or agent runtime dependency.
 const timestamp=v=>Date.parse(v);
 const validTime=(v,now)=>Number.isFinite(timestamp(v))&&timestamp(v)<=+now;
@@ -23,9 +25,12 @@ export function researchReviews(board,records,options={}){
   if(!p.complete)continue;
   const game=board.games.find(g=>g.id===p.eventId);
   const r=byId.get(p.eventId);
-  for(const f of r.forecasts??[]){
+  const rows=sourceObservations({games:[game]},{schema:1,records:r.observations??[]},options);
+  const manual=r.forecasts??[];
+  const generated=moneyline(game,rows).filter(f=>!manual.some(m=>m.selectionKey===f.selectionKey));
+  for(const f of [...manual,...generated]){
    if(!game.contracts.some(c=>c.key===f.selectionKey))continue;
-   reviews.push({...f,sources:p.facts,personnelConfirmed:p.facts.filter(x=>['personnel','homeGoalie','awayGoalie'].includes(x.kind)).every(x=>x.confirmed===true)});
+   reviews.push({...f,sources:f.forecastSource?[...p.facts,f.forecastSource]:p.facts,personnelConfirmed:p.facts.filter(x=>['personnel','homeGoalie','awayGoalie'].includes(x.kind)).every(x=>x.confirmed===true)});
   }
  }
  return {plan,reviews};
