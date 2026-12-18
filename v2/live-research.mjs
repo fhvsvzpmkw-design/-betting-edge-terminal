@@ -22,6 +22,7 @@ const coverage=result.plan.map(p=>({
  eventId:p.eventId,home:p.home,away:p.away,missing:p.missing,
  unconfirmed:p.facts.filter(f=>['personnel','homeGoalie','awayGoalie'].includes(f.kind)&&!f.confirmed).map(f=>f.kind),
  forecasts:moneyline(board.games.find(g=>g.id===p.eventId),observations).length,
+ goalies:p.facts.filter(f=>f.kind.endsWith("Goalie")).map(f=>f.finding),
  facts:p.facts.length
 }));
 const ready=coverage.filter(p=>!p.missing.length&&!p.unconfirmed.length&&p.forecasts===2).length;

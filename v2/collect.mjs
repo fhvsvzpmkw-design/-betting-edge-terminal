@@ -1,3 +1,4 @@
+import {dailyFaceoff} from './daily-faceoff.mjs';
 import {espnCollector} from './espn-collector.mjs';
 import {goalies} from './goalies.mjs';
 import {sourceObservations} from './source-adapter.mjs';
@@ -14,12 +15,12 @@ export function combineRows(board,previous,capture,now){
  return [...latest.values()];
 }
 export function liveCollector(rows,errors,options={}){
- const espn=espnCollector(options);
+ const espn=espnCollector(options),dfo=dailyFaceoff(options);
  return async p=>{
-   const results=await Promise.allSettled([espn(p),goalies(p,rows,options)]);
+   const results=await Promise.allSettled([espn(p),goalies(p,rows,options),dfo(p)]);
    return results.flatMap((r,i)=>{
-     if(r.status==='fulfilled')return r.value;
-     errors.push({eventId:p.eventId,source:i?'NHL':'ESPN',reason:String(r.reason)});
+     if(r.status==='fulfilled')return i===2&&results[1].status==='fulfilled'?r.value.filter(f=>!results[1].value.some(x=>x.kind===f.kind)):r.value;
+     errors.push({eventId:p.eventId,source:['ESPN','NHL','Daily Faceoff'][i],reason:String(r.reason)});
      return [];
    });
  };

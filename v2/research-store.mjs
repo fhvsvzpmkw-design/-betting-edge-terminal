@@ -22,7 +22,7 @@ export async function refreshResearch(board,previous,collect,{now=new Date(),max
     if(!Array.isArray(incoming))throw Error('Collector must return facts');
     const checked=researchPlan({games:board.games.filter(g=>g.id===p.eventId)},[{eventId:p.eventId,home:p.home,away:p.away,start:p.start,facts:incoming}],{now:clock(),maxAgeMinutes})[0];
     const accepted=checked.facts.filter(f=>requested.includes(f.kind));
-    facts=[...facts.filter(f=>!accepted.some(a=>a.kind===f.kind&&a.url===f.url&&Date.parse(a.checkedAt)>=Date.parse(f.checkedAt))),...accepted];
+    facts=[...facts.filter(f=>!accepted.some(a=>a.kind===f.kind&&(a.url===f.url||a.kind.endsWith("Goalie"))&&Date.parse(a.checkedAt)>=Date.parse(f.checkedAt))),...accepted];
    }catch(e){errors.push({eventId:p.eventId,reason:String(e.message??e)});}
   }
   const old=previous.find(r=>r.eventId===p.eventId&&r.home===p.home&&r.away===p.away&&r.start===p.start);
