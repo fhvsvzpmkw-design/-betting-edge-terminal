@@ -27,9 +27,7 @@ The existing collector checks for a missed primary request at +7 and +32 minutes
 Exactly five enabled automations:
 - VigScope Morning (6a7b3e283f088191af11ffd569fe7f32): daily 06:00 and 08:00, canonical slots 1 and 2 respectively.
 - VigScope Main (6a7b3f1426288191a2c7361eab3f63ff): daily 09:30 and 15:15, canonical slots 3 and 4 respectively.
-- VigScope Late (6a7b3f251b248191b1ae5ae92ece6ea4): daily 18:15, canonical slot 5, with a 19:15 recovery check in the same task.
-
-The 19:15 Vancouver check uses the same date and Late identity. Verify an existing issue and repair failed delivery only. Follow any active writer and resume accepted work without duplicating collection or publication. For a missing, unowned slot check the normal request immediately. The 18:05 pulse expires at 19:20 including feed generation. A delayed check can still resume eligible saved work under the ordinary quote, evidence and start-time rules. Preserve original clocks. If no eligible input exists, record the missed issue and repair the failed step where possible. Never backfill. The check runs independently of the first session's ability to report failure.
+- VigScope Late (6a7b3f251b248191b1ae5ae92ece6ea4): daily 18:15, canonical slot 5.
 - Graham NFL Production (6aa07e219f608191bf225f56ddf5bb20): daily 07:00, 11:00, 16:00.
 - Results & Specialty Desks (6a903fccabf08191b60c8dd7d04e798a): daily 07:15.
 
