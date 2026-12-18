@@ -257,11 +257,13 @@ function coveragePanel(d,run){
   panel.dataset.coverageState='VALID';
   const coverage=run.coverageSummary,c=coverage.selections,grid=el(d,'div','runnerCoverageGrid');
   panel.appendChild(el(d,'div','runnerCoverageScope',`${coverage.games} retained pregame games • ${c.required} required primary sides • same betting day`));
-  [['ODDS AVAILABLE',c.available],['DOCUMENTED REVIEWS',c.evaluated],['EVIDENCE BLOCKED',c.blocked],['ODDS UNAVAILABLE',c.unavailable]].forEach(([label,value])=>{
+  const pending=coverage.blockers.filter(row=>row.reason==='RESEARCH_INCOMPLETE').length;
+  const blockedLabel=pending===0?'EVIDENCE BLOCKED':pending===c.blocked?'REVIEW PENDING':'UNFINISHED';
+  [['ODDS AVAILABLE',c.available],['DOCUMENTED REVIEWS',c.evaluated],[blockedLabel,c.blocked],['ODDS UNAVAILABLE',c.unavailable]].forEach(([label,value])=>{
     const fact=el(d,'div','runnerCoverageFact');fact.append(el(d,'b','',String(value)),el(d,'span','',label));grid.appendChild(fact);
   });
   panel.appendChild(grid);
-  panel.appendChild(el(d,'div','runnerCoverageNote',`${c.available} available = ${c.evaluated} reviewed + ${c.blocked} evidence blocked. Pick counts show published cards only.`));
+  panel.appendChild(el(d,'div','runnerCoverageNote',`${c.available} available = ${c.evaluated} reviewed + ${pending} pending review + ${c.blocked-pending} evidence blocked. Pick counts show published cards only.`));
   if(!(run.recs||[]).length)panel.appendChild(el(d,'div','runnerCoverageEmpty','NO CARDS PUBLISHED • See coverage and limitations below.'));
   if(coverage.discoveryOmissions.length)panel.appendChild(el(d,'div','runnerCoverageWarning',`${coverage.discoveryOmissions.length} additional discovered game${coverage.discoveryOmissions.length===1?' was':'s were'} not retained in the feed; excluded from the coverage counts above.`));
   const details=el(d,'details','runnerCoverageDetails');details.appendChild(el(d,'summary','',`REVIEW OUTCOMES & LIMITATIONS${c.blocked+c.unavailable?' • '+(c.blocked+c.unavailable)+' sides':''}`));
@@ -1353,7 +1355,15 @@ function apply(run){
     });
     box.appendChild(counts);
 
-    const summary=el(d,'div','runnerSummary',txt(run.summary,'No summary supplied.'));box.appendChild(summary);
+    const correction=run.ts==='2026-12-18T08:28:52-07:00' && run.recs?.some(r=>r.feed?.selectionKey==='id1500023472909974|ml|away||');
+    if(correction){
+      const alert=el(d,'div','runnerSummary','CHICAGO LEAN WITHDRAWN • Drew Commesso starts in place of projected starter Spencer Knight. Disregard the original card. ');
+      alert.style.borderColor=alert.style.color='var(--yellow)';
+      const link=el(d,'a','','Goalie update');
+      link.href='https://www.rotowire.com/hockey/headlines/drew-commesso-news-starting-friday-604060';
+      link.style.color='inherit';alert.appendChild(link);box.appendChild(alert);
+    }
+    const summary=el(d,'div','runnerSummary',correction?'Partial report • The one reviewed selection was withdrawn. 119 other selections remain unfinished. No wager.':txt(run.summary,'No summary supplied.'));box.appendChild(summary);
     const intelligence=globalThis.BettingEdgeIntelligence?.render(d,issuedMeterRun.gameIntelligence);
     if(intelligence){const details=el(d,'details','runnerMarketReview');details.append(el(d,'summary','','OUTSIDE VIEWS • LINEUPS AND MATCHUP NOTES'),intelligence);box.appendChild(details)}
 
@@ -1385,7 +1395,14 @@ function apply(run){
     box.appendChild(changesPanel(d,issuedMeterRun));
 
     const recs=filteredPicks(run);
-    recs.forEach(r=>box.appendChild(card(d,r)));
+    recs.forEach(r=>{
+      const node=card(d,r);
+      if(correction&&r.feed?.selectionKey==='id1500023472909974|ml|away||'){
+        const badge=node.querySelector('.callBadge');
+        if(badge)badge.textContent='WITHDRAWN • NO BET';
+      }
+      box.appendChild(node);
+    });
     if(!recs.length)box.appendChild(el(d,'div','runnerSummary runnerNoCards',noPublishedCardsText(run)));
 
     board.prepend(box);box.after(priorSection(d,run))
