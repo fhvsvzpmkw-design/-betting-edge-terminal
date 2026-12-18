@@ -13,5 +13,5 @@ export function run({feed,reviews=[],records=[],now=new Date(),policy={}}){
  const report=evaluate(board,applicable,{...policy,now});
  const work=report.games.map(g=>({eventId:g.id,home:g.home,away:g.away,start:g.start,
    pending:g.contracts.filter(c=>c.status==='PENDING_REVIEW').map(c=>({selectionKey:c.key,market:c.market,side:c.side,line:c.line,american:c.american,reason:c.reason}))})).filter(g=>g.pending.length);
- return {...report,intelligence:intelligence.plan,work,complete:work.length===0,publicationState:'UNISSUED',ignoredReviews:combined.length-applicable.length};
+ return {...report,intelligence:intelligence.plan,work,complete:report.games.length>0&&work.length===0&&report.games.every(g=>!g.unavailable.length),publicationState:'UNISSUED',ignoredReviews:combined.length-applicable.length};
 }

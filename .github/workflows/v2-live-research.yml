@@ -27,4 +27,12 @@ jobs:
           git show FETCH_HEAD:data/live-odds.json > "$RUNNER_TEMP/feed.json"
           git show FETCH_HEAD:data/game-intelligence/current.json > "$RUNNER_TEMP/capture.json"
       - name: Verify live research coverage
-        run: node v2/live-research.mjs "$RUNNER_TEMP/feed.json" "$RUNNER_TEMP/research.json" "$RUNNER_TEMP/capture.json"
+        run: node v2/live-research.mjs "$RUNNER_TEMP/feed.json" "$RUNNER_TEMP/research.json" "$RUNNER_TEMP/capture.json" "$RUNNER_TEMP/v2-research.json"
+      - name: Preserve pregame diagnostics for later grading
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-research-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/v2-research.json
+          if-no-files-found: warn
+          retention-days: 30

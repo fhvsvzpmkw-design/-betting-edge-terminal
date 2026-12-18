@@ -1,7 +1,8 @@
+import {freezeResearch} from './ledger.mjs';
 import {readiness} from './readiness.mjs';
 import {walkForward} from './validation.mjs';
 import {researchReviews} from './intelligence.mjs';
-import {evaluate} from './decisions.mjs';
+import {run} from './run.mjs';
 import {collectBenchmarks} from './results.mjs';
 import {readFileSync} from 'node:fs';
 import {intake} from './intake.mjs';
@@ -37,16 +38,32 @@ const coverage=plan.map(p=>({
  goalies:p.facts.filter(f=>f.kind.endsWith("Goalie")).map(f=>f.finding),
  facts:p.facts.length
 }));
-let rehearsal=null;
+let rehearsal=null,trace=null;
 try{
- const current=intake(feed,{now:end});
- if(current.games.length===coverage.length)rehearsal=evaluate(current,reviews,{now:end}).counts;
+ const report=run({feed,records:loadRecords(cachePath),now:end});
+ if(report.games.length===coverage.length){
+   rehearsal=report.counts;
+   const contracts=report.games.flatMap(g=>g.contracts);
+   const pending=report.work.flatMap(g=>g.pending);
+   const unavailable=report.games.flatMap(g=>g.unavailable);
+   const byMarket=Object.fromEntries(['ml','spread','totals'].map(m=>{
+     const sides=contracts.filter(c=>c.market===m);
+     return [m,{available:sides.length,reviewed:sides.filter(c=>c.status!=='PENDING_REVIEW').length,
+       pending:pending.filter(c=>c.market===m).length}];
+   }));
+   trace={available:contracts.length,unavailable:2*unavailable.length,pending:pending.length,
+     reviewed:contracts.length-pending.length,byMarket,totalRiskCents:report.totalRiskCents,
+     state:report.publicationState};
+   if(trace.available+trace.unavailable!==coverage.length*6||pending.length!==rehearsal.PENDING_REVIEW||
+     trace.totalRiskCents!==0||rehearsal.BET!==0||trace.state!=='UNISSUED')throw Error('Unsafe or incomplete rehearsal accounting');
+   if(process.argv[5])trace.frozen=freezeResearch(report,process.argv[5]);
+ }
 }catch(e){
  if(e.message!=='Invalid snapshot age')throw e;
 }
 const audit=readiness(coverage,errors,rehearsal);
 const snapshotAgeMinutes=Math.round((+end-Date.parse(feed.generatedAt))/60000);
-const summary={rehearsal,walkForward:walkForward(board,result.records),benchmarkSides:coverage.reduce((n,p)=>n+p.benchmarkSides,0),games:coverage.length,audit,snapshotAgeMinutes,
+const summary={rehearsal,trace,walkForward:walkForward(board,result.records),benchmarkSides:coverage.reduce((n,p)=>n+p.benchmarkSides,0),games:coverage.length,audit,snapshotAgeMinutes,
  pairedMoneylines:coverage.filter(p=>p.forecasts===2).length,
  confirmedGoalies:coverage.flatMap(p=>p.goalies).filter(x=>x.endsWith('(confirmed)')).length,
  nbaLineups:plan.filter(p=>p.facts.some(f=>f.url.startsWith('https://www.rotowire.com/'))).length,
