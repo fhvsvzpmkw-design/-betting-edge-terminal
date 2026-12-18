@@ -9,7 +9,7 @@ const read=p=>JSON.parse(readFileSync(p,'utf8')),feed=read(feedPath),now=new Dat
 const historical=intake(feed,{now:new Date(feed.generatedAt)});
 const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver'}).format(t);
 const board={games:historical.games.filter(g=>Date.parse(g.start)>+now&&day(new Date(g.start))===day(now)).map(g=>({...g,contracts:[]}))};
-const result=await refreshResearch(board,loadRecords(cachePath),espnCollector(),{now});
+const result=await refreshResearch(board,loadRecords(cachePath),espnCollector(),{now,clock:()=>new Date()});
 const observations=capturePath?sourceObservations(board,read(capturePath),{now}):[];
 saveRecords(cachePath,result.records);
 const coverage=result.plan.map(p=>({eventId:p.eventId,home:p.home,away:p.away,missing:p.missing,facts:p.facts.length}));
