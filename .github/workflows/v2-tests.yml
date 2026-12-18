@@ -1,0 +1,16 @@
+name: VigScope V2 tests
+on:
+  push:
+    branches: [vigscope-v2-clean-rebuild]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test v2/*.test.mjs
