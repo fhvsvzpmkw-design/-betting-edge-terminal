@@ -56,3 +56,10 @@ test('a rejection replays native point context against the pinned capture',()=>{
   assert.throws(()=>validateMarketAssessment({...report,ts:'2026-12-17T16:00:00Z'},
     {...decision,feed:quote,marketAssessment:{...decision.marketAssessment,schema:1,selectionKey:quote.selectionKey}},null,new Map()),/zero-risk PASS/);
 });
+
+test('the controller only accepts explicit batch review in checkpoint mode',async()=>{
+  const {runCommand}=await import('../tools/report-run.mjs');
+  for(const args of [{command:'freeze'},{command:'checkpoint',eventId:'game'},{command:'checkpoint',reviewBatch:'all'}]){
+    assert.throws(()=>runCommand({reviewBatch:'changed',...args}),/review-batch changed/);
+  }
+});

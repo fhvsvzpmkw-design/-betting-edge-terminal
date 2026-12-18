@@ -111,12 +111,15 @@ try{
     assert.equal(calls.length,2);assert.ok(calls.every(c=>c.ids.length<=5));
     assert.equal(o.diagnostics.oddsRequests,2);assert.equal(o.quota.protectedReserve,5);
     if(scenario==='success'){
-      collected=o;assert.equal(o.fixtures.length,8);
+      collected=o;
+      assert.deepEqual(calls.flatMap(c=>c.ids),[31,234,132,109,27653,486,790,233,24327]);
+      assert.equal(o.fixtures.length,9);
+      assert.ok(o.fixtures.every(f=>f.primaryMatch.eventId===f.fixtureId));
       const times=new Set(o.fixtures.flatMap(f=>f.pinnacle.markets.flatMap(m=>m.outcomes.flatMap(v=>v.players.map(q=>q.observedAt)))));
       assert.equal(times.size,2,'each HTTP batch keeps its own receipt timestamp');
       assert.ok([...times].every(t=>t>o.collectionStartedAt&&t<=o.generatedAt));
       assert.ok(o.fixtures.every(f=>f.pinnacle.markets[0].benchmark.state===QUALIFIED));
-    }else if(['empty-book','replacement'].includes(scenario))assert.equal(o.fixtures.length,6,'missing latest book cannot revive an older copy');
+    }else if(['empty-book','replacement'].includes(scenario))assert.equal(o.fixtures.length,7,'missing latest book cannot revive an older copy');
     else if(scenario==='empty')assert.equal(o.fixtures.length,0);
     else assert.equal(o.fixtures[0].pinnacle.markets[0].benchmark.reason,scenario==='suspended'?'BOOKMAKER_SUSPENDED':'COMPLETE_TWO_WAY_MAIN_LINE_REQUIRED');
   }

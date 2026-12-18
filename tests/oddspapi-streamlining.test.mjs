@@ -82,16 +82,21 @@ try{
   const result=run(partial),o=result.observer;
   assert.equal(o.status,'ok');assert.equal(o.coverageStatus,'PARTIAL_BUDGET');assert.equal(o.acquisitionComplete,false);
   assert.equal(result.calls.filter(c=>c.endpoint==='odds-by-tournaments').length,1);
-  assert.deepEqual(result.calls.find(c=>c.endpoint==='odds-by-tournaments').ids.slice(0,2),[234,132]);
+  assert.deepEqual(result.calls.find(c=>c.endpoint==='odds-by-tournaments').ids.slice(0,3),[31,234,132]);
   assert.equal(o.diagnostics.deferredTournaments.length,3);
   assert.deepEqual(o.tournaments.map(t=>t.id),result.calls.find(c=>c.endpoint==='odds-by-tournaments').ids,'declared acquisition scope only includes actually requested tournaments');
   assert.ok(o.fixtures.every(f=>f.fixtureId!=='old-price'));
   assert.equal(o.budget.todayUsed,7);assert.equal(o.budget.usedThisMonth,27);
   assert.equal(validateObserver(o,{asOf:o.generatedAt}).ok,true,'fresh permitted subset retains exact benchmark validation');
   const feed=read(partial.dir,'data/live-odds.json'),report={ts:o.generatedAt};
-  assert.ok(exactMarketReference(report,{eventId:'234',eventDate:feed.events.find(e=>e.id==='234').date,marketKey:'ml',side:'home',line:null},o));
+  const hockey=o.fixtures.find(f=>f.tournamentId===234);
+  assert.equal(hockey.primaryMatch.eventId,'fixture-234');
+  assert.equal(hockey.primaryMatch.matchedBy,'native-fixture-id');
+  const quote={eventId:hockey.primaryMatch.eventId,eventDate:hockey.startTime,marketKey:'ml',side:'home',line:null};
+  assert.throws(()=>exactMarketReference(report,quote,o),/not an independent benchmark/);
   const deferred=o.diagnostics.deferredTournaments[0];
-  assert.throws(()=>exactMarketReference(report,{eventId:String(deferred.id),eventDate:feed.events.find(e=>Number(e.id)===deferred.id).date,marketKey:'ml',side:'home',line:null},o),'deferred competitions never gain an invented fresh reference');
+  assert.ok(!o.fixtures.some(f=>f.tournamentId===deferred.id));
+  assert.throws(()=>exactMarketReference(report,{...quote,eventId:'fixture-'+deferred.id},o),/not an independent benchmark/);
 
   const failedCatalogue=scenario('catalogue-failure',{cache:false});
   const failure=run(failedCatalogue,{mode:'catalogue-error'});

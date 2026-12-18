@@ -62,7 +62,20 @@ Advance the untouched intake using report-run retime-intake with actual current 
 node tools/review-slate.mjs compile "$checkpoint" "$work/notes.json" "$work/reviewed"
 ```
 
-Import reviewed/report.json and reviewed/sidecar.json with report-run checkpoint at the new revision. Inspect accepted and pending counts. Address gaps game by game before freeze and publish the supported remainder if still incomplete. An intake with no review is not a completed report. Never reuse a prior worksheet as today's approval.
+Inspect accepted and pending counts and read the proposed judgments. Save changed reviewed events with the controller's atomic batch checkpoint. Use the actual current revision at each step.
+
+```sh
+node tools/report-run.mjs checkpoint --checkpoint "$checkpoint" --expected-revision "$revision" --review-batch changed --report "$work/reviewed/report.json" --sidecar "$work/reviewed/sidecar.json"
+```
+
+Check savedEventReviews and advance to actual Vancouver time with report-run retime. Confirm source and lineup applicability again for that timestamp. Only if judgments and inputs still apply, use the following explicit confirmation to bind the reviewed forecasts to issuance, retaining all original observation and check times.
+
+```sh
+node tools/review-slate.mjs confirm "$checkpoint" "$work/notes.json" "$work/final"
+node tools/report-run.mjs checkpoint --checkpoint "$checkpoint" --expected-revision "$retimedRevision" --report "$work/final/report.json" --sidecar "$work/final/sidecar.json"
+```
+
+If something changed, revisit the affected decisions through the normal event path. For a batch without winner forecasts use the regular report-level checkpoint after retiming. Prepare, diagnose and review all deferrals before proceeding to freeze. Address gaps game by game before freeze and publish the supported remainder if still incomplete. An intake with no review is not a completed report. Never reuse a prior worksheet as today's approval.
 
 ## Graham dispatcher
 

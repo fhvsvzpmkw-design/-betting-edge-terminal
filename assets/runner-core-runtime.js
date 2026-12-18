@@ -240,7 +240,10 @@ function noPublishedCardsText(run){
     return 'No selections match these filters. Use Clear Filters to see all published selections.';
   }
   const state=coverageSummaryState(run),c=run?.coverageSummary?.selections;
-  if(state==='VALID')return `No cards published. ${c.evaluated} documented decisions; ${c.blocked} selections blocked by evidence; ${c.unavailable} without usable odds. Reviewed decisions and published cards are counted separately.`;
+  if(state==='VALID'){
+    const pending=run.coverageSummary.blockers.filter(row=>row.reason==='RESEARCH_INCOMPLETE').length;
+    return `No cards published. ${c.evaluated} documented decisions, ${pending} pending review, ${c.blocked-pending} blocked by evidence, ${c.unavailable} without usable odds. Reviewed decisions and published cards are counted separately.`;
+  }
   if(state==='HISTORICAL')return 'No cards published in this issued report. Selection-by-selection analysis coverage was not recorded in this historical report; zero cards does not establish that zero markets were available.';
   return 'No cards published. Analysis coverage cannot be verified from this report.';
 }

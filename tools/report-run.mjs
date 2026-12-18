@@ -101,8 +101,10 @@ function sealedBytes(state){
   if(!isDeepStrictEqual(parseReportDocument(bytes,'STAGED_REPORT'),bundleFor(state)))throw new Error('Frozen candidate bytes changed');
   return bytes;
 }
-export function runCommand({command,root=process.cwd(),checkpoint,report,sidecar,expectedRevision,eventId,outputDir,at,pipeline=runPipeline}){
+export function runCommand({command,root=process.cwd(),checkpoint,report,sidecar,expectedRevision,eventId,reviewBatch,outputDir,at,pipeline=runPipeline}){
   const commandStarted=Date.now();
+  if(reviewBatch!==undefined && (reviewBatch!=='changed'||eventId||command!=='checkpoint'))throw Error('Use --review-batch changed on checkpoint alone');
+  let reviewedEvents=eventId?[String(eventId)]:[];
   root=fs.realpathSync(root);
   if(!checkpoint)throw new Error('--checkpoint is required');
   const file=path.resolve(root,checkpoint);safeCheckpoint(root,file);
@@ -170,6 +172,17 @@ export function runCommand({command,root=process.cwd(),checkpoint,report,sidecar
       if(JSON.stringify(identity(r,s,root))!==JSON.stringify(state.identity))throw new Error('Cannot change run identity or feed binding; start a new run');
       if(eventId&&!s.primaryAnalysis?.receipts?.some(row=>String(row.quote?.eventId??row.decision?.feed?.eventId??row.selectionId?.split('|')[1])===String(eventId)))throw Error('Checkpoint event is not in the bound selection receipts');
       ({report:r,sidecar:s}=captureForecastEvidenceDraft({root,report:r,sidecar:s}));
+      if(reviewBatch){
+        const prior=new Map(state.sidecar.primaryAnalysis.receipts.map(row=>[row.selectionId,row]));
+        const added=s.primaryAnalysis.receipts.filter(row=>{
+          const old=prior.get(row.selectionId);
+          return old?.state==='BLOCKED' && row.state==='EVALUATED' && row.decision && row.evidence &&
+            row.candidateAssessment?.decision?.status===row.decision.status && isDeepStrictEqual(old.quote,row.quote) &&
+            Date.parse(row.checkedAt)>=Date.parse(r.feedGeneratedAt) && Date.parse(row.checkedAt)<=Math.min(commandStarted,Date.parse(r.ts));
+        });
+        reviewedEvents=[...new Set(added.map(row=>String(row.quote.eventId)))];
+        if(!reviewedEvents.length)throw Error('No newly reviewed events on the pinned quotes');
+      }
       state.report=r;state.sidecar=s;state.phase='DRAFT';delete state.validation;delete state.preparation;
     }
     let removed;
@@ -244,7 +257,7 @@ export function runCommand({command,root=process.cwd(),checkpoint,report,sidecar
         readbackAt:new Date().toISOString()};state.phase='PUBLISHED';
     }
     state.revision++;
-    if(command==='checkpoint'&&eventId&&Date.parse(state.report.ts)>=Date.parse(SLATE_FOCUSED_FROM)){
+    if(command==='checkpoint'&&reviewedEvents.length&&Date.parse(state.report.ts)>=Date.parse(SLATE_FOCUSED_FROM)){
       try{
         let bytes;
         try{bytes=execFileSync('git',['cat-file','blob',state.identity.feedBlobSha],{cwd:root,maxBuffer:64*1024*1024,stdio:['ignore','pipe','pipe']});}
@@ -252,12 +265,14 @@ export function runCommand({command,root=process.cwd(),checkpoint,report,sidecar
         if(blobSha(bytes)!==state.identity.feedBlobSha)throw Error('Saved assessment feed binding differs');
         const inventory=derivePrimarySelectionInventory(state.report,JSON.parse(bytes),read(path.join(root,'data/major-sport-market-coverage-v1.json')));
         let observer=null;try{observer=loadBoundMarketObserver(state.sidecar,root);}catch{}
-        rememberEventAssessment(state,eventId,inventory,{reviewedAt:new Date().toISOString(),observer});
+        for(const id of reviewedEvents)rememberEventAssessment(state,id,inventory,{reviewedAt:new Date().toISOString(),observer});
         delete state.workloadWarning;
       }catch(error){state.workloadWarning=error.message;}
     }
-    state.events.push({command,...(removed?{removed}:{}),at:new Date(command==='start'?commandStarted:Date.now()).toISOString(),revision:state.revision,phase:state.phase,durationMs:Date.now()-commandStarted,
-      ...(command==='checkpoint'&&eventId?{eventId:String(eventId)}:{})});
+    // A batch saves every actually reviewed event in one atomic revision.
+    const traceIds=command==='checkpoint'&&reviewedEvents.length?reviewedEvents:[null];
+    for(const traceId of traceIds)state.events.push({command,...(removed?{removed}:{}),at:new Date(command==='start'?commandStarted:Date.now()).toISOString(),revision:state.revision,phase:state.phase,durationMs:Date.now()-commandStarted,
+      ...(traceId?{eventId:traceId}:{})});
     atomic(file,serializeReportDocument(state,'REPORT_CHECKPOINT'));
     return {...summary(state),checkpoint:within(root,file),
       ...(command==='checkpoint'&&eventId?{eventAssessment:reportEventFeedback(state,eventId)}:{}),
@@ -267,7 +282,7 @@ export function runCommand({command,root=process.cwd(),checkpoint,report,sidecar
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
   try{
     const [command,...args]=process.argv.slice(2),options={command};
-    const flags={'--root':'root','--checkpoint':'checkpoint','--report':'report','--sidecar':'sidecar','--expected-revision':'expectedRevision','--event-id':'eventId','--output-dir':'outputDir','--at':'at'};
+    const flags={'--root':'root','--checkpoint':'checkpoint','--report':'report','--sidecar':'sidecar','--expected-revision':'expectedRevision','--event-id':'eventId','--review-batch':'reviewBatch','--output-dir':'outputDir','--at':'at'};
     for(let i=0;i<args.length;i+=2){if(!flags[args[i]]||!args[i+1]||flags[args[i]] in options)throw new Error('Invalid controller arguments');options[flags[args[i]]]=args[i+1];}
     console.log(json(runCommand(options)));
   }catch(error){console.error(json({state:'FAILED',error:error.message,receipts:error.receipts||[]}));process.exitCode=1;}

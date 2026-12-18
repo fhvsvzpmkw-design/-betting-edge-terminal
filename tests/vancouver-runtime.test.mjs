@@ -43,5 +43,9 @@ assert.throws(()=>resolveOddsRunRequest(recovered,{now:new Date(late.getTime()+6
 
 const workflow=fs.readFileSync('.github/workflows/odds-refresh.yml','utf8');
 assert(workflow.indexOf('uses: actions/setup-node@v4')<workflow.indexOf('node tools/odds-run-request.mjs resolve'));
-assert(workflow.indexOf('node tools/main-schedule.mjs validate')<workflow.indexOf('node /tmp/betting-edge-odds-worker.js'));
+const validate=workflow.indexOf('node tools/main-schedule.mjs validate');
+const collect=workflow.indexOf('node tools/oddspapi-observer.mjs');
+const build=workflow.indexOf('node tools/pinnacle-primary.mjs');
+assert(validate>=0 && validate<collect && collect<build);
+assert(!workflow.includes('node /tmp/betting-edge-odds-worker.js'));
 console.log('VANCOUVER RUNTIME: old-host rejection, all five winter pulses, request roundtrip and unchanged timing safeguards PASS');

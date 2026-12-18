@@ -255,6 +255,34 @@ export function compile(state,feed,notes,root=process.cwd()){
   report.summary=(a.primaryBlocked?'Analysis incomplete. ':'')+'Primary selections: '+a.primaryAvailable+' available; '+a.primaryEvaluated+' evaluated; '+a.primaryBlocked+' evidence-blocked; '+a.primaryUnavailable+' unavailable.';
   return {report,sidecar:s,accepted,pending};
 }
+// An explicit analyst confirmation after the actual controller retime.
+// Recheck bindings and preserve original observation and review times.
+export function confirm(state,feed,notes){
+  assert(state.phase==='DRAFT'&&!state.frozen,'Only unfrozen drafts');
+  const sheet=worksheet(state,feed), {report,sidecar}=structuredClone(state);
+  assert(notes.feedSha===sheet.feedSha && feed.generatedAt===report.feedGeneratedAt && time(report.ts)<=Date.now());
+  const updates=[];
+  for(const g of sheet.games){
+    const n=notes.games[g.eventId];
+    if(!n?.checkedAt)continue;
+    checkGame(g,n,report);
+    const rows=sidecar.primaryAnalysis.receipts.filter(x=>x.state==='EVALUATED' && x.quote.eventId===g.eventId && x.checkedAt===n.checkedAt);
+    if(!rows.length)continue;
+    assert(state.events.some(x=>x.eventId===g.eventId&&x.command==='checkpoint'&&time(x.at)<=time(report.ts)),'Save and retime after the event review');
+    for(const x of rows){
+      assert.equal(x.decision.status,n.decisions[x.quote.selectionKey]?.status);
+      const raw=sidecar.gameIntelligenceInputs.records.find(r=>r.eventId===g.eventId && r.side===x.quote.side && n.reviewedWinnerIds?.includes(r.recordId));
+      if(x.quote.marketKey!=='ml')continue;
+      assert(raw,'Recheck winner record');
+      const original=sidecar.forecastEvidence.revalidations.find(v=>v.recordId===raw.recordId&&v.checkedAt===n.checkedAt);
+      assert(original && hash(original)===hash(revalidate(raw,n,original.forReportAt)),'Reassess changed forecast inputs');
+      updates.push(original);
+    }
+  }
+  assert(updates.length,'No applicable reviewed forecasts');
+  for(const v of updates)v.forReportAt=report.ts;
+  return {report,sidecar,accepted:updates.map(v=>v.recordId),pending:[]};
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
   const [, ,mode,checkpoint,input,output]=process.argv;
   const state=parseReportDocument(fs.readFileSync(checkpoint,'utf8'),'REPORT_CHECKPOINT');
@@ -265,8 +293,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1]
     console.log(JSON.stringify(mode==='template'?template(sheet):sheet,null,2));
   }
   else{
-    assert(mode==='compile'&&input&&output,'Use worksheet CHECKPOINT or compile CHECKPOINT NOTES NEW_TEMP_DIR');
-    const result=compile(state,feed,read(input));
+    assert(['compile','confirm'].includes(mode)&&input&&output,'Use worksheet CHECKPOINT or compile CHECKPOINT NOTES NEW_TEMP_DIR');
+    const result=(mode==='confirm'?confirm:compile)(state,feed,read(input));
     assert(!path.resolve(output).startsWith(process.cwd()+'/'),'Export drafts outside this checkout');
     fs.mkdirSync(output);
     for(const k of ['report','sidecar'])fs.writeFileSync(path.join(output,k+'.json'),JSON.stringify(result[k]),{flag:'wx'});
