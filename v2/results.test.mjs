@@ -29,3 +29,18 @@ test('valid histories reused across line changes while failure remains isolated'
  assert.deepEqual(await collectBenchmarks({games:[game]},[record],opts),[]);
  assert.equal((await collectBenchmarks({games:[game]},[{...record,history:[]}],opts)).length,1);
 });
+
+import {walkForward} from './validation.mjs';
+test('historical comparison excludes target and later results, requires both teams',()=>{
+ const copy=structuredClone(history);
+ const score={id:'target',date:'2026-12-12',home:5,away:1};
+ copy[0].scores.push(score);
+ const evaluate=()=>walkForward({games:[game]},[{...game,eventId:game.id,history:copy}]).NHL;
+ assert.equal(evaluate().games,0);
+ copy[1].scores.push(score);
+ const report=evaluate();
+ assert.equal(report.games,1);
+ assert.equal(report.model.moneylineBrier,0.1111);
+ copy[1].scores.push({...score,id:'later',date:'2026-12-13'});
+ assert.deepEqual(evaluate(),report);
+});
