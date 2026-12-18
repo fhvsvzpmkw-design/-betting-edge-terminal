@@ -19,7 +19,7 @@ export function liveCollector(rows,errors,options={}){
  return async p=>{
    const results=await Promise.allSettled([espn(p),goalies(p,rows,options),dfo(p)]);
    return results.flatMap((r,i)=>{
-     if(r.status==='fulfilled')return i===2&&results[1].status==='fulfilled'?r.value.filter(f=>!results[1].value.some(x=>x.kind===f.kind)):r.value;
+     if(r.status==='fulfilled')return i!==1&&results[1].status==='fulfilled'?r.value.filter(f=>!results[1].value.some(x=>x.kind===f.kind)):r.value;
      errors.push({eventId:p.eventId,source:['ESPN','NHL','Daily Faceoff'][i],reason:String(r.reason)});
      return [];
    });

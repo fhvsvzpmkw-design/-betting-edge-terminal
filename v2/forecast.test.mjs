@@ -38,3 +38,15 @@ test('official NHL starters require matching game, teams and explicit starter fl
  box.gameState='LIVE';assert.deepEqual(await collect(),[]);
  box.gameState='PRE';box.awayTeam.name.default='Other';assert.deepEqual(await collect(),[]);
 });
+test('NHL personnel requires two full pregame rosters with named players and designated starters',async()=>{
+ const p={...g,eventId:g.id,missing:['personnel']};
+ const player=(_,i)=>({playerId:++offset,name:{default:'Player '+i}});
+ let offset=0;
+ const roster=()=>({forwards:Array.from({length:12},player),defense:Array.from({length:6},(_,i)=>player(null,i+12)),goalies:[{...player(null,18),starter:true},player(null,19)]});
+ const box={id:rows[0].sourceGameId,startTimeUTC:g.start,gameState:'PRE',homeTeam:{name:{default:g.home}},awayTeam:{name:{default:g.away}},
+ playerByGameStats:{homeTeam:roster(),awayTeam:roster()}};
+ const collect=()=>goalies(p,rows,{clock:()=>now,fetcher:async()=>({ok:true,json:async()=>box})});
+ assert.equal((await collect())[0].kind,'personnel');
+ box.playerByGameStats.awayTeam.forwards.pop();
+ assert.deepEqual(await collect(),[]);
+});

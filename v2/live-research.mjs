@@ -26,5 +26,10 @@ const coverage=result.plan.map(p=>({
  facts:p.facts.length
 }));
 const ready=coverage.filter(p=>!p.missing.length&&!p.unconfirmed.length&&p.forecasts===2).length;
-console.log(JSON.stringify({games:coverage.length,ready,coverage,errors,observations:observations.length,publicationState:'RESEARCH_ONLY',feedGeneratedAt:feed.generatedAt},null,2));
+const snapshotAgeMinutes=Math.round((+end-Date.parse(feed.generatedAt))/60000);
+const summary={games:coverage.length,ready,snapshotAgeMinutes,
+ pairedMoneylines:coverage.filter(p=>p.forecasts===2).length,
+ confirmedGoalies:coverage.flatMap(p=>p.goalies).filter(x=>x.endsWith('(confirmed)')).length,
+ personnelPending:coverage.filter(p=>p.unconfirmed.includes('personnel')||p.missing.includes('personnel')).length};
+console.log(JSON.stringify({...summary,coverage,errors,observations:observations.length,publicationState:'RESEARCH_ONLY',feedGeneratedAt:feed.generatedAt},null,2));
 if(!coverage.length||ready!==coverage.length||errors.length)process.exitCode=1;
