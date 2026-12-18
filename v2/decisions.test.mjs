@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {decide,evaluate} from './decisions.mjs';
+const now=new Date('2026-12-18T19:00:00Z'),options={now};
+const c={key:'e|ml|home||',decimal:2};
+const r={selectionKey:c.key,checkedAt:now.toISOString(),probability:.55,rationale:'Fixture only',sources:[{url:'https://example.com',finding:'Fixture only'}],personnelConfirmed:true,independentForecastConfirmed:true};
+test('decision boundaries',()=>{assert.equal(decide(c,r,options).status,'BET');assert.equal(decide(c,{...r,personnelConfirmed:false},options).status,'WAIT');assert.equal(decide(c,{...r,independentForecastConfirmed:false},options).status,'LEAN');assert.equal(decide(c,{...r,probability:.49},options).status,'PASS');});
+test('missing or stale research stays pending',()=>{assert.equal(decide(c,null,options).status,'PENDING_REVIEW');assert.equal(decide(c,{...r,checkedAt:'2026-12-17T19:00:00Z'},options).status,'PENDING_REVIEW');assert.equal(decide(c,{...r,sources:[]},options).status,'PENDING_REVIEW');});
+test('push-adjusted expected return',()=>{assert.ok(Math.abs(decide(c,{...r,probability:.5,pushProbability:.1},options).edge-.1)<1e-10);});
+test('duplicate reviews rejected',()=>{assert.throws(()=>evaluate({games:[]},[r,r],options));});
