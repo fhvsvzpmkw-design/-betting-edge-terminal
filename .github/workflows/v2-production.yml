@@ -1,0 +1,92 @@
+name: Betting Edge V2 research
+on:
+  push:
+    branches: [main, v2-routing-check]
+    paths:
+      - 'data/live-odds.json'
+      - 'data/game-intelligence/current.json'
+      - 'v2/**'
+      - 'tools/report-inputs.mjs'
+      - '.github/workflows/v2-production.yml'
+  workflow_run:
+    workflows: ['Refresh Betting Edge odds']
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: betting-edge-v2-research-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  research:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /v2/
+            /tools/
+            /core/
+            /data/*.json
+            /data/game-intelligence/current.json
+            /data/v2/
+            /package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify all V2 lanes
+        run: |
+          node --test v2/*.test.mjs
+          node --check tools/report-inputs.mjs
+      - name: Refresh dated game research with existing inputs
+        run: |
+          mkdir -p "$RUNNER_TEMP/review" data/v2
+          node v2/production.mjs "$RUNNER_TEMP/review"
+      - name: Check report inputs on the same snapshot
+        run: |
+          node --input-type=module <<'JS'
+          import {buildReportInputs} from './tools/report-inputs.mjs';
+          import assert from 'node:assert/strict';
+          const at=new Date().toISOString();
+          const time=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'America/Vancouver'}).format(new Date(at));
+          const reportTime=['06:00','08:00','09:30','15:15','18:15'].filter(t=>t<=time).at(-1)??'06:00';
+          const input=buildReportInputs({at,reportTime});
+          assert.equal(input.v2.engine,'V2');
+          assert.notEqual(input.v2.state,'INPUT_ERROR',input.v2.error);
+          assert.equal(input.v2.decisionAuthority,false);
+          console.log(JSON.stringify({route:input.v2.route,state:input.v2.state,counts:input.v2.counts,inventory:input.counts}));
+          JS
+      - name: Save matching evidence only
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if [ ! -f "$RUNNER_TEMP/review/summary.json" ]; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/v2/research.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update V2 game research without issuing picks" -- data/v2/research.json
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            if ! git diff --quiet HEAD FETCH_HEAD -- data/live-odds.json data/oddspapi-observer.json data/game-intelligence/current.json v2/; then
+              echo 'Inputs changed. Superseded by newer research request.'
+              exit 0
+            fi
+            if [ "$(git rev-parse HEAD^)" != "$(git rev-parse FETCH_HEAD)" ]; then
+              git diff --quiet HEAD^ FETCH_HEAD -- data/v2/research.json || exit 1
+              git rebase --onto FETCH_HEAD HEAD^
+            fi
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-pregame-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/review/
+          if-no-files-found: ignore
+          retention-days: 30

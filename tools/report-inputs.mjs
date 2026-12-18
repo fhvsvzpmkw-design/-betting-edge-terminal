@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Read-only projection. The canonical validators still own issuance eligibility.
 import fs from 'node:fs';
+import {projectV2} from '../v2/production.mjs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {pathToFileURL} from 'node:url';
@@ -93,6 +94,7 @@ export function buildReportInputs({root = process.cwd(), at, reportTime, eventId
   return {
     schema: 1, kind: 'REPORT_INPUT_PROJECTION', decisionAuthority: false,
     validationState: 'NOT_RUN',
+    ...(feed.value.source==='OddsPapi v4'?{v2:projectV2({root,feed:feed.value,at,reportTime,eventId})}:{}),
     limitation: 'Inventory availability is not completed research or issuance clearance. Run existing feed, evidence, Core and publication gates on the exact source bytes. Rebuild if bindings change. Spread line is home-oriented for both sides.',
     report: {...report, ...scheduleMetadataForReport(report, root), ...resolveCoreRelease(root, at)},
     bindings: {feed: feed.binding, coverage: policy.binding,
