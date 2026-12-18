@@ -6,3 +6,7 @@ Stage 2 game intelligence: awaiting explicit user approval. Subsequent stages: 3
 
 ## Stage 2 — approved, in progress
 Verified run 50366309774: 17/17 tests passed. Persistent cache, incremental collection interface and research-run integration committed. Real Pinnacle slate integration test commit 6f5486924ae402df8fd56ad6c26ebff6131302c6 uses synthetic research only. Pending CI verification, operational independent source collector and genuine full-slate research. No Stage 3 authorization or production changes.
+
+## Stage 2 live audit — December 18
+Verified run 50373901981: 19 games, 57 facts, 12 games with required categories, 7 NHL games missing both goalie facts, zero collector errors, zero fresh forecast observations. Category coverage does not imply confirmed personnel.
+User direction: continue independent implementation while tracking starting-goalie collection as outstanding. Do not waive the goalie requirement or mark Stage 2 accepted. Preserve five production tasks and existing production branch.
