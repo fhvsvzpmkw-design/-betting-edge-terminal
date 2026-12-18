@@ -1,0 +1,24 @@
+name: VigScope V2 live research audit
+on:
+  push:
+    branches: [vigscope-v2-clean-rebuild]
+    paths: ['.github/workflows/v2-live-research.yml','v2/espn-collector.mjs','v2/live-research.mjs','v2/research-run.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Read current production inputs without changing production
+        run: |
+          git fetch origin main --depth=1
+          git show FETCH_HEAD:data/live-odds.json > "$RUNNER_TEMP/feed.json"
+          git show FETCH_HEAD:data/game-intelligence/current.json > "$RUNNER_TEMP/capture.json"
+      - name: Verify live research coverage
+        run: node v2/live-research.mjs "$RUNNER_TEMP/feed.json" "$RUNNER_TEMP/research.json" "$RUNNER_TEMP/capture.json"
