@@ -17,7 +17,7 @@ export async function refreshResearch(board,previous,collect,{now=new Date(),max
   let facts=p.facts;
   if(p.missing.length){
    try{
-    const incoming=await collect({eventId:p.eventId,home:p.home,away:p.away,start:p.start,missing:p.missing});
+    const incoming=await collect({eventId:p.eventId,league:board.games.find(g=>g.id===p.eventId).league,home:p.home,away:p.away,start:p.start,missing:p.missing});
     if(!Array.isArray(incoming))throw Error('Collector must return facts');
     const checked=researchPlan({games:board.games.filter(g=>g.id===p.eventId)},[{eventId:p.eventId,home:p.home,away:p.away,start:p.start,facts:incoming}],{now,maxAgeMinutes})[0];
     facts=[...facts,...checked.facts.filter(f=>p.missing.includes(f.kind))];
