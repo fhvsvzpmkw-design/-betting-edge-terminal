@@ -356,6 +356,12 @@
     .vigToday button,.vigToday article{border:1px solid var(--line,#345);border-radius:8px;padding:12px;background:rgba(12,36,48,.45)}
     .vigToday button{margin-top:12px;font-family:inherit}
     .vigTodayGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin-top:12px}
+    .vigToday article{min-width:0}
+    .vigToday .vigPrices{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);gap:6px 9px;align-items:center;margin-top:8px;font:600 clamp(11px,3vw,13px)/1.35 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+    .vigPrices>span{text-align:right;white-space:nowrap}
+    .vigPrices>b{overflow-wrap:anywhere;font-weight:600}
+    .vigPrices>.vigHead{color:var(--cyan,#6de6dc);font-size:11px}
+    .vigPrices .vigML{color:var(--green,#55ff88)}
     .vigToday small{color:var(--cyan,#6de6dc)}
   `;
   document.head.append(css);
@@ -406,7 +412,9 @@
   views.forEach(v=>v.position());
   function paint(){
     const now=Date.now(), stamp=Date.parse(feed?.generatedAt);
-    const valid=Number.isFinite(stamp)&&stamp<=now&&day(stamp)===day(now);
+    const valid=Number.isFinite(stamp)&&stamp<=now&&now-stamp<86400000&&feed.source==='OddsPapi v4'&&
+      feed.bookmakers?.length===1&&feed.bookmakers[0]==='Pinnacle';
+    const fresh=valid&&day(stamp)===day(now)&&now-stamp<=4500000;
     const current=Number.isFinite(Date.parse(latest?.ts))&&day(Date.parse(latest.ts))===day(now);
     const upcoming=valid?feed.events.filter(e=>e.status==='pending'&&Date.parse(e.date)>now&&day(Date.parse(e.date))===day(now)&&
       /^usa-(nba|nhl|nfl|mlb|wnba|ncaa|ncaaf|ncaab)$/.test(e.league?.slug)&&
@@ -416,25 +424,50 @@
     for(const {panel,position} of views){
       position();
       panel.replaceChildren();
-      add(panel,'summary',day(now)+' · '+(upcoming.length?upcoming.length+' upcoming games · '+clock(stamp)+' PT snapshot':valid?'No upcoming games shown':'Schedule unavailable'));
-      add(panel,'div',current?'Latest report issued at '+clock(Date.parse(latest.ts))+' PT.':latest?'No picks published today.':'Report status unavailable.');
+      const title=upcoming.length?(fresh?'LIVE MARKET BOARD':'UPCOMING GAMES')+' · '+upcoming.length+' games':
+        valid?'No more games in this snapshot':loading?'Checking schedule…':'Awaiting schedule update';
+      add(panel,'summary',day(now)+' · '+title);
+      add(panel,'div',current?'Latest report issued at '+clock(Date.parse(latest.ts))+' PT.':
+        latest?'No official picks published today.':'Official report status unavailable.');
       if(current&&board.classList.contains('vigArchiveClosed')){
         const reload=add(panel,'button','Load today’s report');
         reload.onclick=()=>window.top.location.reload();
       }
-      if(upcoming.length)add(panel,'div',now-stamp>4500000?'Prices expired. Schedule only.':'Moneylines at collection · No picks or stakes');
+      if(upcoming.length)add(panel,'small',fresh?'Pinnacle · '+clock(stamp)+' PT snapshot · Prices only, no picks or stakes':
+        'Schedule only · Prices expired');
       const grid=add(panel,'div','');
       grid.className='vigTodayGrid';
       for(const e of upcoming){
         const row=add(grid,'article','');
         add(row,'small',e.league.slug.slice(4).toUpperCase()+' · '+clock(Date.parse(e.date))+' PT');
-        add(row,'div',e.away+' at '+e.home).style.fontWeight='700';
-        for(const book of ['Pinnacle']){
-          const m=e.bookmakers?.[book]?.find(x=>x.marketKey==='ml'),q=m?.odds?.[0],t=Date.parse(m?.observedAt);
-          if(!(now-stamp<=4500000&&t<=stamp&&now-t<=4500000&&m.odds.length===1&&q&&!q.draw&&
-            ['away','home'].every(k=>Number.isFinite(+q[k])&&+q[k]>1&&q.selectionKeys?.[k]===e.id+'|ml|'+k+'||')))continue;
-          add(row,'div',book+' · Away '+price(+q.away)+' / Home '+price(+q.home));
+        if(!fresh){add(row,'div',e.away+' at '+e.home);continue}
+        const quotes=market=>{
+          const pairs=(Array.isArray(e.bookmakers?.Pinnacle)?e.bookmakers.Pinnacle:[])
+            .filter(m=>m.marketKey===market&&Array.isArray(m.odds))
+            .flatMap(m=>m.odds.filter(q=>q.mainLine===true).map(q=>({q,t:Date.parse(m.observedAt)})));
+          if(pairs.length!==1)return null;
+          const {q,t}=pairs[0],line=market==='ml'?'':q.hdp;
+          if(!(t<=stamp&&stamp-t<=1800000&&now-t<=4500000)||q.draw||
+             (market!=='ml'&&!Number.isFinite(line)))return null;
+          const sides=market==='totals'?['over','under']:['away','home'];
+          return sides.every(k=>Number.isFinite(+q[k])&&+q[k]>1&&
+            q.selectionKeys?.[k]===e.id+'|'+market+'|'+k+'||'+line)?q:null;
+        };
+        const ml=quotes('ml'),spread=quotes('spread'),total=quotes('totals');
+        const table=add(row,'div','');table.className='vigPrices';
+        for(const h of ['TEAM','ML',e.league.name==='NHL'?'PUCK LINE':e.league.name==='MLB'?'RUN LINE':'SPREAD','TOTAL'])
+          add(table,h==='TEAM'?'b':'span',h).className='vigHead';
+        for(const side of ['away','home']){
+          const n=spread?(side==='away'?-spread.hdp:spread.hdp):0,k=side==='away'?'over':'under';
+          add(table,'b',e[side]);
+          add(table,'span',ml?price(+ml[side]):'—').className='vigML';
+          add(table,'span',spread?(n>0?'+':'')+n+' '+price(+spread[side]):'—');
+          add(table,'span',total?(k==='over'?'O ':'U ')+total.hdp+' '+price(+total[k]):'—');
         }
+      }
+      if(!fresh||!upcoming.length){
+        const retry=add(panel,'button','Refresh schedule');
+        retry.type='button';retry.onclick=refresh;
       }
     }
   }
@@ -448,10 +481,9 @@
     };
     try{
       const [snapshot,index]=await Promise.all([get('./data/live-odds.json').catch(()=>null),get('./run-history.json').catch(()=>null)]);
-      feed=Array.isArray(snapshot?.events)?snapshot:null;
-      latest=index?.runs?.at(-1);
-      paint();
-    }finally{loading=false}
+      if(Array.isArray(snapshot?.events))feed=snapshot;
+      latest=index?.runs?.at(-1)??latest;
+    }finally{loading=false;paint()}
   }
   paint();
   refresh();
