@@ -13,6 +13,7 @@ import {blobSha} from './extract-staged-report.mjs';
 import {loadRuntime} from './core-v14-publication-gate.mjs';
 import {coverage} from './report-intake.mjs';
 import {derivePrimarySelectionInventory,validateCoverageAudit} from './major-sport-market-coverage-gate.mjs';
+import {parseReportDocument} from './report-document-transport.mjs';
 import {runCommand} from './report-run.mjs';
 
 function localTimestamp(now) {
@@ -35,7 +36,16 @@ export function verifySlot({feed,sha,pulse,receipt,now,root}) {
   return row;
 }
 
-export function startSlotReport({root=process.cwd(),reportTime}) {
+export function startSlotReport({root=process.cwd(),reportTime,recoverEmpty=false}) {
+  // Report timestamps use whole seconds. Wait for the actual clock to include a capture
+  // completed in this same second. Never advance the timestamp into the future.
+  const capturePath=path.join(root,'data/game-intelligence/current.json');
+  let capture;
+  try{capture=JSON.parse(fs.readFileSync(capturePath));}catch(e){if(e.code!=='ENOENT')throw e;}
+  const captured=Date.parse(capture?.collectedAt);
+  const clock=Date.now();
+  if(captured<=clock && captured>Math.floor(clock/1000)*1000)
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,1001-clock%1000);
   const now=new Date(),pulse=plannedMainPulse({now,reportTime},root),ts=localTimestamp(now);
   const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
   const commit=git('rev-parse','HEAD');
@@ -49,7 +59,7 @@ export function startSlotReport({root=process.cwd(),reportTime}) {
   const receipt=JSON.parse(read('data/odds-pull-receipts/'+pulse.operatingDate+'.json'));
 
   const prefix=pulse.operatingDate.replaceAll('-','')+'-'+pulse.slot+'-'+reportTime.replace(':','')+'-';
-  const checkpoint='data/report-production/checkpoints/'+prefix+sha+'.json';
+  let checkpoint='data/report-production/checkpoints/'+prefix+sha+'.json';
   const dir=path.dirname(path.join(root,checkpoint));
   if(fs.existsSync(dir))for(const name of fs.readdirSync(dir).filter(n=>n.startsWith(prefix)&&n.endsWith('.json'))){
     const existing=path.join(path.dirname(checkpoint),name);
@@ -58,6 +68,15 @@ export function startSlotReport({root=process.cwd(),reportTime}) {
     assert(status.run.slot===pulse.slot && status.run.canonicalSlot===pulse.canonicalSlot &&
       status.run.ts.slice(0,10)===pulse.operatingDate && status.oddsSnapshot?.feedBlobSha===sha &&
       status.oddsSnapshot.feedGeneratedAt===feed.generatedAt,'Saved checkpoint binding mismatch');
+    if(recoverEmpty&&name===prefix+sha+'.json'&&status.phase==='DRAFT'&&status.revision===1&&
+       capture?.feedGeneratedAt===feed.generatedAt&&captured<=Date.parse(ts)&&captured>=Date.parse(feed.generatedAt)&&capture.records?.length){
+      const original=parseReportDocument(fs.readFileSync(path.join(root,existing),'utf8'),'REPORT_CHECKPOINT');
+      const inputs=original.sidecar.gameIntelligenceInputs;
+      if(inputs?.collectedAt==null&&!inputs?.records?.length&&!inputs?.facts?.length&&!original.report.recs.length){
+        checkpoint='data/report-production/checkpoints/'+prefix+sha+'-capture.json';
+        continue;
+      }
+    }
     return {checkpoint:existing,resumed:true,...status};
   }
   const row=verifySlot({feed,sha,pulse,receipt,now,root});
@@ -127,8 +146,8 @@ export function startSlotReport({root=process.cwd(),reportTime}) {
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
   try{
     const [flag,reportTime,...rest]=process.argv.slice(2);
-    assert(flag==='--report-time' && reportTime && !rest.length,'Usage: start-slot-report.mjs --report-time HH:MM');
-    const result=startSlotReport({reportTime});
+    assert(flag==='--report-time' && reportTime && (!rest.length||rest.length===1&&rest[0]==='--recover-empty'),'Usage: start-slot-report.mjs --report-time HH:MM');
+    const result=startSlotReport({reportTime,recoverEmpty:rest.length===1});
     console.log(JSON.stringify({...result,next:'node tools/report-run.mjs next --checkpoint '+result.checkpoint},null,2));
   }catch(error){console.error(error.message);process.exitCode=1;}
 }
