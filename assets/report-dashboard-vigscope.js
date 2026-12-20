@@ -357,6 +357,9 @@
     .vigToday button{margin-top:12px;font-family:inherit}
     .vigTodayGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin-top:12px}
     .vigToday article{min-width:0}
+    .vigBrief{border-top:1px solid var(--line,#345);margin-top:10px;padding-top:8px;overflow-wrap:anywhere}
+    .vigBrief div{margin:4px 0}
+    .vigBrief a{display:inline-block;color:var(--cyan,#6de6dc);font-size:11px;margin-right:10px}
     .vigToday .vigPrices{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);gap:6px 9px;align-items:center;margin-top:8px;font:600 clamp(11px,3vw,13px)/1.35 ui-monospace,monospace;font-variant-numeric:tabular-nums}
     .vigPrices>span{text-align:right;white-space:nowrap}
     .vigPrices>b{overflow-wrap:anywhere;font-weight:600}
@@ -392,7 +395,7 @@
         section.dataset.archive=archive;
         root.classList.toggle('vigArchiveClosed',!!archive);
         toggle.hidden=!archive;
-        panel.open=!!archive;
+        panel.open=!!archive||!Number.isFinite(stamp);
         updateToggle();
         const label=root.querySelector('#runnerMarket .sectiontitle');
         if(label&&archive)label.textContent='ARCHIVE // MARKET SNAPSHOT';
@@ -404,7 +407,28 @@
   const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
   const clock=t=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Vancouver',hour:'numeric',minute:'2-digit'}).format(t);
   const price=n=>n>=2?'+'+Math.round((n-1)*100):String(-Math.round(100/(n-1)));
-  let feed,latest,loading=false;
+  let feed,latest,research,loading=false;
+  function showResearch(row,e,now){
+    if(research?.schema!==1||research.feedGeneratedAt!==feed.generatedAt||!Array.isArray(research.games))return;
+    const game=research.games.find(g=>g?.eventId===e.id&&g.home===e.home&&g.away===e.away&&g.start===e.date);
+    if(!Array.isArray(game?.notes))return;
+    const notes=game.notes.filter(n=>typeof n?.text==='string'&&Array.isArray(n.sources)&&n.sources.length&&
+      n.sources.every(s=>Date.parse(s?.checkedAt)<=now&&now-Date.parse(s.checkedAt)<=4500000));
+    if(!notes.length)return;
+    const box=add(row,'div','');box.className='vigBrief';
+    add(box,'small','PREGAME RESEARCH · UNISSUED');
+    const sources=new Map();
+    for(const note of notes){
+      add(box,'div',note.text);
+      for(const {url,checkedAt} of note.sources){
+        try{if(new URL(url).protocol==='https:')sources.set(url,checkedAt)}catch{}
+      }
+    }
+    for(const [url,at] of sources){
+      const link=add(box,'a',new URL(url).hostname.replace(/^www[.]/,'')+' · '+clock(Date.parse(at))+' PT');
+      link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+    }
+  }
   function add(parent,tag,copy){
     const node=document.createElement(tag);node.textContent=copy;parent.append(node);return node;
   }
@@ -433,7 +457,7 @@
         const reload=add(panel,'button','Load today’s report');
         reload.onclick=()=>window.top.location.reload();
       }
-      if(upcoming.length)add(panel,'small',fresh?'Pinnacle · '+clock(stamp)+' PT snapshot · Prices only, no picks or stakes':
+      if(upcoming.length)add(panel,'small',fresh?'Pinnacle · '+clock(stamp)+' PT snapshot · No official picks or stakes on this board':
         'Schedule only · Prices expired');
       const grid=add(panel,'div','');
       grid.className='vigTodayGrid';
@@ -464,6 +488,7 @@
           add(table,'span',spread?(n>0?'+':'')+n+' '+price(+spread[side]):'—');
           add(table,'span',total?(k==='over'?'O ':'U ')+total.hdp+' '+price(+total[k]):'—');
         }
+        showResearch(row,e,now);
       }
       if(!fresh||!upcoming.length){
         const retry=add(panel,'button','Refresh schedule');
@@ -480,7 +505,8 @@
       return res.json();
     };
     try{
-      const [snapshot,index]=await Promise.all([get('./data/live-odds.json').catch(()=>null),get('./run-history.json').catch(()=>null)]);
+      const [snapshot,index,cache]=await Promise.all([get('./data/live-odds.json').catch(()=>null),get('./run-history.json').catch(()=>null),get('./data/v2/research.json').catch(()=>null)]);
+      research=cache?.brief;
       if(Array.isArray(snapshot?.events))feed=snapshot;
       latest=index?.runs?.at(-1)??latest;
     }finally{loading=false;paint()}

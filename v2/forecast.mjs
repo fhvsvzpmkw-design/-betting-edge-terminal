@@ -48,3 +48,28 @@ export function projectionContext(game,rows){
      decisionAuthority:false}];
  });
 }
+
+// nfelo includes market information. Accept both sides together at the published handicap only.
+export function nflSpread(game,rows){
+ if(game.league!=='NFL')return [];
+ const contracts=game.contracts.filter(c=>c.market==='spread');
+ if(contracts.length!==2||!contracts.every(c=>Number.isFinite(c.line)&&Number.isInteger(c.line*2)&&!Number.isInteger(c.line)))return [];
+ const pair=contracts.map(c=>rows.filter(r=>r.eventId===game.id&&r.sourceId==='nfelo'&&
+   r.modelFamily==='NFELO'&&r.url==='https://www.nfeloapp.com/games'&&r.evidenceRef&&
+   r.kind==='OUTCOME_PROBABILITY'&&r.marketDetail==='full_game_primary_spread'&&r.period==='FULL_GAME'&&
+   r.side===c.side&&r.line===c.line&&r.sourceField==='nfelo_'+c.side+'_cover_prob_close'&&
+   r.probabilityBasis==='UNCONDITIONAL'&&r.settlement?.includesOvertime===true&&
+   r.settlement.pushRule==='NO_PUSH'&&r.pushProbability===0&&Number.isFinite(r.probability)&&
+   r.probability>0&&r.probability<1&&Number.isFinite(Date.parse(r.observedAt))));
+ if(pair.some(a=>a.length!==1))return [];
+ const [[a],[b]]=pair;
+ if(a.side===b.side||a.line!==-b.line||a.evidenceRef!==b.evidenceRef||a.observedAt!==b.observedAt||
+   Math.abs(a.probability+b.probability-1)>1e-6)return [];
+ return contracts.map((c,i)=>{
+   const [r]=pair[i];
+   const rationale='nfelo (includes market input) estimates a '+(100*r.probability).toFixed(1)+
+     '% chance that '+game[c.side]+' covers '+(c.line>0?'+':'')+c.line+'.';
+   return {selectionKey:c.key,probability:r.probability,checkedAt:r.observedAt,rationale,
+     independentForecastConfirmed:false,forecastSource:{url:r.url,checkedAt:r.observedAt,finding:rationale,evidenceRef:r.evidenceRef}};
+ });
+}

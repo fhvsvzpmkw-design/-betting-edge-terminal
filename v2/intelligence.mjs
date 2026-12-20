@@ -1,5 +1,5 @@
 import {benchmark} from './results.mjs';
-import {moneyline,projectionContext} from './forecast.mjs';
+import {moneyline,nflSpread,projectionContext} from './forecast.mjs';
 import {sourceObservations} from './source-adapter.mjs';
 // Event-level research cache. No network or agent runtime dependency.
 const timestamp=v=>Date.parse(v);
@@ -31,7 +31,7 @@ export function researchReviews(board,records,options={}){
   p.projections=projectionContext(game,rows);
   if(!p.complete)continue;
   const manual=r.forecasts??[];
-  const generated=moneyline(game,rows).filter(f=>!manual.some(m=>m.selectionKey===f.selectionKey));
+  const generated=[...moneyline(game,rows),...nflSpread(game,rows)].filter(f=>!manual.some(m=>m.selectionKey===f.selectionKey));
   for(const f of [...manual,...generated]){
    if(!game.contracts.some(c=>c.key===f.selectionKey))continue;
    reviews.push({...f,sources:f.forecastSource?[...p.facts,f.forecastSource]:p.facts,personnelConfirmed:p.facts.filter(x=>['personnel','homeGoalie','awayGoalie'].includes(x.kind)).every(x=>x.confirmed===true)});

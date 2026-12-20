@@ -16,7 +16,7 @@ function run(script,epoch,env){
     {env:{PATH:process.env.PATH,GITHUB_REPOSITORY:'example/fixture',...env},encoding:'utf8'});
 }
 test('standby clock binds the intended report before or after midnight and rejects expired starts',()=>{
-  for(const [i,time] of ['15:00','22:15','01:15'].entries()){
+  for(const [i,time] of ['13:00','16:30','15:00','22:15','01:15'].entries()){
     const at='2026-12-16T'+time+'Z',start=Date.parse(at)/1000;
     for(const delta of [-118,-55,0,15,47,48]){
       for(const event of ['schedule','push']){
@@ -24,7 +24,7 @@ test('standby clock binds the intended report before or after midnight and rejec
         if(delta>47){assert.equal(result.status,1);continue;}
         assert.equal(result.status,0,result.stderr);
         assert.ok(result.stdout.includes('start='+start));
-        assert.equal(result.stdout.includes('audit=true'),i===2);
+        assert.equal(result.stdout.includes('audit=true'),i===4);
       }
     }
     const plain=run(plan,start,{GITHUB_EVENT_NAME:'push',MESSAGE:'Routine maintenance'});
@@ -38,7 +38,7 @@ test('standby clock binds the intended report before or after midnight and rejec
       const stamp=new Date((start+offset*60)*1000).toISOString();
       assert.ok(calls[n].includes('inputs[scheduled_at]='+stamp));
       assert.ok(calls[n].includes('inputs[trigger_mode]=missing_slot_check'));
-      assert.equal(verify(stamp,new Date(stamp)).canonicalSlot,[2,4,5][i]);
+      assert.equal(verify(stamp,new Date(stamp)).canonicalSlot,[1,3,2,4,5][i]);
     }
   }
 });

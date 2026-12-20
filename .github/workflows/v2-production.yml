@@ -48,11 +48,27 @@ jobs:
         run: |
           node --test v2/*.test.mjs
           node --check tools/report-inputs.mjs
+      - name: Separate expired snapshots from collection failures
+        id: freshness
+        run: |
+          node --input-type=module <<'JS' >> "$GITHUB_OUTPUT"
+          import feed from './data/live-odds.json' with {type:'json'};
+          const age=Date.now()-Date.parse(feed.generatedAt);
+          if(!(age>=0))throw Error('Invalid feed time');
+          console.log('current='+(age<=75*60000));
+          JS
+      - name: Report expired intake
+        if: steps.freshness.outputs.current == 'false'
+        run: |
+          echo "::warning::Expired snapshot. No research or report issued."
+          echo "Expired snapshot. No research or report issued." >> "$GITHUB_STEP_SUMMARY"
       - name: Refresh dated game research with existing inputs
+        if: steps.freshness.outputs.current == 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/review" data/v2
           node v2/production.mjs "$RUNNER_TEMP/review"
       - name: Check report inputs on the same snapshot
+        if: steps.freshness.outputs.current == 'true'
         run: |
           node --input-type=module <<'JS'
           import {buildReportInputs} from './tools/report-inputs.mjs';
@@ -67,7 +83,7 @@ jobs:
           console.log(JSON.stringify({route:input.v2.route,state:input.v2.state,counts:input.v2.counts,inventory:input.counts}));
           JS
       - name: Save matching evidence only
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.freshness.outputs.current == 'true'
         run: |
           if [ ! -f "$RUNNER_TEMP/review/summary.json" ]; then exit 0; fi
           git config user.name 'github-actions[bot]'

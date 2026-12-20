@@ -1,3 +1,4 @@
+import {brief} from './brief.mjs';
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -52,7 +53,7 @@ export async function collectForProduction(root,output){
  const rows=freezeResearch(report,join(output,'pregame.json'));
  // Share event facts only. Use original dated observations from the canonical capture on each read.
  const records=loadRecords(cachePath).map(({eventId,start,home,away,facts,history})=>({eventId,start,home,away,facts,history}));
- writeFileSync(cachePath,JSON.stringify({schema:1,records})+'\n');
+ writeFileSync(cachePath,JSON.stringify({schema:1,records,brief:brief(report)})+'\n');
  const summary={engine:'V2',feedGeneratedAt:feed.generatedAt,rows,counts:report.counts,
    games:report.games.length,errors:report.researchErrors,publicationState:report.publicationState};
  writeFileSync(join(output,'summary.json'),JSON.stringify(summary));
