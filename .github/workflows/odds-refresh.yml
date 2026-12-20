@@ -219,3 +219,19 @@ jobs:
             echo "- Five-pull daily cap: unchanged"
             echo "- Automatic entry: report task or guarded missing slot"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Prepare V2 on the receipt runner before delayed downstream jobs
+        if: success() && steps.provenance.outcome == 'success' && steps.schedule.outputs.request_trigger_source == 'report-task-recovery'
+        timeout-minutes: 7
+        continue-on-error: true
+        run: bash tools/prepare-v2-slot.sh
+
+      - name: Preserve V2 research even if a downstream workflow starts late
+        if: always() && steps.provenance.outcome == 'success' && steps.schedule.outputs.request_trigger_source == 'report-task-recovery'
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: v2-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/v2.*/pregame.json
+          if-no-files-found: warn
+          retention-days: 30
