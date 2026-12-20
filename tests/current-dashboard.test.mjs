@@ -15,18 +15,22 @@ class Element {
 }
 const roots={board:new Element(),market:new Element()};
 const document={head:new Element(),getElementById:id=>roots[id],createElement:()=>new Element(),addEventListener(){}};
-const feed={generatedAt:'2026-12-14T16:02:31Z',events:[{status:'pending',date:'2026-12-14T19:00:00Z',league:{slug:'usa-nhl'},sport:{slug:'ice-hockey'},away:'Buffalo',home:'Ottawa'}]};
-let tick;
+const feed={source:'OddsPapi v4',bookmakers:['Pinnacle'],generatedAt:'2026-12-14T16:02:31Z',events:[{id:'fixture',status:'pending',date:'2026-12-14T19:00:00Z',league:{slug:'usa-nhl'},sport:{slug:'ice-hockey'},away:'Buffalo',home:'Ottawa'}]};
+let tick,refresh;
+const game=feed.events[0];
+const brief={schema:1,games:[{eventId:game.id,home:game.home,away:game.away,start:game.date,
+  notes:[{text:'Current goalie evidence',sources:[{checkedAt:new Date(now).toISOString(),url:'https://example.org'}]}]}]};
+
 vm.runInNewContext(source.slice(source.indexOf('// Current schedule and observed prices')),{
-  document,Date:class extends Date{static now(){return now}},Intl,AbortSignal,MutationObserver:class{observe(){}},
-  setInterval(fn,ms){if(ms===30000)tick=fn},
-  fetch:async url=>({ok:true,json:async()=>url.includes('history')?{runs:[{ts:issued}]}:feed})
+  document,Date:class extends Date{static now(){return now}},Intl,URL,AbortSignal,MutationObserver:class{observe(){}},
+  setInterval(fn,ms){if(ms===30000)tick=fn;if(ms===300000)refresh=fn},
+  fetch:async url=>({ok:true,json:async()=>url.includes('research')?{brief}:url.includes('history')?{runs:[{ts:issued}]}:feed})
 });
 await new Promise(resolve=>setImmediate(resolve));
 for(const root of Object.values(roots)){
   const [panel,button]=root.firstElementChild.children;
   assert.equal(panel.open,true);
-  assert.match(panel.children[0].textContent,/1 upcoming/);
+  assert.match(panel.children[0].textContent,/UPCOMING GAMES · 1 game/);
   assert.match(panel.children[2].textContent,/expired/);
   assert.match(button.textContent,/2026-11-17/);
   assert(root.classes.has('vigArchiveClosed'));
@@ -40,3 +44,18 @@ for(const root of Object.values(roots)){
   assert(!root.classes.has('vigArchiveClosed'));
   assert(root.firstElementChild.children[1].hidden);
 }
+
+const contents=node=>[node.textContent,...node.children.map(contents)].join(' ');
+feed.generatedAt=brief.feedGeneratedAt=new Date(now-60000).toISOString();
+await refresh();
+for(const root of Object.values(roots))assert.match(contents(root),/PREGAME RESEARCH · UNISSUED.*Current goalie evidence/);
+brief.feedGeneratedAt=new Date(now-120000).toISOString();
+await refresh();
+assert.doesNotMatch(contents(roots.board),/Current goalie evidence/);
+brief.feedGeneratedAt=feed.generatedAt;
+brief.games[0].notes[0].sources[0].checkedAt=new Date(now-76*60000).toISOString();
+await refresh();
+assert.doesNotMatch(contents(roots.board),/Current goalie evidence/);
+feed.bookmakers=['Other'];
+await refresh();
+assert.match(contents(roots.board),/Awaiting schedule update/);

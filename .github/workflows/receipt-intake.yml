@@ -28,6 +28,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          # Initial intake needs checkpoints and inputs. The publisher alone replays History.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/history/runs/
+            !/data/history/research-fit/
+            !/data/history/results-index.json
+            !/data/game-intelligence/captures/
       - uses: actions/setup-node@v4
         with:
           node-version: '24'

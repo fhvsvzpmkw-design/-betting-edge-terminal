@@ -28,9 +28,14 @@ async function verify(){
   const row=verifySelectedReport(index,latest);
   const exact=scheduledIssue?verifyScheduledReport(index,scheduledIssue):null;
   const files=new Set([row.path,row.researchFitPath,'data/live-odds.json','assets/report-dashboard-vigscope.js']);
+  const research=read('data/v2/research.json');
+  if(research.brief?.schema===1&&research.brief.feedGeneratedAt===JSON.parse(feed).generatedAt)
+    files.add('data/v2/research.json');
   if(exact){files.add(exact.path);files.add(exact.researchFitPath);}
   for(const path of files){
-    assert.equal(blobSha(await remote(path)),blobSha(fs.readFileSync(path)),path+' differs on public site');
+    // Compare the committed object ID without checking out four GB of archived reports.
+    const expected=execFileSync('git',['rev-parse','--verify','HEAD:'+path],{encoding:'utf8'}).trim();
+    assert.equal(blobSha(await remote(path)),expected,path+' differs on public site');
     console.log('Verified public bytes',path);
   }
   console.log('Latest verified issue',latest.id);

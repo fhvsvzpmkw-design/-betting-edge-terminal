@@ -448,7 +448,7 @@
     for(const {panel,position} of views){
       position();
       panel.replaceChildren();
-      const title=upcoming.length?(fresh?'LIVE MARKET BOARD':'UPCOMING GAMES')+' · '+upcoming.length+' games':
+      const title=upcoming.length?(fresh?'LIVE MARKET BOARD':'UPCOMING GAMES')+' · '+upcoming.length+(upcoming.length===1?' game':' games'):
         valid?'No more games in this snapshot':loading?'Checking schedule…':'Awaiting schedule update';
       add(panel,'summary',day(now)+' · '+title);
       add(panel,'div',current?'Latest report issued at '+clock(Date.parse(latest.ts))+' PT.':

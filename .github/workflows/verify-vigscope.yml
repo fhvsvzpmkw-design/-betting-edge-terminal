@@ -8,7 +8,7 @@ on:
     - cron: '6 23 * * *'
     - cron: '6 2 * * *'
   workflow_run:
-    workflows: [Report history staged publication, Refresh Betting Edge odds]
+    workflows: [Report history staged publication, Refresh Betting Edge odds, Betting Edge V2 research]
     types: [completed]
     branches: [main]
   push:
@@ -34,6 +34,18 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /tests/slot-watchdog.test.mjs
+            /tests/vigscope-delivery-check.test.mjs
+            /tests/current-dashboard.test.mjs
+            /assets/report-dashboard-vigscope.js
+            /run-history.json
+            /data/main-schedule.json
+            /data/live-odds.json
+            /data/v2/research.json
+            /data/history/staging/report-bundle.json
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
