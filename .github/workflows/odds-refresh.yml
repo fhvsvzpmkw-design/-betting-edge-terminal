@@ -36,6 +36,8 @@ permissions:
 
 jobs:
   refresh:
+    outputs:
+      report_time: ${{ steps.handoff.outputs.report_time }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -76,6 +78,7 @@ jobs:
             /tests/slot-watchdog.test.mjs
             /core/pinnacle-sharp-benchmark-v1.4.json
             /run-history.json
+            /data/history/staging/report-bundle.json
             /data/main-schedule.json
             /data/crypto-fight-watch.json
             /data/live-odds*.json
@@ -235,3 +238,35 @@ jobs:
           path: ${{ runner.temp }}/v2.*/pregame.json
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Resolve any unissued report from the receipt after collection or standby
+        id: handoff
+        if: success() && (steps.provenance.outcome == 'success' || inputs.trigger_mode == 'missing_slot_check')
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {plan} from './tools/slot-handoff.mjs';
+          const match=plan();
+          if(match){
+            const meta=JSON.parse(fs.readFileSync('data/live-odds.json')).scheduleMeta;
+            const report=new Date(Date.parse(meta.triggerScheduledAt)+600000);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT,'report_time='+report.toISOString()+'\n');
+          }
+          JS
+
+  handoff:
+    needs: refresh
+    if: needs.refresh.outputs.report_time != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Wake card review without accessing the provider
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_TIME: ${{ needs.refresh.outputs.report_time }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/finish-slot.yml/dispatches" \
+            -f ref=main -f "inputs[slot_start]=$REPORT_TIME"
