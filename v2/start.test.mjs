@@ -28,6 +28,13 @@ test('all five slots preserve ownership across retries and delayed starts',t=>{
  assert.equal(late(),'RECOVER_RECEIPT');
  save('data/report-production/checkpoints/20261220-evening-1515-example.json',{});
  assert.equal(late(),'RESUME');
+ const base='data/report-production/checkpoints/20261220-evening-1515-example';
+ save(base+'.json',{phase:'DRAFT',revision:1});
+ save(base+'-capture.json',{phase:'DRAFT',revision:1});
+ const resume=()=>start('2026-12-20','15:15',{root,now:new Date('2026-12-21T00:30Z')}).checkpoints;
+ assert.deepEqual(resume(),[base+'-capture.json']);
+ save(base+'.json',{phase:'DRAFT',revision:2});
+ assert.equal(resume().length,2);
  save('run-history.json',{runs:[{date:'2026-12-20',slot:'evening'}]});
  assert.equal(late(),'VERIFY_ISSUED');
 });

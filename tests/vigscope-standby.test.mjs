@@ -33,8 +33,8 @@ test('standby clock binds the intended report before or after midnight and rejec
     const output=run(mock+wake,start,{START:String(start)});
     assert.equal(output.status,0,output.stderr);
     const calls=output.stdout.trim().split('\n').filter(line=>line.startsWith('api '));
-    assert.equal(calls.length,2);
-    for(const [n,offset] of [12,37].entries()){
+    assert.equal(calls.length,3);
+    for(const [n,offset] of [5,12,37].entries()){
       const stamp=new Date((start+offset*60)*1000).toISOString();
       assert.ok(calls[n].includes('inputs[scheduled_at]='+stamp));
       assert.ok(calls[n].includes('inputs[trigger_mode]=missing_slot_check'));
@@ -43,13 +43,13 @@ test('standby clock binds the intended report before or after midnight and rejec
   }
 });
 
-test('a failed dispatch cannot cancel the second check or silently pass',()=>{
+test('a failed dispatch cannot cancel later checks or silently pass',()=>{
   const start=Date.parse('2026-12-16T01:15Z')/1000;
-  for(const failed of ['1','2','both']){
-    const mock='n=0\nsleep(){ :; }\ngh(){ n=$((n+1)); echo "attempt $n"; [[ "$FAILED" != "$n" && "$FAILED" != both ]]; }\n';
+  for(const failed of ['1','2','3','all']){
+    const mock='n=0\nsleep(){ :; }\ngh(){ n=$((n+1)); echo "attempt $n"; [[ "$FAILED" != "$n" && "$FAILED" != all ]]; }\n';
     const output=run(mock+wake,start,{START:String(start),FAILED:failed});
     assert.equal(output.status,1);
-    assert.match(output.stdout,/attempt 1[\s\S]*attempt 2/);
-    assert.ok(output.stdout.includes('Failed dispatches: '+(failed==='both'?2:1)));
+    assert.match(output.stdout,/attempt 1[\s\S]*attempt 2[\s\S]*attempt 3/);
+    assert.ok(output.stdout.includes('Failed dispatches: '+(failed==='all'?3:1)));
   }
 });

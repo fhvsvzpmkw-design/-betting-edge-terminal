@@ -1,6 +1,6 @@
 name: VigScope early standby
 on:
-  # Arm 277 minutes ahead. The actual checks remain +12 and +37.
+  # Arm 277 minutes ahead. Check at the first eligible minute, then +12 and +37.
   schedule:
     - cron: '23 8 * * *'
     - cron: '53 11 * * *'
@@ -64,7 +64,7 @@ jobs:
           set -eu
           failures=0
           sent=0
-          for offset in 12 37; do
+          for offset in 5 12 37; do
             check=$((START+offset*60))
             delay=$((check-$(date +%s)))
             if ((delay>0)); then sleep "$delay"; fi

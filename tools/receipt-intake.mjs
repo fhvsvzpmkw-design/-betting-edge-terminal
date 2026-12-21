@@ -35,11 +35,13 @@ export function receiptIntake(runId,root=process.cwd()){
   const ready=eligible(runId,root);
   if(!ready)return null;
   const {slot}=ready;
-  const draft=startSlotReport({root,reportTime:slot.plannedReportTime});
+  const history=path.join(root,'run-history.json');
+  if(fs.existsSync(history)&&JSON.parse(fs.readFileSync(history)).runs.some(r=>r.date===slot.operatingDate&&r.slot===slot.slotName))return null;
+  const draft=startSlotReport({root,reportTime:slot.plannedReportTime,recoverEmpty:true});
   if(draft.resumed)return null;
   assert(draft.phase==='DRAFT'&&draft.completion.publicationState==='NOT_ISSUED'&&
     draft.research.evaluated===0,'Unexpected initial state');
-  assert(/^data\/report-production\/checkpoints\/\d{8}-(open|main|final_morning|evening|late)-\d{4}-[a-f0-9]{40}\.json$/.test(draft.checkpoint));
+  assert(/^data\/report-production\/checkpoints\/\d{8}-(open|main|final_morning|evening|late)-\d{4}-[a-f0-9]{40}(-capture)?\.json$/.test(draft.checkpoint));
   return draft.checkpoint;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){

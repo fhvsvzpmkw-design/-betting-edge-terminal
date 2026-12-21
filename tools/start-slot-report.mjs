@@ -61,7 +61,12 @@ export function startSlotReport({root=process.cwd(),reportTime,recoverEmpty=fals
   const prefix=pulse.operatingDate.replaceAll('-','')+'-'+pulse.slot+'-'+reportTime.replace(':','')+'-';
   let checkpoint='data/report-production/checkpoints/'+prefix+sha+'.json';
   const dir=path.dirname(path.join(root,checkpoint));
-  if(fs.existsSync(dir))for(const name of fs.readdirSync(dir).filter(n=>n.startsWith(prefix)&&n.endsWith('.json'))){
+  // A successful recovery leaves the original empty draft intact. Resume the
+  // recovered copy first even on filesystems with arbitrary directory order.
+  const recovered=prefix+sha+'-capture.json';
+  const names=fs.existsSync(dir)?fs.readdirSync(dir).filter(n=>n.startsWith(prefix)&&n.endsWith('.json')):[];
+  names.sort((a,b)=>Number(b===recovered)-Number(a===recovered));
+  for(const name of names){
     const existing=path.join(path.dirname(checkpoint),name);
     const status=runCommand({command:'status',root,checkpoint:existing});
     if(status.run.feedBlobSha!==sha) continue;
@@ -72,7 +77,7 @@ export function startSlotReport({root=process.cwd(),reportTime,recoverEmpty=fals
        capture?.feedGeneratedAt===feed.generatedAt&&captured<=Date.parse(ts)&&captured>=Date.parse(feed.generatedAt)&&capture.records?.length){
       const original=parseReportDocument(fs.readFileSync(path.join(root,existing),'utf8'),'REPORT_CHECKPOINT');
       const inputs=original.sidecar.gameIntelligenceInputs;
-      if(inputs?.collectedAt==null&&!inputs?.records?.length&&!inputs?.facts?.length&&!original.report.recs.length){
+      if(inputs?.collectedAt==null&&!inputs?.records?.length&&!inputs?.facts?.length&&!inputs?.curatedPicks?.length&&!original.report.recs.length){
         checkpoint='data/report-production/checkpoints/'+prefix+sha+'-capture.json';
         continue;
       }

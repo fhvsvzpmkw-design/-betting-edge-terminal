@@ -71,6 +71,21 @@ test('real controller produces one bound unfinished draft and reopens without re
   assert.equal(state.sidecar.primaryAnalysis.receipts[0].quote.quoteObservedAt,'2026-12-13T15:01:00Z');
   assert.equal(state.report.oddsSnapshot.feedBlobSha,sha);
   assert.equal(runCommand({root,command:'next',checkpoint:started.checkpoint}).workPlan.events.length,1);
+  // The same receipt can gain research after the first empty checkpoint.
+  const capture={schema:1,collectedAt:generatedAt,feedGeneratedAt:generatedAt,records:[{
+    eventId:'test-event',sport:'MLB',home:'Home',away:'Away',startTime:feed.events[0].date,
+    observedAt:generatedAt,sourceId:'fixture',recordId:'test-capture'}]};
+  put('data/game-intelligence/current.json',capture);
+  put('run-history.json',{runs:[{date:operatingDate,slot:'main'}]});
+  assert.equal(receiptIntake('123',root),null);
+  put('run-history.json',{runs:[]});
+  const recovered=receiptIntake('123',root);
+  assert.equal(recovered,initial.slice(0,-5)+'-capture.json');
+  const second=parseReportDocument(fs.readFileSync(path.join(root,recovered)),'REPORT_CHECKPOINT');
+  assert.equal(second.sidecar.gameIntelligenceInputs.records.length,1);
+  assert.equal(second.report.recs.length,0);
+  assert.equal(receiptIntake('123',root),null);
+  assert.equal(startSlotReport(opts).checkpoint,recovered);
   t.mock.timers.tick(80*60000);
   assert.equal(receiptIntake("123",root),null);
   assert.equal(startSlotReport(opts).resumed,true);

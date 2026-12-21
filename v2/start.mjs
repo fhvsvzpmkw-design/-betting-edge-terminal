@@ -2,6 +2,7 @@
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {parseReportDocument} from '../tools/report-document-transport.mjs';
 import {dispatch} from './dispatch.mjs';
 import {plannedMainPulse} from '../tools/main-schedule.mjs';
 import {buildScheduledOddsRunRequest} from '../tools/odds-run-request.mjs';
@@ -18,7 +19,15 @@ export function start(date,time,{root=process.cwd(),now=new Date()}={}){
  const dir='data/report-production/checkpoints';
  const prefix=[date.replaceAll('-',''),pulse.slot,time.replace(':',''),''].join('-');
  const saved=existsSync(join(root,dir))?readdirSync(join(root,dir)).filter(n=>n.startsWith(prefix)&&n.endsWith('.json')):[];
- if(saved.length)return result('RESUME',{checkpoints:saved.map(n=>join(dir,n))});
+ if(saved.length){
+   // Suppress only the matching untouched original once its recovery exists.
+   const active=saved.filter(n=>{
+     if(n.endsWith('-capture.json')||!saved.includes(n.slice(0,-5)+'-capture.json'))return true;
+     const original=parseReportDocument(readFileSync(join(root,dir,n)),'REPORT_CHECKPOINT');
+     return original.phase!=='DRAFT'||original.revision!==1;
+   });
+   return result('RESUME',{checkpoints:active.map(n=>join(dir,n))});
+ }
  const receipt='data/odds-pull-receipts/'+date+'.json';
  const receipts=existsSync(join(root,receipt))?read(receipt):null;
  if(receipts&&(receipts.schema!==1||receipts.operatingDate!==date||!receipts.slots))throw Error('Invalid receipt');
