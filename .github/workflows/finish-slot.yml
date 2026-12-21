@@ -1,0 +1,145 @@
+name: Recover reviewed VigScope cards
+on:
+  workflow_run:
+    workflows: [Refresh Betting Edge odds, Prepare unissued report draft]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      slot_start:
+        description: Exact report time in UTC from the standby
+        required: true
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/finish-slot.yml
+      - tools/slot-*.mjs
+      - tools/finish-slot.mjs
+      - tests/finish-slot.test.mjs
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /v2/
+            /tests/finish-slot.test.mjs
+            /data/main-schedule.json
+            /data/game-intelligence/current.json
+            /assets/
+            /core/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/finish-slot.test.mjs
+      - name: Check the NHL source adapter against upcoming games without issuing
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {hockey} from './tools/slot-opinions.mjs';
+          const {facts,records}=JSON.parse(fs.readFileSync('data/game-intelligence/current.json'));
+          const upcoming=records.filter(r=>r.sourceId==='moneypuck'&&r.side==='home'&&Date.parse(r.startTime)>Date.now());
+          for(const g of upcoming.slice(0,5)){
+            try {
+              const proof=await hockey({...g,start:g.startTime},records.filter(r=>r.eventId===g.eventId&&r.sourceId==='moneypuck'),facts.filter(r=>r.eventId===g.eventId));
+              console.log(g.eventId,proof.officialFact);
+            } catch(e){console.log('::warning::'+g.eventId+' '+e.message);}
+          }
+          JS
+  recover:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request' && (github.event.workflow_run.name == 'Refresh Betting Edge odds' || github.event.workflow_run.event != 'push')))
+    permissions:
+      contents: write
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    concurrency:
+      group: recover-current-vigscope
+      cancel-in-progress: false
+    env:
+      COLLECTOR: ${{ github.event.workflow_run.name == 'Refresh Betting Edge odds' && github.event.workflow_run.id || '' }}
+      SLOT_START: ${{ inputs.slot_start || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /v2/
+            /assets/*.js
+            /assets/*.mjs
+            /assets/*.json
+            /core/
+            /run-history.json
+            /data/main-schedule.json
+            /data/odds-pull-receipts/
+            /data/live-odds.json
+            /data/history/staging/report-bundle.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Bind to one unissued slot
+        id: plan
+        run: node tools/slot-handoff.mjs
+      - name: Allow the scheduled producer first review
+        if: steps.plan.outputs.run != ''
+        env:
+          WAIT_SECONDS: ${{ steps.plan.outputs.wait }}
+          DAY: ${{ steps.plan.outputs.date }}
+          PREFIX: ${{ steps.plan.outputs.prefix }}
+        run: |
+          set -eu
+          sleep "$WAIT_SECONDS"
+          git fetch --depth=1 origin main
+          git checkout --detach FETCH_HEAD
+          git sparse-checkout add '/*.md' '/docs/*.md' '/research/' '/data/*.json' '/data/ledger/' '/data/walters/nfl/' '/data/v2/' '/data/game-intelligence/current.json' "/data/report-production/checkpoints/$PREFIX*" "/data/history/runs/$DAY/" "/data/history/research-fit/$DAY/"
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get -qq update && sudo apt-get -qq install poppler-utils || echo "::warning::NBA PDF reader unavailable"
+          fi
+      - name: Match snapshot, recheck sources and run the controller
+        if: steps.plan.outputs.run != ''
+        id: finish
+        env:
+          RUN_ID: ${{ steps.plan.outputs.run }}
+        run: node tools/finish-slot.mjs "$RUN_ID"
+      - name: Commit the reviewed checkpoint and frozen candidate
+        if: steps.finish.outputs.checkpoint != ''
+        env:
+          FILE: ${{ steps.finish.outputs.checkpoint }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bundle=data/history/staging/report-bundle.json
+          git config user.name betting-edge-bot
+          git config user.email actions@users.noreply.github.com
+          git add -- "$FILE" "$bundle"
+          test "$(git diff --cached --name-only | wc -l)" -eq 2
+          base=$(git rev-parse HEAD)
+          candidate=$(git write-tree)
+          expected=$(git rev-parse ":$bundle")
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            head=$(git rev-parse FETCH_HEAD)
+            git diff --exit-code --quiet "$base" "$head" -- "$FILE" "$bundle" run-history.json data/live-odds.json data/oddspapi-observer.json data/ledger/public-ledger.json tools core
+            git checkout --detach -f "$head"
+            git restore --source="$candidate" --staged --worktree -- "$FILE" "$bundle"
+            git commit -m "Stage reviewed zero-stake VigScope recovery for $FILE" -- "$FILE" "$bundle"
+            if git push origin HEAD:main; then
+              git fetch --depth=1 origin main
+              test "$(git rev-parse FETCH_HEAD:$bundle)" = "$expected"
+              test "$(git rev-parse FETCH_HEAD:$FILE)" = "$(git rev-parse HEAD:$FILE)"
+              gh workflow run report-history-staged.yml --ref main -f expected_bundle="$expected"
+              exit 0
+            fi
+          done
+          exit 1

@@ -1,5 +1,6 @@
 // Compile the analyst's explicit contract reviews into an unfrozen report.
 // Never selects a status, changes a quote, authorizes a bet or issues History.
+import {validatePersonnelSemantics} from './personnel-semantic-gate.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -120,9 +121,17 @@ function construct({report,feed,sel,x,n,g,j,r,review,prior,framework,records}){
     'A projected score provides no probability of covering this line.';
   const sourceEvidence=[{id:lid,title:n.origin,kind:'OFFICIAL',url:n.url,finding:n.officialFact,checkedAt:n.asOf,eventId:id,sport},
     {id:mid,title:pname,kind:'MODEL',url:r.url,finding,checkedAt:t,eventId:id,sport}];
+  for(const [index,source] of (n.rosterSources||[]).entries()){
+    assert(/^https:\/\/api-web\.nhle\.com\/v1\/roster\/[A-Z]{3}\/current$/.test(source.url)&&time(source.asOf)<=time(t)&&time(source.asOf)>=time(report.feedGeneratedAt));
+    sourceEvidence.push({id:id+':roster:'+index,kind:'OFFICIAL',title:source.origin,url:source.url,finding:source.fact,checkedAt:source.asOf,eventId:id,sport});
+  }
+  for(const [index,source] of (n.injurySources||[]).entries()){
+    assert(/^https:\/\/(www\.|site\.api\.)?espn\.com\//.test(source.url)&&time(source.asOf)<=time(t)&&time(source.asOf)>=time(report.feedGeneratedAt));
+    sourceEvidence.push({id:id+':injury:'+index,kind:'REPORTING',title:source.origin,url:source.url,finding:source.fact,checkedAt:source.asOf,eventId:id,sport});
+  }
   const factSource=n.fallback;
   if(factSource)sourceEvidence.push({id:fid,title:factSource.origin,kind:'REPORTING',url:factSource.url,finding:factSource.fact,checkedAt:factSource.asOf,eventId:id,sport});
-  const infoIds=factSource?[lid,fid]:[lid];
+  const infoIds=sourceEvidence.filter(a=>a.kind!=='MODEL').map(a=>a.id);
   const settlement=ml?'Two-way winner including overtime, with no draw.':'Full game including overtime. '+(Number.isInteger(q.line)?'A tie on the line refunds the stake.':'Half-point line with no push.');
   const historyFit={grade:'NR',priorIds:[],synthesisIds:[],clusterIds:[],finding:'No calibrated sample for this lineup and price.',application:'No historical adjustment.',limitation:'The matchup projection is provisional.',directness:'gap',transportability:'not_applicable'};
   const hist='NR — '+historyFit.finding+' '+historyFit.application+' '+historyFit.limitation;
@@ -240,6 +249,7 @@ export function compile(state,feed,notes,root=process.cwd()){
       const row=coverage.selections.find(a=>a.selectionId===sel.selectionId);
       const {eligibleExactRecordIds,contextRecordIds,records,gapReasons}=row;
       const result=construct({...task,report,feed,review:{eligibleExactRecordIds,contextRecordIds,records,gapReasons}});
+      validatePersonnelSemantics({...report,recs:[result.decision]},{...s,recommendations:[result.evidence]});
       result.evidence.ordinal=report.recs.length+1;
       report.recs.push(result.decision);
       s.recommendations.push(result.evidence);

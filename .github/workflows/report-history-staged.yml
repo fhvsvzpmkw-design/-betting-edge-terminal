@@ -7,6 +7,11 @@ name: Report history staged publication
 
 on:
   workflow_dispatch:
+    inputs:
+      expected_bundle:
+        description: Optional exact staged blob for recovery
+        required: false
+        type: string
   push:
     branches: [main]
     paths:
@@ -40,6 +45,12 @@ jobs:
           BEFORE_COMMIT: ${{ github.event.before }}
           EVENT_NAME: ${{ github.event_name }}
         run: node --default-to-experimental-regexp-engine tools/resolve-report-publication.mjs
+      - name: Verify the recovery handoff
+        if: inputs.expected_bundle != ''
+        env:
+          EXPECTED: ${{ inputs.expected_bundle }}
+          RESOLVED: ${{ steps.candidate.outputs.candidate_blob_sha }}
+        run: test "$EXPECTED" = "$RESOLVED"
       - name: Require clean durable history before candidate publication
         run: node tools/report-pipeline.mjs history
       - name: Extract exact triggering candidate
