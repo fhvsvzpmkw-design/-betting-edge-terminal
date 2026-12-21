@@ -55,3 +55,32 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VIGSCOPE_CHECK_CRON: ${{ github.event.schedule }}
+  runner-diagnostics:
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /runner.html
+      - name: Locate HTML drift between the deployed source and public runner
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const source=fs.readFileSync('runner.html','utf8');
+          for(const base of ['https://fhvsvzpmkw-design.github.io/-betting-edge-terminal','https://vigwirelabs.com']){
+            const res=await fetch(base+'/runner.html?build='+Date.now(),{signal:AbortSignal.timeout(15000)});
+            const body=await res.text();
+            let first=0,last=0;
+            while(first<source.length&&body[first]===source[first])first++;
+            while(last<Math.min(source.length,body.length)-first&&source.at(-last-1)===body.at(-last-1))last++;
+            console.log(base,res.status,'exact',source===body,'first difference',first,'lengths',source.length,body.length,
+              'source',JSON.stringify(source.slice(first,first+100)),'public',JSON.stringify(body.slice(first,first+140)),
+              'matching suffix',last,'runtime',body.match(/runner-core-runtime[.]js[^"]*/)?.[0]?.slice(0,80));
+          }
+          JS
