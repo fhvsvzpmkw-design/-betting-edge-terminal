@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
+import {blobSha} from './extract-staged-report.mjs';
 import {slotForFeed} from './odds-slot-state.mjs';
 import {startSlotReport} from './start-slot-report.mjs';
 
@@ -31,6 +32,20 @@ export function intakeState(runId,root=process.cwd()){
   catch{ /* Missing or incomplete capture. Wait within the workflow budget. */ }
   return awaitingCapture(ready.feed,capture)?'wait':'ready';
 }
+// A completed research job has its own ID. Resolve the original collector
+// from the current feed, never from the clock or the research job ID.
+export function capturedRun(root=process.cwd()){
+  const bytes=fs.readFileSync(path.join(root,'data/live-odds.json'));
+  const feed=JSON.parse(bytes);
+  if(feed.scheduleMeta?.triggerSource!=='report-task-recovery')return null;
+  const slot=slotForFeed(feed,root);
+  if(!slot)return null;
+  const file=path.join(root,'data/odds-pull-receipts',slot.operatingDate+'.json');
+  if(!fs.existsSync(file))return null;
+  const row=JSON.parse(fs.readFileSync(file)).slots?.[slot.canonicalSlot];
+  if(!row?.workflowRunId||row.generatedAt!==feed.generatedAt||row.feedBlobSha!==blobSha(bytes))return null;
+  return intakeState(row.workflowRunId,root)==='ready'?row.workflowRunId:null;
+}
 export function receiptIntake(runId,root=process.cwd()){
   const ready=eligible(runId,root);
   if(!ready)return null;
@@ -45,7 +60,9 @@ export function receiptIntake(runId,root=process.cwd()){
   return draft.checkpoint;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
-  if(process.argv[3]==='--state'){
+  if(process.argv[2]==='--captured-run'){
+    process.stdout.write(capturedRun()||'');
+  }else if(process.argv[3]==='--state'){
     console.log(intakeState(process.argv[2]));
   }else{
     const file=receiptIntake(process.argv[2]);

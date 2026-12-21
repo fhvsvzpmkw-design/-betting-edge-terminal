@@ -53,3 +53,13 @@ test('a failed dispatch cannot cancel later checks or silently pass',()=>{
     assert.ok(output.stdout.includes('Failed dispatches: '+(failed==='all'?3:1)));
   }
 });
+
+test('late start skips the overlapping first dispatch',()=>{
+  const start=Date.parse('2026-12-21T15:00Z')/1000;
+  const mock='sleep(){ :; }\ngh(){ echo "$@"; }\n';
+  const out=run(mock+wake,start+13*60,{START:String(start)});
+  assert.equal(out.status,0,out.stderr);
+  assert.doesNotMatch(out.stdout,/15:05:00/);
+  assert.match(out.stdout,/15:12:00/);
+  assert.match(out.stdout,/15:37:00/);
+});

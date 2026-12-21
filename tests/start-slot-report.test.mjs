@@ -1,4 +1,4 @@
-import {receiptIntake} from '../tools/receipt-intake.mjs';
+import {receiptIntake,capturedRun} from '../tools/receipt-intake.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import fs from 'node:fs';
@@ -75,7 +75,11 @@ test('real controller produces one bound unfinished draft and reopens without re
   const capture={schema:1,collectedAt:generatedAt,feedGeneratedAt:generatedAt,records:[{
     eventId:'test-event',sport:'MLB',home:'Home',away:'Away',startTime:feed.events[0].date,
     observedAt:generatedAt,sourceId:'fixture',recordId:'test-capture'}]};
+  assert.equal(capturedRun(root),null);
+  put('data/game-intelligence/current.json',{...capture,feedGeneratedAt:'2026-12-12T15:02:00Z'});
+  assert.equal(capturedRun(root),null);
   put('data/game-intelligence/current.json',capture);
+  assert.equal(capturedRun(root),'123');
   put('run-history.json',{runs:[{date:operatingDate,slot:'main'}]});
   assert.equal(receiptIntake('123',root),null);
   put('run-history.json',{runs:[]});
@@ -87,6 +91,7 @@ test('real controller produces one bound unfinished draft and reopens without re
   assert.equal(receiptIntake('123',root),null);
   assert.equal(startSlotReport(opts).checkpoint,recovered);
   t.mock.timers.tick(80*60000);
+  assert.equal(capturedRun(root),null);
   assert.equal(receiptIntake("123",root),null);
   assert.equal(startSlotReport(opts).resumed,true);
   assert.deepEqual(fs.readFileSync(file),bytes);

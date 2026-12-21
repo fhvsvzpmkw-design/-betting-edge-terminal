@@ -68,6 +68,8 @@ jobs:
             check=$((START+offset*60))
             delay=$((check-$(date +%s)))
             if ((delay>0)); then sleep "$delay"; fi
+            # After a delayed start, send only the newest due check.
+            if ((offset==5 && $(date +%s)>=START+12*60)); then continue; fi
             if (($(date +%s)>check+600)); then continue; fi
             stamp=$(date -u -d "@$check" +%FT%T.000Z)
             if gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/odds-refresh.yml/dispatches" \
