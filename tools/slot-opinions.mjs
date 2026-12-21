@@ -62,6 +62,36 @@ export async function hockey(g,rows,facts,get=json){
   risk:'A switch to '+other[0]+' for '+g.away+' or '+other[1]+' for '+g.home+' could change the matchup. MoneyPuck does not establish which goalie pairing it priced.',
   recheck:'Verify '+goalies.away+' and '+goalies.home+' at warmups and check the final lineup for scratches.'};
 }
+// Native point projections can oppose a contract. Never translate them into win odds.
+export function adverseProjection(q,r){
+ const total=q.marketKey==='totals';
+ if(!Number.isFinite(q.line)||!(total?['over','under']:q.marketKey==='spread'?sides:[]).includes(q.side))return;
+ const field=total?'total':'home_margin',value=total?r.projection?.total:r.projection?.homeSpread;
+ if(!Number.isFinite(value)||r.sourceField!==field||!String(r.sourceValues?.[field]??'').trim()||
+    value!==Number(r.sourceValues[field])*(total?1:-1))return;
+ const gap=(total?value-q.line:q.line-value)*(['home','over'].includes(q.side)?1:-1);
+ if(gap<0)return -gap;
+}
+function scoreReviews(g,rows,quotes,personnel,sport,decisions){
+ const ids=[];
+ for(const q of quotes){
+  const total=q.marketKey==='totals';
+  if(q.eventId!==g.eventId||q.book!=='Pinnacle'||!(q.priceDecimal>1)||!['spread','totals'].includes(q.marketKey)||
+    !(ms(q.quoteObservedAt)<=Date.now()&&Date.now()-ms(q.quoteObservedAt)<=75*60000))continue;
+  const detail='full_game_primary_'+(total?'total':sport==='NHL'?'puck_line':'spread');
+  const models=rows.filter(x=>x.marketDetail===detail&&x.sport===sport&&x.sourceId==='bet_better'&&x.kind==='SCORE_CONTEXT'&&
+   x.period==='FULL_GAME'&&x.state==='PRE_GAME'&&x.url==='https://betbetter.world/predicted-scores/'+sport.toLowerCase());
+  if(models.length!==1)continue;
+  const [r]=models,gap=adverseProjection(q,r);
+  if(!gap)continue;
+  const side=total?q.side+' '+q.line:g[q.side]+' '+(q.side==='home'?q.line:-q.line);
+  const units=sport==='NHL'?'goals':'points';
+  decisions[q.selectionKey]={status:'PASS',reason:'The projection falls '+gap.toFixed(2)+' '+units+' against '+side+
+    '. I would leave this side alone at the current line.',contrary:'The projected margin could reverse with a lineup change. '+personnel.risk};
+  ids.push(r.recordId);
+ }
+ return ids;
+}
 export async function opinions(state,feed,review){
  const nba=basketball();
  const sheet=worksheet(state,feed),notes=template(sheet),inputs=state.sidecar.gameIntelligenceInputs;
@@ -87,18 +117,25 @@ export async function opinions(state,feed,review){
       q.line==null&&q.priceDecimal>1&&ms(q.quoteObservedAt)<=Date.now()&&Date.now()-ms(q.quoteObservedAt)<=75*60000,'Unverified Pinnacle moneyline');
     const edge=(r.probability-1/q.priceDecimal)*100;
     const signal=forecastQualification({edgeProbabilityPoints:edge,priceDecimal:q.priceDecimal,direction:edge>0?'SUPPORTS_PRICE':'NEUTRAL'});
-    if(!signal.lean&&!signal.priceWait)continue;
+
     const opponent=exact.find(x=>x.side!==r.side);
     const alt=rows.find(x=>x.sourceId==='bet_better'&&x.side===r.side&&x.marketDetail===r.marketDetail&&eligible(x)&&x.probability>0&&x.probability<1);
     const injury=personnel.injurySources?.find(x=>x.fact.startsWith(g[r.side]+' '));
     const contrary=(injury?injury.fact+' ':'')+g[opponent.side]+' still has a '+(100*opponent.probability).toFixed(1)+'% chance in the same model.'+
       (alt?' Bet Better shows '+(100*alt.probability).toFixed(1)+'% for '+g[r.side]+' with unclear overtime treatment.':'');
+    if(!signal.lean&&!signal.priceWait){
+     if(edge<0)decisions[key]={status:'PASS',reason:g[r.side]+' falls '+(-edge).toFixed(2)+
+      ' percentage points short of break-even. The forecast favors declining this price.',contrary:
+      g[r.side]+' can still win if the lineup shifts in its favor. '+personnel.risk};
+     continue;
+    }
     decisions[key]={status:signal.lean?'LEAN':'WAIT',reason:g[r.side]+' clears the current break-even price by '+edge.toFixed(2)+' percentage points. '+
        (signal.lean?'Keep this provisional until the lineup check.':'The margin is below the half-point threshold.'),contrary};
    }
-   assert(Object.keys(decisions).length===1,'No unique supported direction');
+   assert(Object.values(decisions).filter(x=>x.status!=='PASS').length<=1,'Competing supported directions');
+   const reviewedScoreIds=scoreReviews(g,rows.filter(eligible),state.sidecar.primaryAnalysis.receipts.map(x=>x.quote),personnel,exact[0].sport,decisions);
    Object.assign(notes.games[g.eventId],personnel,{checkedAt:new Date().toISOString(),decisions,
-     reviewedWinnerIds:exact.map(x=>x.recordId),otherWinnerReviews:rows.filter(x=>eligible(x)&&x.sourceId==='bet_better'&&x.marketDetail==='full_game_moneyline'&&!x.settlement&&x.probability>0&&x.probability<1).map(x=>x.recordId)});
+     reviewedScoreIds,reviewedWinnerIds:exact.map(x=>x.recordId),otherWinnerReviews:rows.filter(x=>eligible(x)&&x.sourceId==='bet_better'&&x.marketDetail==='full_game_moneyline'&&!x.settlement&&x.probability>0&&x.probability<1).map(x=>x.recordId)});
   }catch(e){gaps.push([g.eventId,e.message]);}
  }));
  return {notes,gaps};

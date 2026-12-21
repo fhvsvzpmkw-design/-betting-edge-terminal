@@ -41,6 +41,24 @@ jobs:
         with:
           node-version: '24'
       - run: node --test tests/finish-slot.test.mjs
+      - name: Check upcoming NBA matchup groups without issuing
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get -qq update && sudo apt-get -qq install poppler-utils
+          fi
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {basketball} from './tools/slot-basketball.mjs';
+          const {records}=JSON.parse(fs.readFileSync('data/game-intelligence/current.json'));
+          const nba=basketball();
+          const rows=records.filter(r=>r.sport==='NBA'&&r.sourceId==='espn'&&r.marketDetail==='full_game_moneyline');
+          for(const g of rows.filter(r=>r.side==='home'&&Date.parse(r.startTime)>Date.now())){
+            try {
+              const result=await nba({...g,start:g.startTime},rows.filter(r=>r.eventId===g.eventId));
+              console.log(g.eventId,'NBA matched',result.url);
+            } catch(e){console.log('::warning::'+g.eventId+' '+e.message);}
+          }
+          JS
       - name: Check the NHL source adapter against upcoming games without issuing
         run: |
           node --input-type=module <<'JS'

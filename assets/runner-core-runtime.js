@@ -227,6 +227,15 @@ function coverageSummaryState(run){
   if(!(Array.isArray(coverage.unavailableReasons)&&coverage.unavailableReasons.every(r=>typeof r.reason==='string'&&count(r.count))&&coverage.unavailableReasons.reduce((n,r)=>n+r.count,0)===c.unavailable&&Array.isArray(coverage.discoveryOmissions)&&Array.isArray(coverage.blockers)&&coverage.blockers.length===c.blocked))return 'ERROR';
   return 'VALID';
 }
+function coverageReadout(run){
+  const summary=txt(run.summary,'No summary supplied.');
+  if(coverageSummaryState(run)!=='VALID')return summary;
+  const {selections:c,blockers}=run.coverageSummary;
+  const pending=blockers.filter(x=>x.reason==='RESEARCH_INCOMPLETE').length;
+  if(!pending)return summary;
+  const original='Primary selections: '+c.available+' available; '+c.evaluated+' evaluated; '+c.blocked+' evidence-blocked; '+c.unavailable+' unavailable.';
+  return summary.replace(original,original.replace(c.blocked+' evidence-blocked',pending+' pending review; '+(c.blocked-pending)+' evidence-blocked'));
+}
 function coverageReasonText(reason,coverage){
   const retention=coverage?.source?.maxMarketAgeMinutes;
   const observation=Number(coverage?.source?.quoteObservationVersion)>=1;
@@ -1398,7 +1407,7 @@ function apply(run){
       link.href='https://www.rotowire.com/hockey/headlines/drew-commesso-news-starting-friday-604060';
       link.style.color='inherit';alert.appendChild(link);box.appendChild(alert);
     }
-    const summary=el(d,'div','runnerSummary',correction?'Partial report • The one reviewed selection was withdrawn. 119 other selections remain unfinished. No wager.':txt(run.summary,'No summary supplied.'));box.appendChild(summary);
+    const summary=el(d,'div','runnerSummary',correction?'Partial report • The one reviewed selection was withdrawn. 119 other selections remain unfinished. No wager.':coverageReadout(run));box.appendChild(summary);
     const intelligence=globalThis.BettingEdgeIntelligence?.render(d,issuedMeterRun.gameIntelligence);
     if(intelligence){const details=el(d,'details','runnerMarketReview');details.append(el(d,'summary','','OUTSIDE VIEWS • LINEUPS AND MATCHUP NOTES'),intelligence);box.appendChild(details)}
 

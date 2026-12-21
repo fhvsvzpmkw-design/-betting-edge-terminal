@@ -47,6 +47,19 @@ jobs:
             start=$(date -u -d "today $target" +%s)
             # Late is armed before UTC midnight and may start after midnight.
             if ((start < now-43200)); then start=$((start+86400)); fi
+            # A severely delayed cron can still cover a later authorized slot.
+            # Never send a stale check or remap a dated maintenance request.
+            if ((now>start+47*60 || start-now>16800)); then
+              echo "::warning::Original standby expired. Checking remaining windows."
+              midnight=$((now-now%86400))
+              for minute in 75 780 900 990 1335 1515; do
+                candidate=$((midnight+minute*60))
+                if ((candidate+47*60>=now && candidate-now<=16800)); then
+                  start=$candidate
+                  break
+                fi
+              done
+            fi
           fi
           if ((start-now>16800 || now>start+47*60)); then
             echo "::error::Missed standby window"

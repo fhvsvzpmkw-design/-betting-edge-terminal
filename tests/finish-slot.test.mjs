@@ -4,7 +4,7 @@ import {select} from '../tools/slot-handoff.mjs';
 import {blobSha} from '../tools/extract-staged-report.mjs';
 import {hockey,opinions} from '../tools/slot-opinions.mjs';
 import {injurySection} from '../tools/slot-basketball.mjs';
-import {finish} from '../tools/finish-slot.mjs';
+import {finish,retainStable} from '../tools/finish-slot.mjs';
 import {plannedMainPulse} from '../tools/main-schedule.mjs';
 
 const paired=['away','home'];
@@ -53,4 +53,48 @@ test('an unsupported game never creates an opinion, stake or default pass',async
  assert.equal(notes.games.game.checkedAt,null);
  assert.equal(notes.games.game.decisions.key.status,null);
  assert.equal(typeof finish,'function');
+});
+
+import {adverseProjection} from '../tools/slot-opinions.mjs';
+import fs from 'node:fs';
+import vm from 'node:vm';
+test('grouped NBA times carry only within the game date and time group',()=>{
+ const g={away:'Cleveland Cavaliers',home:'Chicago Bulls',start:'2026-12-22T00:30Z'};
+ const group='Injury Report 10:15 AM\n12/21/2026  07:30 (ET)   NYK@BKN   New York Knicks\n Brooklyn Nets\n';
+ const row='                        CLE@CHI   Cleveland Cavaliers   Player, Example    Out    Injury\n Chicago Bulls  NOT YET SUBMITTED';
+ assert.match(injurySection(g,group+row),/Example Out/);
+ for(const change of ['12/22/2026  ','08:00 (ET)  ','08:00 (ET)  MIA@ORL\n','12/21/2026  '])
+  assert.throws(()=>injurySection(g,group+change+row));
+});
+test('adverse score context uses the home line convention and cannot grade pushes or missing projections',()=>{
+ const spread={projection:{homeSpread:-3},sourceValues:{home_margin:'3'},sourceField:'home_margin'};
+ const total={projection:{total:6},sourceValues:{total:'6'},sourceField:'total'};
+ const gap=(side,line,r=spread)=>adverseProjection({side,line,marketKey:r===total?'totals':'spread'},r);
+ assert.equal(gap('home',-4),1);assert.equal(gap('away',-4),undefined);
+ assert.equal(gap('away',1.5),4.5);assert.equal(gap('home',-3),undefined);
+ assert.equal(gap('over',6.5,total),0.5);assert.equal(gap('under',5.5,total),0.5);
+ assert.equal(gap('over',null,total),undefined);assert.equal(gap('under',6,total),undefined);
+ spread.sourceValues.home_margin='-3';assert.equal(gap('home',-4),undefined);
+});
+test('readout separates pending and blocked without rewriting an issued report',()=>{
+ const source=fs.readFileSync('assets/runner-core-runtime.js','utf8');
+ const read=vm.runInNewContext(source.slice(source.indexOf('function coverageSummaryState('),source.indexOf('function coverageReasonText('))+';coverageReadout',{txt:String});
+ const sourceInfo={feedBlobSha:'a'.repeat(40),feedGeneratedAt:'2026-12-21T16:35:19Z'};
+ const run={feedGeneratedAt:sourceInfo.feedGeneratedAt,instrumentTelemetry:{source:sourceInfo},
+ summary:'Primary selections: 96 available; 8 evaluated; 88 evidence-blocked; 0 unavailable.',
+ coverageSummary:{source:sourceInfo,schema:1,scope:'RETAINED_SAME_DAY_PREGAME_EVENTS',games:16,
+ selections:{required:96,available:96,evaluated:8,blocked:88,unavailable:0},decisions:{bet:0,lean:8,pass:0,wait:0},
+ unavailableReasons:[],discoveryOmissions:[],blockers:Array(88).fill({reason:'RESEARCH_INCOMPLETE'})}};
+ assert.match(read(run),/88 pending review; 0 evidence-blocked/);
+ run.coverageSummary.blockers[0]={reason:'CONFLICTING_EVIDENCE'};
+ assert.match(read(run),/87 pending review; 1 evidence-blocked/);
+ run.coverageSummary.blockers.pop();assert.equal(read(run),run.summary);
+});
+
+test('a failed recheck isolates the changed game before checkpointing',()=>{
+ const n={checkedAt:'now',binding:'one',fact:'starter',decisions:{key:{status:'LEAN'}}};
+ const notes={games:{stable:n,missing:n,changed:n}};
+ const repeated={games:{stable:{...n,checkedAt:'later'},changed:{...n,fact:'reserve'}}};
+ assert.deepEqual(retainStable(notes,repeated),['missing','changed']);
+ assert.deepEqual(Object.keys(notes.games),['stable']);
 });

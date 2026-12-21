@@ -32,7 +32,14 @@ export function injurySection(g,body){
  assert(matches.length===1,'Ambiguous NBA matchup');
  const index=matches[0].index;
  const dates=[...body.slice(0,index).matchAll(/\b\d\d\/\d\d\/\d{4}\b/g)];
- assert(dates.at(-1)?.[0]===day&&body.slice(Math.max(0,index-75),index).includes(p.hour+':'+p.minute),'Wrong NBA tip or date');
+ // The league prints one ET time per group of matchups. A new game
+ // date resets it. Do not use the PDF publication clock or a player note.
+ const current=dates.at(-1);
+ assert(current?.[0]===day,'Wrong NBA date');
+ const group=body.slice(current.index+day.length,index+tag.length);
+ const tips=[...group.matchAll(/\b(\d{2}:\d{2})\s*\(ET\)\s+[A-Z]{3}@[A-Z]{3}\b/g)];
+ const row=group.slice(group.lastIndexOf('\n')+1,-tag.length).trim();
+ assert(tips.at(-1)?.[1]===p.hour+':'+p.minute&&(!row||/^\d{2}:\d{2}\s*\(ET\)$/.test(row)),'Wrong NBA tip or date');
  const section=body.slice(index,offsets.find(x=>x.index>index)?.index);
  const teams=[g.away,g.home].map(t=>t.replace('Los Angeles Clippers','LA Clippers'));
  const sections=teams.map(t=>section.indexOf(t));

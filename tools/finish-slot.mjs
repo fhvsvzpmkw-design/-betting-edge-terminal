@@ -22,6 +22,20 @@ async function nextClock(){
  await new Promise(resolve=>setTimeout(resolve,1030-Date.now()%1000));
  return local();
 }
+// Compare the complete judgment before saving any decisions. One lineup
+// change cannot invalidate other games or leave orphaned receipts.
+export function retainStable(notes,repeated){
+ const changed=[];
+ for(const [id,n] of Object.entries(notes.games)){
+  if(!n.checkedAt)continue;
+  const next=repeated.games[id];
+  if(next?.checkedAt&&next.binding===n.binding&&next.fact===n.fact&&next.officialFact===n.officialFact&&
+    next.risk===n.risk&&next.recheck===n.recheck&&JSON.stringify(next.decisions)===JSON.stringify(n.decisions))continue;
+  changed.push(id);
+  delete notes.games[id];
+ }
+ return changed;
+}
 export async function finish(checkpoint,feed,review){
  const state=()=>parseReportDocument(fs.readFileSync(checkpoint),'REPORT_CHECKPOINT');
  const initial=state();
@@ -44,12 +58,13 @@ export async function finish(checkpoint,feed,review){
   return advance('checkpoint',{report,sidecar,...extra});
  };
  try{
+  const repeated=await opinions(state(),feed,review);
+  console.log('Games held for changed or unavailable evidence',retainStable(notes,repeated.notes));
   advance('retime-intake',{at:await nextClock()});
   const result=compile(state(),feed,notes);
   console.log('Reviewed',result.accepted,'Gaps',result.pending.filter(x=>x[1]!=='No explicit decision').slice(0,12));
   assert(result.accepted.length,'No eligible exact decisions');
   save(result,{reviewBatch:'changed'});
-  const repeated=await opinions(state(),feed,review);
   advance('retime',{at:await nextClock()});
   const current=state();
   for(const card of current.report.recs){
@@ -62,7 +77,7 @@ export async function finish(checkpoint,feed,review){
   const errors=prepared.preparation?.diagnostics?.receipts?.filter(r=>r.ok===false||r.state==='FAIL');
   if(errors?.length)console.error(JSON.stringify(errors).slice(0,3200));
   const cards=state().report.recs;
-  assert(cards.length&&cards.every(c=>['LEAN','WAIT'].includes(c.status)&&c.stake==='$0')&&state().report.risk===0,'Only validated opinions can issue');
+  assert(cards.length&&cards.every(c=>(['LEAN','WAIT'].includes(c.status)||(c.status==='PASS'&&c.marketAssessment?.rejection?.recordId))&&c.stake==='$0')&&state().report.risk===0,'Only validated opinions can issue');
   advance('freeze');
   return advance('stage');
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
