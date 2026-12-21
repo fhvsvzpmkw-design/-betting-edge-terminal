@@ -97,3 +97,18 @@ resolves.get(smallEntryFor('main').path)(small(smallEntryFor('main')));await sec
 resolves.get(smallEntryFor('open').path)(small(smallEntryFor('open')));await first;
 assert.equal(race.BettingEdgeRunnerPayload().slot,'main','a slower previous click cannot overwrite the latest selection');
 console.log('Archive navigation: PASS // fresh device, index-only availability, 08:00 → 06:00 → 09:30, exact cards/meters, quota exhaustion, retry and overlapping clicks');
+
+const live=boot(latest,{runs:today});
+live.window.top={location:{pathname:'/vigscope',search:''}};
+await live.BettingEdgeFollowLatest({runs:today.slice(0,1)});
+assert.equal(live.BettingEdgeRunnerPayload().ts,entryFor('open').ts);
+await live.BettingEdgeFollowLatest({runs:today.slice(0,2)});
+assert.equal(live.BettingEdgeRunnerPayload().ts,entryFor('main').ts);
+await live.api.selectSession(live.BettingEdgeRunnerPayload(),'06:00');
+await live.BettingEdgeFollowLatest({runs:today});
+assert.equal(live.BettingEdgeRunnerPayload().ts,entryFor('open').ts,'preserve deliberate archive selection');
+assert.ok(live.api.sessionChoice(live.BettingEdgeRunnerPayload(),'09:30'),'new session available');
+const fixed=boot(latest,{runs:today});
+fixed.window.top={location:{pathname:'/vigscope',search:'?id=permanent'}};
+await fixed.BettingEdgeFollowLatest({runs:today});
+assert.equal(fixed.BettingEdgeRunnerPayload().ts,latest.ts,'permanent link stays pinned');

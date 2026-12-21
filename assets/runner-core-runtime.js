@@ -918,21 +918,53 @@ function sessionChoice(run,key){
   const entry=indexedSessionEntries(run).filter(x=>sessionKey(x)===key).sort((a,b)=>Date.parse(b.ts)-Date.parse(a.ts))[0];
   return entry&&(!issued||Date.parse(entry.ts)>Date.parse(issued.ts))?{entry}:issued?{run:issued}:null
 }
+function indexDay(index,day){
+  const entries=[];
+  for(const entry of Array.isArray(index.runs)?index.runs:[]){
+    const key=sessionKey(entry);
+    if(!key||!Number.isFinite(Date.parse(entry.ts))||localDateKey(entry.ts)!==day||!sessionWindowApplicable(key,day))continue;
+    if(!/^data\/history\/runs\/\d{4}-\d{2}-\d{2}\/[a-z_]+-\d{6}\.json$/.test(entry.path||''))continue;
+    entries.push(entry);
+  }
+  entries.forEach(entry=>indexedSessionCatalog.set(runKey(entry),deepClone(entry)));
+  return entries
+}
+// A live terminal can stay open between issues. Preserve explicit links,
+// user-selected historical sessions and any comparison already in progress.
+let following=false;
+globalThis.BettingEdgeFollowLatest=async index=>{
+  if(!activeRun||activeRun.__error||!Array.isArray(index?.runs))return;
+  const day=vancouverSessionNow().day;
+  const entries=indexDay(index,day);
+  if(localDateKey(activeRun.ts)===day)refreshSessionNavigation(activeRun);
+  const latest=entries.at(-1);
+  if(!latest||following||sessionSelectionVersion||refreshBusy||activeRun.comparison||
+     Date.parse(latest.ts)<=Date.parse(activeRun.ts)||latest!==index.runs.at(-1))return;
+  try{
+    const top=window.top.location;
+    if(top.pathname!=='/vigscope'||new URLSearchParams(top.search).has('id'))return;
+  }catch{return}
+  const before=activeRun;
+  following=true;
+  try{
+    const next=await loadIndexedSession(latest);
+    if(activeRun!==before||sessionSelectionVersion||refreshBusy||activeRun.comparison)return;
+    saveCurrentRun(before);
+    activeRun=normalizeRun(next);
+    originalRun=deepClone(activeRun);
+    statusFilter='ALL';
+    updateRunnerHash(activeRun);
+    apply(activeRun);
+    recoverActiveRunIfNeeded();
+  }finally{following=false}
+};
 function loadSessionIndex(run){
   const day=localDateKey(run?.ts);if(!day)return Promise.resolve([]);
   if(!sessionIndexCache.has(day)){
     const pending=(async()=>{
       const response=await fetch(`${RUN_HISTORY_URL}?t=${Date.now()}`,{cache:'no-store'});
       if(!response.ok)throw new Error('Report history unavailable');
-      const index=await response.json(),entries=[];
-      for(const entry of Array.isArray(index.runs)?index.runs:[]){
-        const key=sessionKey(entry);
-        if(!key||!Number.isFinite(Date.parse(entry.ts))||localDateKey(entry.ts)!==day||!sessionWindowApplicable(key,day))continue;
-        if(!/^data\/history\/runs\/\d{4}-\d{2}-\d{2}\/[a-z_]+-\d{6}\.json$/.test(entry.path||''))continue;
-        entries.push(entry);
-      }
-      entries.forEach(entry=>indexedSessionCatalog.set(runKey(entry),deepClone(entry)));
-      return entries
+      return indexDay(await response.json(),day);
     })().catch(error=>{sessionIndexCache.delete(day);throw error});
     sessionIndexCache.set(day,pending);
   }

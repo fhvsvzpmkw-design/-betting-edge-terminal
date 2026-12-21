@@ -17,7 +17,7 @@ const scheduledIssue=lane?history.findLast(r=>r.date===lane.operatingDate&&r.slo
 const feed=fs.readFileSync('data/live-odds.json');
 const sha=blobSha(feed);
 async function remote(path){
-  assert(/^(data\/[a-zA-Z0-9._/-]+|run-history.json|assets\/report-dashboard-vigscope.js)$/.test(path)&&!path.includes('..'));
+  assert(/^(data\/[a-zA-Z0-9._/-]+|run-history.json|runner\.html|assets\/(report-dashboard-vigscope|runner-core-runtime)\.js)$/.test(path)&&!path.includes('..'));
   const res=await fetch('https://vigwirelabs.com/'+path+'?verify='+Date.now(),{signal:AbortSignal.timeout(20000)});
   assert(res.ok,path+' HTTP '+res.status);
   return Buffer.from(await res.arrayBuffer());
@@ -27,7 +27,7 @@ async function verify(){
   const latest=history.at(-1);
   const row=verifySelectedReport(index,latest);
   const exact=scheduledIssue?verifyScheduledReport(index,scheduledIssue):null;
-  const files=new Set([row.path,row.researchFitPath,'data/live-odds.json','assets/report-dashboard-vigscope.js']);
+  const files=new Set([row.path,row.researchFitPath,'data/live-odds.json','assets/report-dashboard-vigscope.js','assets/runner-core-runtime.js','runner.html']);
   const research=read('data/v2/research.json');
   if(research.brief?.schema===1&&research.brief.feedGeneratedAt===JSON.parse(feed).generatedAt)
     files.add('data/v2/research.json');

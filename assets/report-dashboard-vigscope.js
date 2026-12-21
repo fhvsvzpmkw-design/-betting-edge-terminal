@@ -509,6 +509,10 @@
       research=cache?.brief;
       if(Array.isArray(snapshot?.events))feed=snapshot;
       latest=index?.runs?.at(-1)??latest;
+      if(index&&typeof globalThis.BettingEdgeFollowLatest==='function'){
+        try{await globalThis.BettingEdgeFollowLatest(index)}
+        catch(e){console.warn('New issued report unavailable. Retaining current cards until retry.',e)}
+      }
     }finally{loading=false;paint()}
   }
   paint();
