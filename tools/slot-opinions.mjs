@@ -8,8 +8,10 @@ const ms=Date.parse;
 const clean=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 const sides=['away','home'];
 const json=async url=>{
- const res=await fetch(url,{signal:AbortSignal.timeout(10000),redirect:'error'});
- if(!res.ok)throw Error('Official feed HTTP '+res.status);
+ const res=await fetch(url,{signal:AbortSignal.timeout(10000),redirect:'follow',headers:{accept:'application/json'}})
+   .catch(e=>{throw Error(url+' '+(e.cause?.code||e.cause?.message||e.message));});
+ assert(new URL(res.url).origin==='https://api-web.nhle.com','Unexpected official data origin');
+ if(!res.ok)throw Error(url+' HTTP '+res.status);
  return res.json();
 };
 export async function hockey(g,rows,facts,get=json){

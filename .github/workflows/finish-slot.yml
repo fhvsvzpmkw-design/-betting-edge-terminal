@@ -55,6 +55,11 @@ jobs:
             } catch(e){console.log('::warning::'+g.eventId+' '+e.message);}
           }
           JS
+      - name: Verify NHL publication sources and response types
+        run: |
+          for url in 'https://api-web.nhle.com/v1/roster/TOR/current' 'https://api-web.nhle.com/v1/gamecenter/2026020585/boxscore' 'https://www.nhl.com/news/nhl-lineup-projections-2026-27-season' 'https://www.nhl.com/mapleleafs/roster'; do
+            curl -sSL --max-time 12 --proto '=https' --proto-redir '=https' -o /dev/null -w '%{url_effective} %{http_code} %{content_type}\n' "$url" || echo 'Source unavailable'
+          done
   recover:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request' && (github.event.workflow_run.name == 'Refresh Betting Edge odds' || github.event.workflow_run.event != 'push')))
     permissions:
