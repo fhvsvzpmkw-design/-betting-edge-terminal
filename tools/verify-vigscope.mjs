@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import {verifySelectedReport,needsBuild,deliveryCheckOccurrence,verifyScheduledReport} from './vigscope-delivery-check.mjs';
+import {verifyRunnerEnvelope,verifySelectedReport,needsBuild,deliveryCheckOccurrence,verifyScheduledReport} from './vigscope-delivery-check.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {plannedMainPulse} from './main-schedule.mjs';
@@ -35,7 +35,18 @@ async function verify(){
   for(const path of files){
     // Compare the committed object ID without checking out four GB of archived reports.
     const expected=execFileSync('git',['rev-parse','--verify','HEAD:'+path],{encoding:'utf8'}).trim();
-    assert.equal(blobSha(await remote(path)),expected,path+' differs on public site');
+    const actual=await remote(path);
+    if(path==='runner.html'&&blobSha(actual)!==expected){
+      const source=execFileSync('git',['show','HEAD:runner.html']);
+      const origin=await fetch('https://fhvsvzpmkw-design.github.io/-betting-edge-terminal/runner.html?verify='+Date.now(),{signal:AbortSignal.timeout(20000)});
+      assert(origin.ok,'Runner origin unavailable');
+      const bytes=Buffer.from(await origin.arrayBuffer());
+      assert.equal(blobSha(bytes),expected,'runner.html differs at origin');
+      verifyRunnerEnvelope(source.toString(),bytes.toString(),actual.toString());
+      console.log('Verified runner HTML and origin with Cloudflare insertion');
+      continue;
+    }
+    assert.equal(blobSha(actual),expected,path+' differs on public site');
     console.log('Verified public bytes',path);
   }
   console.log('Latest verified issue',latest.id);

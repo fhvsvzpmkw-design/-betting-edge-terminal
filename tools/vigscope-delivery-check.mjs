@@ -39,3 +39,18 @@ export function verifyScheduledReport(index, expected) {
   assert.deepEqual(index?.runs?.find(row => row.id === expected.id), expected, 'Scheduled issue differs on public site');
   return expected;
 }
+
+// Cloudflare can append its challenge-platform bootstrap just before </body>.
+// Compare every application byte and require an exact origin copy as well.
+export function verifyRunnerEnvelope(source,origin,served){
+  const end=source.lastIndexOf('</body>');
+  assert(end>0&&source===origin,'Runner source differs at origin');
+  const prefix=source.slice(0,end),suffix=source.slice(end);
+  assert(served.startsWith(prefix)&&served.endsWith(suffix),'Public runner application differs');
+  const append=served.slice(end,served.length-suffix.length);
+  if(!append)return;
+  assert(append.length<4096&&append.startsWith('<script>(function(){function c(){var b=a.contentDocument')&&
+    append.endsWith('</script>')&&!/[<>]/.test(append.slice(8,-9))&&
+    append.includes('window.__CF$cv$params')&&append.includes('/cdn-cgi/challenge-platform/scripts/jsd/main.js'),
+    'Unknown public runner insertion');
+}

@@ -44,3 +44,16 @@ test('Late check after UTC midnight still addresses the prior Vancouver day',asy
   assert.equal(lane.operatingDate,'2026-12-18');
   assert.equal(lane.canonicalSlot,5);
 });
+
+import {verifyRunnerEnvelope} from '../tools/vigscope-delivery-check.mjs';
+test('public runner must preserve all application bytes around the Cloudflare bootstrap',()=>{
+ const html='<body><script src="runner.js"></script></body>\n</html>';
+ const script="<script>(function(){function c(){var b=a.contentDocument;window.__CF$cv$params={};b.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js'}})()</script>";
+ const publicHtml=html.replace('</body>',script+'</body>');
+ verifyRunnerEnvelope(html,html,publicHtml);
+ verifyRunnerEnvelope(html,html,html);
+ assert.throws(()=>verifyRunnerEnvelope(html,html+' ',publicHtml));
+ for(const changed of [publicHtml.replace('runner.js','old.js'),publicHtml.replace(script,script+script),
+   publicHtml.replace('main.js','other.js'),publicHtml.replace('</body>','<p>extra</p></body>'),publicHtml+' '])
+   assert.throws(()=>verifyRunnerEnvelope(html,html,changed));
+});
