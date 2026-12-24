@@ -90,3 +90,34 @@ test('game dossier separates native points, model observations, quotes and resea
   assert.equal(result.games[0].markets[0].quotes[0].forecasts[0].comparison,null,'unreviewed forecast creates no EV');
   assert.equal(result.counts.withExternalModels,1);assert.equal(result.decisionAuthority,false);
 });
+
+test('a receipt refreshes otherwise valid cached NBA observations without relabeling retained evidence',async()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'gi-receipt-cache-')),urls=[];
+  const game={eventId:'fixture-nba',sport:'NBA',home:'Boston Celtics',away:'Portland Trail Blazers',startTime:'2026-12-24T00:30:00Z'};
+  const start='2026-12-23T21:31:24Z',receipt='2026-12-23T22:20:17.301Z',run='2026-12-23T22:20:26Z';
+  const teams=[{id:'2',homeAway:'home',team:{displayName:game.home}},{id:'22',homeAway:'away',team:{displayName:game.away}}];
+  const match={id:'456',competitions:[{id:'456',date:game.startTime,status:{type:{state:'pre'}},competitors:teams}]};
+  const native={header:match,predictor:{homeTeam:{id:'2',gameProjection:'60'},awayTeam:{id:'22',gameProjection:'40'}}};
+  const r={...registry,sources:{espn:registry.sources.espn}};
+  const writeFeed=generatedAt=>fs.writeFileSync(path.join(root,'data/live-odds.json'),JSON.stringify({generatedAt,
+    scheduleMeta:{triggerSource:'report-task-recovery'},events:[{id:game.eventId,home:game.home,away:game.away,date:game.startTime,sport:{slug:'basketball'},league:{slug:'usa-nba'}}]}));
+  const fetchImpl=async url=>{urls.push(url);return {ok:true,status:200,text:async()=>JSON.stringify(url.includes('scoreboard')?{events:[match]}:native)};};
+  try{
+    fs.mkdirSync(path.join(root,'research'));fs.mkdirSync(path.join(root,'data'));
+    fs.writeFileSync(path.join(root,'research/forecast-source-registry.json'),JSON.stringify(r));
+    writeFeed(start);
+    const first=await collect({root,at:start,fetchImpl});saveCapture(root,first);
+    const original=first.records.filter(x=>x.sourceId==='espn');assert.equal(original.length,2);
+    writeFeed(receipt);
+    const failed=await collect({root,at:run,fetchImpl:async url=>url.includes('summary')?{ok:false,status:503}:fetchImpl(url)});
+    assert.deepEqual(failed.records.filter(x=>x.sourceId==='espn'),original);
+    assert.ok(failed.sources.some(s=>s.sourceId==='espn'&&s.state==='UNAVAILABLE'));
+    const refreshed=await collect({root,at:run,fetchImpl});saveCapture(root,refreshed);
+    assert.ok(refreshed.records.filter(x=>x.sourceId==='espn').every(x=>Date.parse(x.observedAt)>=Date.parse(receipt)));
+    assert.ok(refreshed.sources.some(s=>s.sourceId==='espn'&&s.state==='COLLECTED'));
+    const cached=await collect({root,at:'2026-12-23T22:21:26Z',fetchImpl});
+    assert.deepEqual(cached.records,refreshed.records);
+    assert.equal(urls.filter(u=>u.includes('summary')).length,2);
+    assert.equal(refreshed.acquisition.oddsApiRequests,0);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});

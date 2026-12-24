@@ -265,6 +265,17 @@ export async function collect({root=process.cwd(),at=new Date().toISOString(),fe
   }
   const quoteHistory=[...quoteGroups.values()].flatMap(group=>[...group.values()].sort((a,b)=>time(b.observedAt)-time(a.observedAt)).slice(0,2));
   const requests=[],sources=[],cache=previousUsable?{...prior.requestCache}:{};
+  // The receipt-bound reviewer requires a new observation, not merely a
+  // recently cached one. Preserve routine shared-cache reuse outside that
+  // recovery path and never rewrite the timestamp of an old observation.
+  const receiptCutoff=feed.scheduleMeta?.triggerSource==='report-task-recovery'?time(feed.generatedAt):NaN;
+  const refreshForReceipt=sport=>Number.isFinite(receiptCutoff)&&['NBA','NHL'].includes(sport);
+  const cachedFor=(key,ttl,sport,sourceId,scope)=>{
+    if(force||!cache[key]||!(time(at)-time(cache[key])<ttl))return false;
+    if(!refreshForReceipt(sport))return true;
+    return time(cache[key])>=receiptCutoff&&
+      records.filter(r=>r.sourceId===sourceId&&scope(r)).every(r=>time(r.observedAt)>=receiptCutoff);
+  };
   async function get(url,format='json') {
     const response=await fetchImpl(url,{headers:{Accept:format==='json'?'application/json':format==='html'?'text/html':'text/csv','User-Agent':'VigWireLabs-GameIntelligence/1.0'},signal:AbortSignal.timeout(20000)});
     requests.push({url,status:response.status,checkedAt:clock()});
@@ -297,7 +308,7 @@ export async function collect({root=process.cwd(),at=new Date().toISOString(),fe
     };
     refreshGoalies();
     const ttl=time(event.startTime)-time(at)<2*3600000?15*60000:60*60000;
-    if(!force&&cache[key]&&time(at)-time(cache[key])<ttl){sources.push({sourceId:'espn',eventId:event.eventId,state:'CACHED',checkedAt:cache[key]});return;}
+    if(cachedFor(key,ttl,event.sport,'espn',r=>sameEvent(r,event))){sources.push({sourceId:'espn',eventId:event.eventId,state:'CACHED',checkedAt:cache[key]});return;}
     try {
       const summary=await get(`https://site.api.espn.com/apis/site/v2/sports/${ROUTES[event.sport]}/summary?event=${match.id}`),observedAt=clock();
       const parsed=parseEspn(summary,event,observedAt,registry);
@@ -315,7 +326,7 @@ export async function collect({root=process.cwd(),at=new Date().toISOString(),fe
   if(moneyPuckActive)await pool([...new Set(events.filter(e=>e.sport==='NHL').map(e=>date(e.startTime)))],async day=>{
     const dayEvents=events.filter(e=>e.sport==='NHL'&&date(e.startTime)===day),key=`moneypuck:${day}`,url=moneyPuckDailyUrl(day);
     const complete=dayEvents.every(e=>['home','away'].every(side=>records.some(r=>r.sourceId==='moneypuck'&&sameEvent(r,e)&&r.side===side)));
-    if(!force&&complete&&cache[key]&&time(at)-time(cache[key])<15*60000){sources.push({sourceId:'moneypuck',scope:day,state:'CACHED',checkedAt:cache[key],url});return;}
+    if(complete&&cachedFor(key,15*60000,'NHL','moneypuck',r=>dayEvents.some(e=>sameEvent(r,e)))){sources.push({sourceId:'moneypuck',scope:day,state:'CACHED',checkedAt:cache[key],url});return;}
     try{
       const board=parseMoneyPuckDaily(await get(url,'html'));let count=0;
       await pool(dayEvents,async event=>{
@@ -368,7 +379,7 @@ export async function collect({root=process.cwd(),at=new Date().toISOString(),fe
   if(registry.sources.bet_better&&time(at)>=time(BET_BETTER_FROM))await pool([...new Set(events.filter(event=>BET_BETTER_SPORTS.includes(event.sport)).map(event=>event.sport))],async sport=>{
     const key=`bet_better:${sport}`,url=betBetterUrl(sport),sportEvents=events.filter(event=>event.sport===sport);
     const complete=sportEvents.every(event=>records.some(row=>row.sourceId==='bet_better'&&sameEvent(row,event)));
-    if(!force&&complete&&cache[key]&&time(at)-time(cache[key])<15*60000){sources.push({sourceId:'bet_better',scope:sport,state:'CACHED',checkedAt:cache[key],url});return;}
+    if(complete&&cachedFor(key,15*60000,sport,'bet_better',r=>sportEvents.some(e=>sameEvent(r,e)))){sources.push({sourceId:'bet_better',scope:sport,state:'CACHED',checkedAt:cache[key],url});return;}
     try {
       const csv=await get(url,'csv'),rows=parseCsv(csv),observedAt=clock();
       const header=csv.split(/\r?\n/,1)[0].replace(/^\uFEFF/,'').split(',').map(field=>field.replace(/^"|"$/g,''));

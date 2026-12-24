@@ -101,3 +101,25 @@ test('connection is restricted to the confirmed non-commercial deployment and fo
     finally{fs.rmSync(root,{recursive:true,force:true});}
   }
 });
+
+test('a new receipt refetches MoneyPuck even within its normal cache TTL',async()=>{
+  const root=tempRoot(),urls=[];
+  try{
+    const baseFetch=fakeFetch(urls),csv='date_utc,time_utc,away_team,home_team,home_margin,total,home_win_prob\n2026-10-06,23:00:00,Nashville Predators,Toronto Maple Leafs,1,6,0.58\n';
+    const fetchImpl=async (url,options)=>{if(!url.includes('betbetter.world'))return baseFetch(url,options);urls.push(url);return {ok:true,status:200,text:async()=>csv};};
+    const first=await collect({root,at,fetchImpl});saveCapture(root,first);
+    assert.ok(first.records.some(r=>r.sourceId==='bet_better'));
+    const generatedAt='2026-10-06T18:04:00Z';
+    fs.writeFileSync(path.join(root,'data/live-odds.json'),JSON.stringify({...feed,generatedAt,scheduleMeta:{triggerSource:'report-task-recovery'}}));
+    const second=await collect({root,at:'2026-10-06T18:05:00Z',fetchImpl});saveCapture(root,second);
+    const fresh=second.records.filter(r=>r.sourceId==='moneypuck');
+    assert.equal(fresh.length,2);
+    assert.ok(fresh.every(r=>Date.parse(r.observedAt)>=Date.parse(generatedAt)));
+    assert.equal(urls.filter(u=>u===moneyPuckCsvUrl(match.sourceGameId)).length,2);
+    assert.ok(second.records.filter(r=>r.sourceId==='bet_better').every(r=>Date.parse(r.observedAt)>=Date.parse(generatedAt)));
+    assert.equal(urls.filter(u=>u.includes('betbetter.world')).length,2);
+    const cached=await collect({root,at:'2026-10-06T18:06:00Z',fetchImpl});
+    assert.deepEqual(cached.records.filter(r=>r.sourceId==='moneypuck'),fresh);
+    assert.equal(urls.filter(u=>u===moneyPuckCsvUrl(match.sourceGameId)).length,2);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
