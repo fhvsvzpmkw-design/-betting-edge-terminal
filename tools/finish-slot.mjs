@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
+import {buildReportInputs} from './report-inputs.mjs';
 import {runCommand} from './report-run.mjs';
 import {parseReportDocument} from './report-document-transport.mjs';
 import {opinions} from './slot-opinions.mjs';
@@ -101,6 +102,17 @@ export function target(runId){
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
  const item=target(process.argv[2]);
  if(item){
+  const draft=parseReportDocument(fs.readFileSync(item.checkpoint),'REPORT_CHECKPOINT');
+  if(draft.phase==='DRAFT'&&draft.revision===1&&!draft.report.recs.length&&draft.sidecar.primaryAnalysis.receipts.length===0){
+   const {workload}=buildReportInputs({at:local(),reportTime:item.feed.scheduleMeta.plannedReportTime});
+   if(workload?.state==='NO_UPCOMING_GAMES'){
+    const message='No remaining games for '+item.feed.scheduleMeta.operatingDate+' at '+item.feed.scheduleMeta.plannedReportTime+' PT. History unchanged.';
+    console.log(message);
+    if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,message+'\n');
+    process.exit(0);
+   }
+   throw Error('Empty draft requires review: '+(workload?.state||'unknown slate'));
+  }
   const result=await finish(item.checkpoint,item.feed);
   assert(result.phase==='STAGED');
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'checkpoint='+item.checkpoint+'\n');
