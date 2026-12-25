@@ -1,6 +1,6 @@
 name: VigScope early standby
 on:
-  # Arm 277 minutes ahead. Check the same receipt at +5, +12 and +37 minutes.
+  # Check each reachable receipt at +5, +12 and +37 minutes.
   schedule:
     - cron: '23 8 * * *'
     - cron: '53 11 * * *'
@@ -22,52 +22,32 @@ jobs:
       - name: Bind the standby to its UTC report instant before waiting
         id: plan
         env:
-          SCHEDULE: ${{ github.event.schedule }}
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           set -eu
           now=$(date -u +%s)
+          midnight=$((now-now%86400))
+          targets=()
           if [ "$GITHUB_EVENT_NAME" = push ]; then
-            # An explicit dated maintenance commit can arm a missed standby.
-            # Ordinary workflow edits never request collection.
             if [[ ! "$MESSAGE" =~ ^Arm\ standby\ ([0-9]{4}-[0-9]{2}-[0-9]{2})T(13:00|15:00|16:30|22:15|01:15)Z$ ]]; then
               echo "Dry run only"
               exit 0
             fi
-            start=$(date -u -d "${BASH_REMATCH[1]} ${BASH_REMATCH[2]}" +%s)
+            targets+=("$(date -u -d "${BASH_REMATCH[1]} ${BASH_REMATCH[2]}" +%s)")
           else
-            case "$SCHEDULE" in
-              '23 8 * * *') target=13:00 ;;
-              '53 11 * * *') target=16:30 ;;
-              '23 10 * * *') target=15:00 ;;
-              '38 17 * * *') target=22:15 ;;
-              '38 20 * * *') target=01:15 ;;
-              *) exit 1 ;;
-            esac
-            start=$(date -u -d "today $target" +%s)
-            # Late is armed before UTC midnight and may start after midnight.
-            if ((start < now-43200)); then start=$((start+86400)); fi
-            # A severely delayed cron can still cover a later authorized slot.
-            # Never send a stale check or remap a dated maintenance request.
-            if ((now>start+47*60 || start-now>16800)); then
-              echo "::warning::Original standby expired. Checking remaining windows."
-              midnight=$((now-now%86400))
-              for minute in 75 780 900 990 1335 1515; do
-                candidate=$((midnight+minute*60))
-                if ((candidate+47*60>=now && candidate-now<=16800)); then
-                  start=$candidate
-                  break
-                fi
-              done
-            fi
+            # Delayed cron starts can still protect every remaining slot in
+            # this runner's lifetime. The collector arbitrates duplicate checks.
+            for minute in 75 780 900 990 1335 1515; do
+              targets+=("$((midnight+minute*60))")
+            done
           fi
-          if ((start-now>16800 || now>start+47*60)); then
-            echo "::error::Missed standby window"
-            exit 1
-          fi
-          echo "Bound to $(date -u -d "@$start" +%FT%TZ)"
-          echo "start=$start" >> "$GITHUB_OUTPUT"
-          if [[ $(date -u -d "@$start" +%R) = 01:15 ]]; then echo "audit=true" >> "$GITHUB_OUTPUT"; fi
+          for start in "${targets[@]}"; do
+            if ((start-now>16800 || now>start+47*60)); then continue; fi
+            echo "Bound to $(date -u -d "@$start" +%FT%TZ)"
+            echo "$start" >> "$RUNNER_TEMP/standby-targets"
+            echo "start=$start" >> "$GITHUB_OUTPUT"
+            if [[ $(date -u -d "@$start" +%R) = 01:15 ]]; then echo "audit=true" >> "$GITHUB_OUTPUT"; fi
+          done
       - name: Wake only the shared missing-slot reservation
         if: steps.plan.outputs.start != ''
         env:
@@ -77,22 +57,24 @@ jobs:
           set -eu
           failures=0
           sent=0
-          for offset in 5 12 37; do
-            check=$((START+offset*60))
-            delay=$((check-$(date +%s)))
-            if ((delay>0)); then sleep "$delay"; fi
-            # After a delayed start, send only the newest due check.
-            if ((offset==5 && $(date +%s)>=START+12*60)); then continue; fi
-            if (($(date +%s)>check+600)); then continue; fi
-            stamp=$(date -u -d "@$check" +%FT%T.000Z)
-            if gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/odds-refresh.yml/dispatches" \
-              -f ref=main -f 'inputs[trigger_mode]=missing_slot_check' -f "inputs[scheduled_at]=$stamp"; then
-              sent=$((sent+1))
-            else
-              failures=$((failures+1))
-              echo "::warning::Standby dispatch failed at +$offset minutes. Preserve any remaining check."
-            fi
-          done
+          while read -r START; do
+            for offset in 5 12 37; do
+              check=$((START+offset*60))
+              delay=$((check-$(date +%s)))
+              if ((delay>0)); then sleep "$delay"; fi
+              # After a delayed start, send only the newest due check.
+              if ((offset==5 && $(date +%s)>=START+12*60)); then continue; fi
+              if (($(date +%s)>check+600)); then continue; fi
+              stamp=$(date -u -d "@$check" +%FT%T.000Z)
+              if gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/odds-refresh.yml/dispatches" \
+                -f ref=main -f 'inputs[trigger_mode]=missing_slot_check' -f "inputs[scheduled_at]=$stamp"; then
+                sent=$((sent+1))
+              else
+                failures=$((failures+1))
+                echo "::warning::Standby dispatch failed at +$offset minutes. Preserve any remaining check."
+              fi
+            done
+          done < "$RUNNER_TEMP/standby-targets"
           echo "Accepted checks: $sent. Failed dispatches: $failures. Verify the receipt separately."
           if ((sent==0 || failures>0)); then exit 1; fi
       - name: Verify dispatch using read-only closeout
