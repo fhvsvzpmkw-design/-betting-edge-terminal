@@ -407,7 +407,33 @@
   const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
   const clock=t=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Vancouver',hour:'numeric',minute:'2-digit'}).format(t);
   const price=n=>n>=2?'+'+Math.round((n-1)*100):String(-Math.round(100/(n-1)));
-  let feed,latest,research,loading=false;
+  let feed,latest,research,capture,loading=false;
+  function showForecast(row,e,now,ml,spread){
+    const sport=e.league.slug.slice(4).toUpperCase();
+    const source=({NFL:'nfelo',NBA:'espn',NHL:'moneypuck'})[sport];
+    const isSpread=sport==='NFL',q=isSpread?spread:ml;
+    if(!source||!q||capture?.schema!==1||capture.feedGeneratedAt!==feed.generatedAt||!Array.isArray(capture.records))return;
+    if(isSpread&&(!Number.isFinite(q.hdp)||Math.abs(q.hdp%1)!==0.5))return;
+    const rows=capture.records.filter(r=>r?.sport===sport&&r.sourceId===source&&r.eventId===e.id&&
+      r.home===e.home&&r.away===e.away&&Date.parse(r.startTime)===Date.parse(e.date)&&
+      r.period==='FULL_GAME'&&r.state==='PRE_GAME'&&r.kind==='OUTCOME_PROBABILITY'&&
+      r.marketDetail===(isSpread?'full_game_primary_spread':'full_game_moneyline')&&
+      r.settlement?.includesOvertime===true&&r.settlement.pushRule==='NO_PUSH'&&
+      r.probabilityBasis==='UNCONDITIONAL'&&Number.isFinite(r.probability)&&r.probability>0&&r.probability<1&&
+      Date.parse(r.observedAt)>=Date.parse(feed.generatedAt)&&Date.parse(r.observedAt)<=now&&now-Date.parse(r.observedAt)<=4500000);
+    const pair=['away','home'].map(side=>rows.find(r=>r.side===side));
+    if(rows.length!==2||!pair.every(r=>r&&(isSpread?r.line===(r.side==='home'?q.hdp:-q.hdp):r.line==null)&&
+      Number.isFinite(+q[r.side])&&+q[r.side]>1)||Math.abs(pair[0].probability+pair[1].probability-1)>0.0001)return;
+    const box=add(row,'div','');box.className='vigBrief';
+    add(box,'small',({NFL:'nfelo · SPREAD',NBA:'ESPN · MONEYLINE',NHL:'MoneyPuck.com · MONEYLINE'})[sport]+' · UNISSUED');
+    for(const r of pair){
+      const line=isSpread?' '+(r.line>0?'+':'')+r.line:'';
+      add(box,'div',e[r.side]+line+' · '+(100*r.probability).toFixed(1)+'% model vs '+(100/+q[r.side]).toFixed(1)+'% break-even');
+    }
+    add(box,'small',isSpread?'Includes market data. Availability review required. Forecast only.':
+      'Check '+(sport==='NHL'?'starting goalies':'lineups')+' before relying on the forecast. Forecast only.');
+  }
+
   function showResearch(row,e,now){
     if(research?.schema!==1||research.feedGeneratedAt!==feed.generatedAt||!Array.isArray(research.games))return;
     const game=research.games.find(g=>g?.eventId===e.id&&g.home===e.home&&g.away===e.away&&g.start===e.date);
@@ -447,6 +473,10 @@
       .sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)):[];
     for(const {panel,position} of views){
       position();
+      if(fresh&&upcoming.length&&(!current||stamp>Date.parse(latest.ts))&&panel.dataset.unissued!==feed.generatedAt){
+        panel.open=true;
+        panel.dataset.unissued=feed.generatedAt;
+      }
       panel.replaceChildren();
       const title=upcoming.length?(fresh?'LIVE MARKET BOARD':'UPCOMING GAMES')+' · '+upcoming.length+(upcoming.length===1?' game':' games'):
         valid?'No more games in this snapshot':loading?'Checking schedule…':'Awaiting schedule update';
@@ -488,6 +518,7 @@
           add(table,'span',spread?(n>0?'+':'')+n+' '+price(+spread[side]):'—');
           add(table,'span',total?(k==='over'?'O ':'U ')+total.hdp+' '+price(+total[k]):'—');
         }
+        if(!current||stamp>Date.parse(latest.ts))showForecast(row,e,now,ml,spread);
         showResearch(row,e,now);
       }
       if(!fresh||!upcoming.length){
@@ -505,7 +536,8 @@
       return res.json();
     };
     try{
-      const [snapshot,index,cache]=await Promise.all([get('./data/live-odds.json').catch(()=>null),get('./run-history.json').catch(()=>null),get('./data/v2/research.json').catch(()=>null)]);
+      const [snapshot,index,cache,intel]=await Promise.all([get('./data/live-odds.json').catch(()=>null),get('./run-history.json').catch(()=>null),get('./data/v2/research.json').catch(()=>null),get('./data/game-intelligence/current.json').catch(()=>null)]);
+      capture=intel;
       research=cache?.brief;
       if(Array.isArray(snapshot?.events))feed=snapshot;
       latest=index?.runs?.at(-1)??latest;
