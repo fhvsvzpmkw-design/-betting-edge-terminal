@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import {verifyRunnerEnvelope,verifySelectedReport,needsBuild,deliveryCheckOccurrence,verifyScheduledReport} from './vigscope-delivery-check.mjs';
+import {verifyRunnerEnvelope,verifySelectedReport,needsBuild,deliveryCheckOccurrence,verifyScheduledReport,retryablePublisherRun} from './vigscope-delivery-check.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {plannedMainPulse} from './main-schedule.mjs';
@@ -63,12 +63,12 @@ function retryPublisher(){
     report.oddsSnapshot?.feedBlobSha!==sha)return;
   validateStagedBundle(bundle);
   const base='repos/'+process.env.GITHUB_REPOSITORY;
-  const runs=JSON.parse(api(base+'/actions/workflows/report-history-staged.yml/runs?branch=main&event=push&per_page=1')).workflow_runs;
-  const run=runs[0];
-  if(!run||run.run_attempt!==1||!['failure','timed_out'].includes(run.conclusion)||
-    Date.parse(run.created_at)<Date.parse(report.ts)||!/^\w{40}$/.test(run.head_sha))return;
-  const file=JSON.parse(api(base+'/contents/'+path+'?ref='+run.head_sha));
-  if(file.sha!==blobSha(raw))return;
+  // The standby producer dispatches the publisher; push-only lookup
+  // misses that recovery route. Match exact bytes, not the latest job alone.
+  const runs=JSON.parse(api(base+'/actions/workflows/report-history-staged.yml/runs?branch=main&per_page=20')).workflow_runs;
+  const run=retryablePublisherRun(runs,{issuedAt:report.ts,expectedBlob:blobSha(raw),
+    blobAt:sha=>JSON.parse(api(base+'/contents/'+path+'?ref='+sha)).sha});
+  if(!run)return;
   const job=JSON.parse(api(base+'/actions/runs/'+run.id+'/jobs')).jobs.find(j=>j.name==='publish');
   const failed=job?.steps?.find(s=>['failure','timed_out'].includes(s.conclusion));
   if(!['Check out main','Set up Node','Commit payload, sidecar and index together','Remote read-back gate'].includes(failed?.name))return;
