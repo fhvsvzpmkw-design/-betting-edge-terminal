@@ -98,3 +98,19 @@ test('a failed recheck isolates the changed game before checkpointing',()=>{
  assert.deepEqual(retainStable(notes,repeated),['missing','changed']);
  assert.deepEqual(Object.keys(notes.games),['stable']);
 });
+
+test('NBA bulletin accepts an explicit Available-only team without inferring a cleared lineup',()=>{
+ const g={away:'Miami Heat',home:'Boston Celtics',start:'2026-12-25T19:30Z'};
+ // Minimal layout fixture for the published 25 Dec 2026, 11:30 AM ET bulletin.
+ const first='12/25/2026  02:30 (ET)  MIA@BOS  Miami Heat     Wiggins, Andrew    Available    Injury';
+ const second='\n Boston Celtics    Williams, Amari    Out    Injury';
+ const result=injurySection(g,first+second);
+ assert.match(result,/Miami Heat — Wiggins, Andrew Available \(listed status only; not full lineup clearance\)/);
+ assert.match(result,/Boston Celtics — Williams, Amari Out/);
+ assert.match(injurySection(g,first.replace('Available','Questionable')+second),/Andrew Questionable/);
+ assert.match(injurySection(g,first.replace('Wiggins, Andrew    Available    Injury','NOT YET SUBMITTED')+second),/Miami Heat has not submitted/);
+ assert.throws(()=>injurySection(g,first.replace('Available','Unclear')+second),/No reliable status text/);
+ assert.throws(()=>injurySection(g,first.replace('Wiggins, Andrew    Available    Injury','')+second),/No reliable status text/);
+ assert.throws(()=>injurySection(g,first+' NOT YET SUBMITTED'+second),/No reliable status text/);
+ assert.throws(()=>injurySection(g,first+second.replace('Williams, Amari    Out    Injury','')),/No reliable status text/);
+});

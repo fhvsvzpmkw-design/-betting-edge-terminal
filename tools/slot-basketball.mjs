@@ -48,9 +48,14 @@ export function injurySection(g,body){
    const start=sections[i],other=sections[1-i];
    const block=section.slice(start+team.length,other>start?other:undefined);
    const rows=[...block.matchAll(/([A-Za-z.'’ -]+,\s*[A-Za-z.'’ -]+?)\s{2,}(Out|Questionable|Doubtful|Probable|Available)\b/gi)];
-   const names=rows.filter(m=>!/^available$/i.test(m[2])).slice(0,3).map(m=>m[1].trim().replace(/\s+/g,' ')+' '+m[2]);
+   const describe=m=>m[1].trim().replace(/\s+/g,' ')+' '+m[2];
+   const names=rows.filter(m=>!/^available$/i.test(m[2])).slice(0,3).map(describe);
    if(names.length)return team+' — '+names.join(', ');
-   if(/NOT YET SUBMITTED/i.test(block))return team+' has not submitted an injury report';
+   const notSubmitted=/NOT YET SUBMITTED/i.test(block);
+   // A named, explicitly Available player is a real status observation.
+   // Do not infer availability for anyone absent from the bulletin.
+   if(rows.length&&!notSubmitted)return team+' — '+rows.slice(0,3).map(describe).join(', ')+' (listed status only; not full lineup clearance)';
+   if(!rows.length&&notSubmitted)return team+' has not submitted an injury report';
    throw Error('No reliable status text for '+team);
  }).join('. ')+'.';
 }
