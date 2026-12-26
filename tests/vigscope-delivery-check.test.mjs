@@ -57,3 +57,28 @@ test('public runner must preserve all application bytes around the Cloudflare bo
    publicHtml.replace('main.js','other.js'),publicHtml.replace('</body>','<p>extra</p></body>'),publicHtml+' '])
    assert.throws(()=>verifyRunnerEnvelope(html,html,changed));
 });
+
+import {retryablePublisherRun} from '../tools/vigscope-delivery-check.mjs';
+test('recover the exact dispatched publisher, not a competing newer push',()=>{
+ const target='a'.repeat(40), head='b'.repeat(40), other='c'.repeat(40);
+ const failed={id:101,event:'workflow_dispatch',created_at:'2026-12-26T16:37:00Z',head_sha:head,
+  status:'completed',conclusion:'failure',run_attempt:1};
+ const unrelated={...failed,id:102,event:'push',head_sha:other,created_at:'2026-12-26T16:38:00Z'};
+ const opts={issuedAt:'2026-12-26T09:36:22-07:00',expectedBlob:target,blobAt:sha=>sha===head?target:other};
+ assert.equal(retryablePublisherRun([unrelated,failed],opts),failed);
+ assert.equal(retryablePublisherRun([{...failed,event:'push'}],opts)?.id,101);
+ assert.equal(retryablePublisherRun([unrelated],opts),null);
+ assert.equal(retryablePublisherRun([{...failed,created_at:'2026-12-26T16:35:00Z'}],opts),null);
+});
+test('active, successful, retried and ambiguous completed publisher attempts are not replayed',()=>{
+ const target='a'.repeat(40), opts={issuedAt:'2026-12-26T16:36:00Z',expectedBlob:target,blobAt:()=>target};
+ const failed={id:1,event:'workflow_dispatch',created_at:'2026-12-26T16:37:00Z',head_sha:'b'.repeat(40),
+  status:'completed',conclusion:'failure',run_attempt:1};
+ for(const override of [{status:'queued',conclusion:null},{status:'in_progress',conclusion:null},
+  {conclusion:'success'},{run_attempt:2}]){
+  assert.equal(retryablePublisherRun([failed,{...failed,id:2,...override}],opts),null);
+ }
+ assert.equal(retryablePublisherRun([{...failed,conclusion:'cancelled'}],opts),null);
+ assert.equal(retryablePublisherRun([{...failed,conclusion:'timed_out'}],opts)?.id,1);
+ assert.equal(retryablePublisherRun([{...failed,event:'schedule'}],opts),null);
+});
