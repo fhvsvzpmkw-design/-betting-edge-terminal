@@ -54,3 +54,19 @@ export function verifyRunnerEnvelope(source,origin,served){
     append.includes('window.__CF$cv$params')&&append.includes('/cdn-cgi/challenge-platform/scripts/jsd/main.js'),
     'Unknown public runner insertion');
 }
+
+/** Find a single safe retry for the exact staged bundle, including the
+ * workflow_dispatch route used by automated recovery. Ignore other bundles.
+ * If any matching attempt already succeeded, is active, or was retried,
+ * do not launch another publisher. The caller still gates failed steps. */
+export function retryablePublisherRun(runs, {issuedAt, expectedBlob, blobAt}) {
+  const cutoff=Date.parse(issuedAt);
+  if(!Number.isFinite(cutoff)||! /^[a-f0-9]{40}$/i.test(expectedBlob))return null;
+  const matching=runs.filter(run=>
+    ['push','workflow_dispatch'].includes(run.event)&&
+    Date.parse(run.created_at)>=cutoff&&/^[a-f0-9]{40}$/i.test(run.head_sha)&&
+    blobAt(run.head_sha)===expectedBlob);
+  if(matching.some(run=>run.status!=='completed'||run.conclusion==='success'||run.run_attempt!==1))return null;
+  const newest=matching.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)||b.id-a.id)[0];
+  return newest&&['failure','timed_out'].includes(newest.conclusion)?newest:null;
+}
