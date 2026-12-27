@@ -7,13 +7,44 @@ import {worksheet,template} from './review-slate.mjs';
 const ms=Date.parse;
 const clean=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 const sides=['away','home'];
-const json=async url=>{
- const res=await fetch(url,{signal:AbortSignal.timeout(10000),redirect:'follow',headers:{accept:'application/json'}})
-   .catch(e=>{throw Error(url+' '+(e.cause?.code||e.cause?.message||e.message));});
- assert(new URL(res.url).origin==='https://api-web.nhle.com','Unexpected official data origin');
- if(!res.ok)throw Error(url+' HTTP '+res.status);
- return res.json();
-};
+// The league endpoint can rate-limit the two full personnel passes. Queue
+// fresh reads across both passes rather than reusing an earlier response.
+export function nhlReader({request=fetch,now=Date.now,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
+ let queue=Promise.resolve(),available=0;
+ const spacing=300,maxRetryWait=5000;
+ const read=async (url,deadline)=>{
+  for(let attempt=0;attempt<2;attempt++){
+   const delay=Math.max(0,available-now());
+   if(delay>maxRetryWait)throw Error(url+' NHL cooldown (HTTP 429)');
+   if(now()+delay>=deadline)throw Error(url+' NHL read deadline');
+   if(delay)await sleep(delay);
+   const timeout=Math.min(10000,deadline-now());
+   if(timeout<=0)throw Error(url+' NHL read deadline');
+   available=now()+spacing;
+   const res=await request(url,{signal:AbortSignal.timeout(timeout),redirect:'follow',headers:{accept:'application/json'}})
+     .catch(e=>{throw Error(url+' '+(e.cause?.code||e.cause?.message||e.message));});
+   assert(new URL(res.url).origin==='https://api-web.nhle.com','Unexpected official data origin');
+   if(!res.ok&&res.body)await res.body.cancel().catch(()=>{});
+   if(res.status===429){
+    const header=res.headers.get('Retry-After');
+    const wait=header&&/^\d+$/.test(header)?Number(header)*1000:header?Date.parse(header)-now():1000;
+    available=Math.max(available,now()+Math.max(spacing,Number.isFinite(wait)?wait:1000));
+    if(attempt===0&&available-now()<=maxRetryWait&&available<deadline)continue;
+   }
+   if(!res.ok)throw Error(url+' HTTP '+res.status);
+   const result=await res.json();
+   if(now()>=deadline)throw Error(url+' NHL read deadline');
+   return result;
+  }
+ };
+ return (url,deadline=now()+120000)=>{
+  const cutoff=Math.min(deadline,now()+120000);
+  const task=queue.then(()=>read(url,cutoff));
+  queue=task.catch(()=>{});
+  return task;
+ };
+}
+const json=nhlReader();
 export async function hockey(g,rows,facts,get=json){
  const [r]=rows;
  const id=String(r.sourceGameId);
@@ -21,7 +52,8 @@ export async function hockey(g,rows,facts,get=json){
  x.url==='https://moneypuck.com/moneypuck/predictions/'+id+'.csv'&&
  Number(x.sourceValues?.[x.side==='home'?'preGameHomeTeamWinOverallScore':'preGameAwayTeamWinOverallScore'])===x.probability),'Missing original MoneyPuck pair');
  const url='https://api-web.nhle.com/v1/gamecenter/'+id+'/boxscore';
- const box=await get(url);
+ const deadline=Math.min(ms(g.start)-180000,...rows.map(r=>ms(r.observedAt)+75*60000).filter(Number.isFinite));
+ const box=await get(url,deadline);
  assert(String(box.id)===id&&['FUT','PRE'].includes(box.gameState)&&ms(box.startTimeUTC)===ms(g.start),'NHL game mismatch');
  const goalies={},sources=[],official=[],other=[];
  for(const side of sides){
@@ -37,7 +69,7 @@ export async function hockey(g,rows,facts,get=json){
    assert(starts.length<=1&&(!starts.length||matches(starts[0].name.default)),'Goalie change requires review');
    if(list.length)assert(list.some(x=>matches(x.name.default)),'Goalie off game roster');
    const rosterUrl='https://api-web.nhle.com/v1/roster/'+code+'/current';
-   const roster=await get(rosterUrl);
+   const roster=await get(rosterUrl,deadline);
    const names=roster.goalies.map(x=>x.firstName.default+' '+x.lastName.default);
    assert(names.some(matches),'Projected goalie off team roster');
    const alternatives=names.filter(n=>!matches(n));

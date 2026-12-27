@@ -25,13 +25,16 @@ async function nextClock(){
 }
 // Compare the complete judgment before saving any decisions. One lineup
 // change cannot invalidate other games or leave orphaned receipts.
-export function retainStable(notes,repeated){
+export function retainStable(notes,repeated,gaps=[],held=[]){
+ const failures=new Map(gaps);
  const changed=[];
  for(const [id,n] of Object.entries(notes.games)){
   if(!n.checkedAt)continue;
   const next=repeated.games[id];
-  if(next?.checkedAt&&next.binding===n.binding&&next.fact===n.fact&&next.officialFact===n.officialFact&&
-    next.risk===n.risk&&next.recheck===n.recheck&&JSON.stringify(next.decisions)===JSON.stringify(n.decisions))continue;
+  const different=next?.checkedAt?['binding','fact','officialFact','risk','recheck'].filter(k=>next[k]!==n[k]):[];
+  if(next?.checkedAt&&JSON.stringify(next.decisions)!==JSON.stringify(n.decisions))different.push('decisions');
+  if(next?.checkedAt&&!different.length)continue;
+  held.push([id,next?.checkedAt?'Changed comparison fields: '+different.join(', '):failures.get(id)||'No completed second-pass review']);
   changed.push(id);
   delete notes.games[id];
  }
@@ -60,7 +63,9 @@ export async function finish(checkpoint,feed,review){
  };
  try{
   const repeated=await opinions(state(),feed,review);
-  console.log('Games held for changed or unavailable evidence',retainStable(notes,repeated.notes));
+  const held=[];
+  retainStable(notes,repeated.notes,repeated.gaps,held);
+  console.log('Games held for changed or unavailable evidence',held);
   advance('retime-intake',{at:await nextClock()});
   const result=compile(state(),feed,notes);
   console.log('Reviewed',result.accepted,'Gaps',result.pending.filter(x=>x[1]!=='No explicit decision').slice(0,12));
