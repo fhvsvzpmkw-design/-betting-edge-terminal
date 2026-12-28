@@ -177,3 +177,38 @@ test('recheck diagnostics preserve exact fetch failures and comparison fields',(
  assert.deepEqual(retainStable(notes,{games:{stable:n,changed:{...n,officialFact:'updated',decisions:{}}}},[['limited','roster HTTP 429']],held),['limited','changed']);
  assert.deepEqual(held,[['limited','roster HTTP 429'],['changed','Changed comparison fields: officialFact, decisions']]);
 });
+
+import {priorLeanReversal} from '../tools/review-slate.mjs';
+test('a prior LEAN reversal needs the same contract and exact current contrary forecast',()=>{
+ // Minimal fixture of the saved Dec 27 morning and Main comparisons.
+ // Personnel reads remain part of the existing compiler validation.
+ const eventId='id1100013273720088',selectionKey=eventId+'|ml|home||',eventDate='2026-12-28T00:00:00.000Z';
+ const identity={sourceId:'espn',publisher:'ESPN',modelFamily:'ESPN_MATCHUP_PREDICTOR',
+  url:'https://www.espn.com/nba/game/_/gameId/401910202',marketDetail:'full_game_moneyline',period:'FULL_GAME',side:'home',probabilityBasis:'UNCONDITIONAL'};
+ const oldQuote={book:'Pinnacle',eventId,selectionKey,marketKey:'ml',line:null,side:'home',priceDecimal:1.478,eventDate,quoteObservedAt:'2026-12-27T16:35:15.427Z'};
+ const previousPoint={...identity,recordId:'previous',eligibility:'ELIGIBLE_EXACT',probability:.7,observedAt:'2026-12-27T16:35:25.371Z',
+  revalidatedAt:'2026-12-27T16:36:33.282Z',comparison:{priceDecimal:1.478,direction:'SUPPORTS_PRICE'}};
+ const prior={status:'LEAN',ts:'2026-12-27T09:36:48-07:00',feed:oldQuote,forecastReview:{records:[previousPoint]}};
+ const quote={...oldQuote,priceDecimal:1.609,quoteObservedAt:'2026-12-27T22:20:21.255Z'};
+ const record={...identity,eventId,startTime:eventDate,recordId:'current',probability:.601,observedAt:'2026-12-27T22:20:31.416Z'};
+ const current={...record,eligibility:'ELIGIBLE_EXACT',revalidatedAt:'2026-12-27T22:21:50Z',comparison:{priceDecimal:1.609,direction:'OPPOSES_PRICE'}};
+ const input={prior,quote,record,current,report:{ts:'2026-12-27T15:21:51-07:00',feedGeneratedAt:'2026-12-27T22:20:21.255Z'},checkedAt:'2026-12-27T22:21:50Z'};
+ const finding=priorLeanReversal(input);
+ assert.match(finding,/70\.00% vs 67\.66% break-even at -209/);
+ assert.match(finding,/60\.10% vs 62\.15% break-even at -164/);
+ assert.match(finding,/decline the current price after reconsidering a zero-stake LEAN/);
+ for(const patch of [
+  {prior:undefined},{prior:{...prior,status:'PASS'}},{prior:{...prior,forecastReview:{records:[]}}},
+  {prior:{...prior,forecastReview:{records:[previousPoint,previousPoint]}}},
+  {prior:{...prior,forecastReview:{records:[{...previousPoint,eligibility:'INELIGIBLE'}]}}},
+  {prior:{...prior,forecastReview:{records:[{...previousPoint,observedAt:'2026-12-27T15:37:36Z'}]}}},
+  {prior:{...prior,forecastReview:{records:[{...previousPoint,modelFamily:'OTHER'}]}}},
+  {record:{...record,observedAt:'2026-12-27T22:19:00Z'}},
+  {current:{...current,eligibility:'CONTEXT_ONLY'}},
+  {current:{...current,revalidatedAt:'2026-12-27T22:20:00Z'}},
+  {current:{...current,comparison:{...current.comparison,direction:'SUPPORTS_PRICE'}}},
+  {current:{...current,comparison:{...current.comparison,priceDecimal:1.7}}},
+  {quote:{...quote,selectionKey:'different'}},{quote:{...quote,quoteObservedAt:'2026-12-27T22:19:00Z'}},
+  {report:{...input.report,ts:'2026-12-27T16:40:00-07:00'}}
+ ])assert.equal(priorLeanReversal({...input,...patch}),undefined);
+});

@@ -92,6 +92,39 @@ function revalidate(r,n,ts){
     settlementMatch:true,settlementRationale:'Full-game two-way winner including overtime. No draw or push.',
     provisionalUseRationale:'Whole-game pregame projection for directional review only. '+n.risk};
 }
+// Retire an earlier LEAN only when the same priced full-game contract has
+// a previously eligible supporting forecast and a new, receipt-bound opposing
+// comparison from the same publisher/model. A missing or incompatible prior
+// record is unfinished research, never a generated exception.
+export function priorLeanReversal({prior,quote,record,current,report,checkedAt}){
+  const old=prior?.feed,comp=current?.comparison,from=time(report.feedGeneratedAt),checked=time(checkedAt),issue=time(report.ts);
+  if(prior?.status!=='LEAN'||old?.book!=='Pinnacle'||quote.book!=='Pinnacle'||old.selectionKey!==quote.selectionKey||
+    old.eventId!==quote.eventId||record.eventId!==quote.eventId||old.side!==quote.side||record.side!==quote.side||old.marketKey!=='ml'||quote.marketKey!=='ml'||old.line!=null||quote.line!=null||
+    !(time(old.eventDate)===time(record.startTime)&&time(prior.ts)<from&&issue<time(record.startTime))||
+    !(from<=time(record.observedAt)&&time(record.observedAt)<=checked&&checked<=issue&&issue-from<=75*60000)||
+    !(from<=time(quote.quoteObservedAt)&&time(quote.quoteObservedAt)<=checked)||
+    current?.eligibility!=='ELIGIBLE_EXACT'||current.recordId!==record.recordId||current.side!==quote.side||
+    current.sourceId!==record.sourceId||current.modelFamily!==record.modelFamily||current.url!==record.url||
+    !(time(record.observedAt)<=time(current.revalidatedAt)&&time(current.revalidatedAt)<=checked)||
+    current.marketDetail!=='full_game_moneyline'||current.period!=='FULL_GAME'||comp?.direction!=='OPPOSES_PRICE'||
+    comp.priceDecimal!==quote.priceDecimal||current.probability!==record.probability||!(record.probability>0&&record.probability<1)||
+    !(record.probability<1/quote.priceDecimal))return;
+  const earlier=(prior.forecastReview?.records||[]).filter(x=>x.eligibility==='ELIGIBLE_EXACT'&&x.side===old.side&&
+    x.marketDetail===current.marketDetail&&x.period===current.period&&x.probabilityBasis==='UNCONDITIONAL'&&
+    x.sourceId===current.sourceId&&x.modelFamily===current.modelFamily&&x.url===current.url&&
+    x.comparison?.direction==='SUPPORTS_PRICE'&&x.comparison.priceDecimal===old.priceDecimal&&
+    x.probability>1/old.priceDecimal&&x.probability<1&&
+    time(old.quoteObservedAt)<=time(x.observedAt)&&time(x.observedAt)<=time(x.revalidatedAt)&&
+    time(x.revalidatedAt)<=time(prior.ts)&&time(prior.ts)-time(old.quoteObservedAt)<=75*60000&&
+    time(x.observedAt)<time(record.observedAt));
+  if(earlier.length!==1)return;
+  const before=earlier[0],oldEdge=(before.probability-1/old.priceDecimal)*100,newEdge=(record.probability-1/quote.priceDecimal)*100;
+  if(before.recordId===record.recordId||!(oldEdge>0&&newEdge<0))return;
+  return 'Reassessment of the same full-game moneyline using '+(current.publisher||current.sourceId)+' and Pinnacle: earlier '+percent(before.probability)+
+    ' vs '+percent(1/old.priceDecimal)+' break-even at '+americanFromDecimal(old.priceDecimal)+' (+'+oldEdge.toFixed(2)+
+    ' percentage points); current '+percent(record.probability)+' vs '+percent(1/quote.priceDecimal)+' break-even at '+
+    americanFromDecimal(quote.priceDecimal)+' ('+newEdge.toFixed(2)+' percentage points). The earlier supporting margin is no longer present; decline the current price after reconsidering a zero-stake LEAN. The model calculation time is unknown.';
+}
 function construct({report,feed,sel,x,n,g,j,r,review,prior,framework,records}){
   const q=x.quote,ts=report.ts,t=n.checkedAt,id=q.eventId,price=americanFromDecimal(q.priceDecimal);
   const sport=r.sport,ml=sel.marketClass==='moneyline',total=sel.marketClass==='total';
@@ -111,6 +144,12 @@ function construct({report,feed,sel,x,n,g,j,r,review,prior,framework,records}){
   if(ml)assert(model?.comparison,'No reviewed exact winner forecast');
   else assert(status==='PASS' && r.kind==='SCORE_CONTEXT','Scores are context only');
   if(status!=='PASS')assert(signal.representativeId===r.recordId && (status==='LEAN'?signal.lean:signal.priceWait),'Price or model no longer supports proposed opinion');
+  if(status==='PASS'&&prior?.status==='LEAN'&&j.reconcilePriorLean===true&&!text(j.exception)){
+    assert(!signal.lean&&!signal.priceWait,'Current forecast still supports direction');
+    const reversal=priorLeanReversal({prior,quote:q,record:r,current:model,report,checkedAt:n.checkedAt});
+    assert(text(reversal),'Prior LEAN needs compatible current contrary evidence and earlier exact comparison');
+    j={...j,exception:reversal};
+  }
   if(status==='PASS' && (signal.lean||signal.priceWait||prior?.status==='LEAN'))assert(text(j.exception),'Review the opposing case before rejecting supported direction');
   const pname=ml?model.publisher:'Bet Better';
   const projection=total?r.projection?.total:r.projection?.homeSpread;
@@ -137,7 +176,7 @@ function construct({report,feed,sel,x,n,g,j,r,review,prior,framework,records}){
   const hist='NR — '+historyFit.finding+' '+historyFit.application+' '+historyFit.limitation;
   const informationReview={checkedAt:t,sourceIds:infoIds,state:'UNRESOLVED',impact:n.fact+' '+risk};
   const shortfall='Check the official '+(sport==='NHL'?'goalie and lineup':'injury and availability')+' update. '+check;
-  const explanation=finding+' '+j.reason+' '+j.contrary;
+  const explanation=finding+' '+j.reason+' '+j.contrary+(prior?.status==='LEAN'&&status==='PASS'&&j.exception?' '+j.exception:'');
   const c={...base,title,hist,source:pname+' and '+n.origin,sourceEvidence,
     sourceShortfall:{reason:'SOURCE_UNAVAILABLE',missing:shortfall,impact:risk},personnelRequired:true,
     personnelEvidence:{stage2CheckedAt:t,dependencyTarget:sport==='NHL'?'Goalies and lineup':'Injury availability',
@@ -205,7 +244,7 @@ export function compile(state,feed,notes,root=process.cwd()){
   assert.deepEqual(feed.bookmakers,['Pinnacle']);
   const universe=derivePrimarySelectionInventory(report,feed,read(path.join(root,'data/major-sport-market-coverage-v1.json')));
   const previous=new Map(),framework=loadProductionFramework(),pending=[],accepted=[],ready=[];
-  for(const entry of read(path.join(root,'run-history.json')).runs.filter(x=>x.date===report.ts.slice(0,10)&&time(x.ts)<time(report.ts))){
+  for(const entry of read(path.join(root,'run-history.json')).runs.filter(x=>x.date===report.ts.slice(0,10)&&time(x.ts)<time(report.ts)).sort((a,b)=>time(a.ts)-time(b.ts))){
     const run=read(path.join(root,entry.path));
     for(const rec of run.recs)if(rec.feed)previous.set(key(rec.feed),{...rec,ts:entry.ts});
   }

@@ -156,7 +156,7 @@ export async function opinions(state,feed,review){
     const contrary=(injury?injury.fact+' ':'')+g[opponent.side]+' still has a '+(100*opponent.probability).toFixed(1)+'% chance in the same model.'+
       (alt?' Bet Better shows '+(100*alt.probability).toFixed(1)+'% for '+g[r.side]+' with unclear overtime treatment.':'');
     if(!signal.lean&&!signal.priceWait){
-     if(edge<0)decisions[key]={status:'PASS',reason:g[r.side]+' falls '+(-edge).toFixed(2)+
+     if(edge<0)decisions[key]={status:'PASS',reconcilePriorLean:true,reason:g[r.side]+' falls '+(-edge).toFixed(2)+
       ' percentage points short of break-even. The forecast favors declining this price.',contrary:
       g[r.side]+' can still win if the lineup shifts in its favor. '+personnel.risk};
      continue;
