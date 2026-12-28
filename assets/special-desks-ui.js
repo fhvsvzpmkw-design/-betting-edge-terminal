@@ -41,7 +41,21 @@ function cryptoButtonMessage(){
   const cardText=cardCount?` // ${cardCount} LIVE CARD${cardCount===1?'':'S'}`:'';
   return `${sourceCount} WEB SOURCE${sourceCount===1?'':'S'} // ${publishedModeLabel()}${cardText}&nbsp;&nbsp; // &nbsp;&nbsp;PRESS [F7] TO OPEN`;
 }
+function pizzaFreshness(data,now=Date.now()){
+  const issued=Date.parse(data?.source?.reportTs||'');
+  const status=String(data?.status||'').toUpperCase();
+  if(!Number.isFinite(issued)||issued>now||!['PLAY','NO_PLAY'].includes(status))return 'UNVERIFIED';
+  const day=at=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(at));
+  if(day(issued)!==day(now))return 'STALE';
+  if(status==='PLAY'){
+    const start=Date.parse(data?.play?.feed?.eventDate||'');
+    if(!Number.isFinite(start)||start<=issued)return 'UNVERIFIED';
+    if(start<=now)return 'CLOSED';
+  }
+  return 'CURRENT';
+}
 function pizzaButtonMessage(){
+  if(pizzaFreshness(pizza)!=='CURRENT')return 'LOU TWO SLICE // NO CURRENT PLAY&nbsp;&nbsp; // &nbsp;&nbsp;PRESS [F5] TO OPEN';
   if(String(pizza?.status||'').toUpperCase()==='PLAY'&&pizza?.play)return `LOU TWO SLICE // 1 COMPELLED VIGSCOPE CARD&nbsp;&nbsp; // &nbsp;&nbsp;PRESS [F5] TO OPEN`;
   return `LOU TWO SLICE // OVEN CLOSED&nbsp;&nbsp; // &nbsp;&nbsp;PRESS [F5] TO OPEN`;
 }
@@ -188,6 +202,13 @@ function pizzaDetailsHtml(play,data){
   return `<details class="pizzaDetails"><summary>VIEW DETAILS</summary><div class="pizzaDetailBody">${rows.map(([label,value])=>`<div class="pizzaDetailRow"><small>${esc(label)}</small><p>${esc(priceText(value))}</p></div>`).join('')}<div class="pizzaDetailRow"><small>SOURCE CARD</small><p>${esc(data?.source?.reportLabel||'')} · Card ${Number(play?.sourceOrdinal)||1}</p></div></div></details>`;
 }
 function pizzaPanelHtml(data){
+  const freshness=pizzaFreshness(data);
+  if(freshness!=='CURRENT'){
+    const issued=ptDateTime(data?.source?.reportTs);
+    const reason=freshness==='STALE'?'The last Pizza issue belongs to an earlier betting day.':
+      freshness==='CLOSED'?'The last Pizza game has started.':'A valid current Pizza issue could not be verified.';
+    return `<div class="specialEmpty"><strong>NO CURRENT PIZZA PLAY</strong><span>${esc(reason)}${issued?` Last issued ${esc(issued)} PT.`:''} Waiting for a current published source card.</span></div>`;
+  }
   const play=globalThis.VigScopeOddsFormat?globalThis.VigScopeOddsFormat.record(data?.play):data?.play;const source=data?.source||{};const live=String(data?.status||'').toUpperCase()==='PLAY'&&play;
   const reportLabel=esc(source.reportLabel||source.slot||'CURRENT REPORT');
   const badge=live?`ONE SLICE // ${reportLabel}`:`OVEN CLOSED // ${reportLabel}`;
