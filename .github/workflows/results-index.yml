@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout main with history
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: main
           fetch-depth: 0
@@ -60,6 +60,9 @@ jobs:
 
       - name: Add Decision Value Shadow Review V2
         run: node tools/add-results-shadow-v2.mjs
+
+      - name: Validate forecast attribution before publishing
+        run: node tools/verify-forecast-attribution.mjs --audit-issued
 
       - name: Publish results index
         run: |

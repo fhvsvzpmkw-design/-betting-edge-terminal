@@ -3,7 +3,6 @@ on:
   push:
     branches: [main]
     paths:
-      - tools/build-results-index.mjs
       - tools/import-forecast-evidence.mjs
       - tools/verify-forecast-attribution.mjs
       - tests/forecast-import.test.mjs
@@ -19,16 +18,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: main
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Regression checks
         run: node --test tests/forecast-import.test.mjs tests/forecast-evidence.test.mjs tests/results-performance-populations.test.mjs tests/event-research-plan.test.mjs tests/graham-fair-handoff.test.mjs
+      - name: Check saved attribution against immutable reports
+        if: github.event_name == 'push'
+        run: node tools/verify-forecast-attribution.mjs --audit-issued
       - name: Rebuild and publish attribution only
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
