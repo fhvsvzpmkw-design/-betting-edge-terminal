@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "kind": "issued-card-observations",
+  "sourceRun": "data/history/runs/2026-12-25/late-182123.json",
+  "runId": "2026-12-25T18:21:23-07:00",
+  "slot": "late",
+  "resultMethod": {
+    "lifecycle": "ISSUED -> UNRESOLVED -> VERIFIED -> COMPLETE",
+    "scoreMarkets": [
+      "ml",
+      "spread",
+      "totals"
+    ],
+    "grades": [
+      "WIN",
+      "LOSS",
+      "PUSH",
+      "VOID",
+      "HALF_WIN",
+      "HALF_LOSS"
+    ],
+    "spreadHdpSemantics": "raw hdp is the home-side handicap; away selected handicap is the opposite sign",
+    "quarterLineSemantics": "quarter lines split into two equal half-stakes on the adjacent half-goal/half-point lines",
+    "unsupportedMarkets": "remain unresolved unless exact selection verification is supplied",
+    "officialOnlyWhenStatus": "BET",
+    "issuedReportMutable": false,
+    "isolation": "historical result providers and immutable issued snapshots only; no live odds or report-production inputs"
+  },
+  "recommendations": [
+    {
+      "title": "Denver Nuggets Moneyline",
+      "status": "PASS",
+      "book": "Pinnacle",
+      "selectionKey": "id1100013273682668|ml|away||",
+      "commenceTime": "2026-12-26T03:30:00.000Z",
+      "issued": {
+        "priceAmerican": "-182",
+        "priceDecimal": 1.549,
+        "feedGeneratedAt": "2026-12-26T01:20:17.468Z",
+        "analysisPriceState": "verified_exact_issued_snapshot",
+        "analysisPriceReason": null,
+        "analysisPriceAmerican": -182,
+        "analysisPriceDecimal": 1.549,
+        "analysisBook": "Pinnacle",
+        "analysisBookKey": "pinnacle",
+        "analysisQuoteUpdatedAt": "2026-12-26T01:17:03.777Z",
+        "analysisSnapshotBlobSha": "6391a07e870e71364a22e1b7af23b830ef6466b9",
+        "marketKey": "ml",
+        "side": "away",
+        "selectedLine": null,
+        "analysisQuoteObservedAt": "2026-12-26T01:20:17.468Z"
+      },
+      "observation": {
+        "state": "unavailable",
+        "reason": "no_later_prestart_snapshot"
+      },
+      "completion": {
+        "state": "complete",
+        "verificationState": "verified",
+        "grade": "WIN",
+        "official": false,
+        "hypothetical": true,
+        "verifiedAt": "2026-12-29T17:11:33.639Z",
+        "eventId": "id1100013273682668",
+        "finalScore": {
+          "home": "Golden State Warriors",
+          "away": "Denver Nuggets",
+          "homeScore": 108,
+          "awayScore": 116
+        },
+        "settlementMethod": "final_score",
+        "line": null,
+        "basis": null,
+        "settlementRuleSource": null,
+        "observedValue": null,
+        "settlementComponents": null,
+        "source": {
+          "name": "ESPN NBA historical final 2026-12-25; event 401909101",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261225&limit=300"
+        },
+        "firstUnresolvedAt": null,
+        "lastVerificationAttemptAt": "2026-12-29T17:11:33.639Z",
+        "verificationAttempts": 1,
+        "nextRetryTier": null
+      },
+      "bookKey": "pinnacle"
+    },
+    {
+      "title": "Golden State Warriors Moneyline",
+      "status": "PASS",
+      "book": "Pinnacle",
+      "selectionKey": "id1100013273682668|ml|home||",
+      "commenceTime": "2026-12-26T03:30:00.000Z",
+      "issued": {
+        "priceAmerican": "+159",
+        "priceDecimal": 2.59,
+        "feedGeneratedAt": "2026-12-26T01:20:17.468Z",
+        "analysisPriceState": "verified_exact_issued_snapshot",
+        "analysisPriceReason": null,
+        "analysisPriceAmerican": 159,
+        "analysisPriceDecimal": 2.59,
+        "analysisBook": "Pinnacle",
+        "analysisBookKey": "pinnacle",
+        "analysisQuoteUpdatedAt": "2026-12-26T01:17:03.777Z",
+        "analysisSnapshotBlobSha": "6391a07e870e71364a22e1b7af23b830ef6466b9",
+        "marketKey": "ml",
+        "side": "home",
+        "selectedLine": null,
+        "analysisQuoteObservedAt": "2026-12-26T01:20:17.468Z"
+      },
+      "observation": {
+        "state": "unavailable",
+        "reason": "no_later_prestart_snapshot"
+      },
+      "completion": {
+        "state": "complete",
+        "verificationState": "verified",
+        "grade": "LOSS",
+        "official": false,
+        "hypothetical": true,
+        "verifiedAt": "2026-12-29T17:11:33.639Z",
+        "eventId": "id1100013273682668",
+        "finalScore": {
+          "home": "Golden State Warriors",
+          "away": "Denver Nuggets",
+          "homeScore": 108,
+          "awayScore": 116
+        },
+        "settlementMethod": "final_score",
+        "line": null,
+        "basis": null,
+        "settlementRuleSource": null,
+        "observedValue": null,
+        "settlementComponents": null,
+        "source": {
+          "name": "ESPN NBA historical final 2026-12-25; event 401909101",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261225&limit=300"
+        },
+        "firstUnresolvedAt": null,
+        "lastVerificationAttemptAt": "2026-12-29T17:11:33.639Z",
+        "verificationAttempts": 1,
+        "nextRetryTier": null
+      },
+      "bookKey": "pinnacle"
+    }
+  ],
+  "method": {
+    "identity": "exact rec.feed.selectionKey",
+    "issuedPrice": "best fresh exact quote among the books named on the issued card, resolved from the immutable snapshot whose generatedAt exactly matches source feedGeneratedAt",
+    "issuedPriceFreshness": "quoteObservedAt must be no more than 30 minutes before source feedGeneratedAt; quoteUpdatedAt preserves the provider price-change timestamp",
+    "comparisonBook": "same normalized sportsbook selected for analysisPrice at issuance",
+    "window": "comparison snapshot generated after source feedGeneratedAt and before recommendation commenceTime",
+    "snapshotSource": "data/history/odds-index.json + immutable Git blob SHA",
+    "label": "last observed pre-start price; not a verified closing line",
+    "closingLine": false,
+    "newOddsApiRequests": 0
+  }
+}

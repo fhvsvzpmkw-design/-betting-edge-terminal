@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "kind": "issued-card-observations",
+  "sourceRun": "data/history/runs/2026-12-18/main-082852.json",
+  "runId": "2026-12-18T08:28:52-07:00",
+  "slot": "main",
+  "resultMethod": {
+    "lifecycle": "ISSUED -> UNRESOLVED -> VERIFIED -> COMPLETE",
+    "scoreMarkets": [
+      "ml",
+      "spread",
+      "totals"
+    ],
+    "grades": [
+      "WIN",
+      "LOSS",
+      "PUSH",
+      "VOID",
+      "HALF_WIN",
+      "HALF_LOSS"
+    ],
+    "spreadHdpSemantics": "raw hdp is the home-side handicap; away selected handicap is the opposite sign",
+    "quarterLineSemantics": "quarter lines split into two equal half-stakes on the adjacent half-goal/half-point lines",
+    "unsupportedMarkets": "remain unresolved unless exact selection verification is supplied",
+    "officialOnlyWhenStatus": "BET",
+    "issuedReportMutable": false,
+    "isolation": "historical result providers and immutable issued snapshots only; no live odds or report-production inputs"
+  },
+  "recommendations": [
+    {
+      "title": "Chicago Blackhawks Moneyline",
+      "status": "LEAN",
+      "book": "Pinnacle",
+      "selectionKey": "id1500023472909974|ml|away||",
+      "commenceTime": "2026-12-18T18:00:00.000Z",
+      "issued": {
+        "priceAmerican": "+312",
+        "priceDecimal": 4.12,
+        "feedGeneratedAt": "2026-12-18T15:21:42.199Z",
+        "analysisPriceState": "verified_exact_issued_snapshot",
+        "analysisPriceReason": null,
+        "analysisPriceAmerican": 312,
+        "analysisPriceDecimal": 4.12,
+        "analysisBook": "Pinnacle",
+        "analysisBookKey": "pinnacle",
+        "analysisQuoteUpdatedAt": "2026-12-18T15:14:30.510Z",
+        "analysisSnapshotBlobSha": "6c71591b98d74c903922a251d80fede27ba8aef1",
+        "marketKey": "ml",
+        "side": "away",
+        "selectedLine": null,
+        "analysisQuoteObservedAt": "2026-12-18T15:21:42.199Z"
+      },
+      "observation": {
+        "state": "observed_exact",
+        "snapshotGeneratedAt": "2026-12-18T16:42:19.505Z",
+        "snapshotBlobSha": "d592f4cf3a031e6e647f55f7461372641be4fbbd",
+        "snapshotCommitSha": "5178da6bfb32a1aa628088a6233284f60d3bc473",
+        "quoteUpdatedAt": "2026-12-18T16:38:50.967Z",
+        "quoteObservedAt": "2026-12-18T16:42:19.504Z",
+        "marketKey": "ml",
+        "priceDecimal": 3.76,
+        "priceAmerican": "+276",
+        "relativeToIssued": "worse_for_bettor",
+        "issuedVsLater": "beat_later_price"
+      },
+      "completion": {
+        "state": "complete",
+        "verificationState": "verified",
+        "grade": "WIN",
+        "official": false,
+        "hypothetical": true,
+        "verifiedAt": "2026-12-29T17:11:33.639Z",
+        "eventId": "id1500023472909974",
+        "finalScore": {
+          "home": "Ottawa Senators",
+          "away": "Chicago Blackhawks",
+          "homeScore": 1,
+          "awayScore": 5
+        },
+        "settlementMethod": "final_score",
+        "line": null,
+        "basis": null,
+        "settlementRuleSource": null,
+        "observedValue": null,
+        "settlementComponents": null,
+        "source": {
+          "name": "ESPN NHL historical final 2026-12-18; event 401891810",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261218&limit=300"
+        },
+        "firstUnresolvedAt": null,
+        "lastVerificationAttemptAt": "2026-12-29T17:11:33.639Z",
+        "verificationAttempts": 1,
+        "nextRetryTier": null
+      },
+      "bookKey": "pinnacle"
+    }
+  ],
+  "method": {
+    "identity": "exact rec.feed.selectionKey",
+    "issuedPrice": "best fresh exact quote among the books named on the issued card, resolved from the immutable snapshot whose generatedAt exactly matches source feedGeneratedAt",
+    "issuedPriceFreshness": "quoteObservedAt must be no more than 30 minutes before source feedGeneratedAt; quoteUpdatedAt preserves the provider price-change timestamp",
+    "comparisonBook": "same normalized sportsbook selected for analysisPrice at issuance",
+    "window": "comparison snapshot generated after source feedGeneratedAt and before recommendation commenceTime",
+    "snapshotSource": "data/history/odds-index.json + immutable Git blob SHA",
+    "label": "last observed pre-start price; not a verified closing line",
+    "closingLine": false,
+    "newOddsApiRequests": 0
+  }
+}
