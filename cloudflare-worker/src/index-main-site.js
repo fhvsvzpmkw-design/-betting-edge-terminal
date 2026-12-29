@@ -115,11 +115,13 @@ export default {
   },
 
   async scheduled(controller, env, ctx) {
-    // Only the two post-report check schedules can wake the guarded reservation path.
+    // Only the configured +12 and +37 minute checks can wake the guarded reservation path.
     const at = new Date(controller.scheduledTime);
     const h = at.getUTCHours(), m = at.getUTCMinutes();
     const audit = controller.cron === "58 2 * * *" && h === 2 && m === 58;
-    const valid = audit || (controller.cron === "12,37 15 * * *" && h === 15 && [12,37].includes(m)) ||
+    const valid = audit || (controller.cron === "12,37 13,15 * * *" && [13,15].includes(h) && [12,37].includes(m)) ||
+      (controller.cron === "42 16 * * *" && h === 16 && m === 42) ||
+      (controller.cron === "7 17 * * *" && h === 17 && m === 7) ||
       (controller.cron === "27,52 1,22 * * *" && [1,22].includes(h) && [27,52].includes(m));
     const delay = Date.now() - at.getTime();
     if (!valid || delay < 0 || delay > 10 * 60000) return { dispatched: false };

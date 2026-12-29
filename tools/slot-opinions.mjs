@@ -11,7 +11,9 @@ const sides=['away','home'];
 // fresh reads across both passes rather than reusing an earlier response.
 export function nhlReader({request=fetch,now=Date.now,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
  let queue=Promise.resolve(),available=0;
- const spacing=300,maxRetryWait=5000;
+ // Keep both passes below 60 starts/minute. A league cooldown belongs
+ // to the whole queue, not an immediate rejection of every remaining game.
+ const spacing=1250,maxRetryWait=90000;
  const read=async (url,deadline)=>{
   for(let attempt=0;attempt<2;attempt++){
    const delay=Math.max(0,available-now());
@@ -27,8 +29,8 @@ export function nhlReader({request=fetch,now=Date.now,sleep=ms=>new Promise(reso
    if(!res.ok&&res.body)await res.body.cancel().catch(()=>{});
    if(res.status===429){
     const header=res.headers.get('Retry-After');
-    const wait=header&&/^\d+$/.test(header)?Number(header)*1000:header?Date.parse(header)-now():1000;
-    available=Math.max(available,now()+Math.max(spacing,Number.isFinite(wait)?wait:1000));
+    const wait=header&&/^\d+$/.test(header)?Number(header)*1000:header?Date.parse(header)-now():15000;
+    available=Math.max(available,now()+Math.max(spacing,Number.isFinite(wait)?wait:15000));
     if(attempt===0&&available-now()<=maxRetryWait&&available<deadline)continue;
    }
    if(!res.ok)throw Error(url+' HTTP '+res.status);

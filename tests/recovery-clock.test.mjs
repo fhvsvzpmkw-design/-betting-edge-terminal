@@ -3,17 +3,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import worker from '../cloudflare-worker/src/index-main-site.js';
 import {verify} from '../tools/verify-recovery-clock.mjs';
-const [morning,other]=JSON.parse(fs.readFileSync('cloudflare-worker/wrangler.jsonc')).triggers.crons;
+const [morning,other,,firstFinal,secondFinal]=JSON.parse(fs.readFileSync('cloudflare-worker/wrangler.jsonc')).triggers.crons;
 test('only post-report wakes reach the guarded workflow, including next UTC day',async t=>{
   const calls=[];
   t.mock.method(globalThis,'fetch',async (url,req)=>{calls.push({url,body:JSON.parse(req.body)});return {ok:true}});
   const env={GITHUB_ACTIONS_TOKEN:'test-only'};
   const clock=t.mock.method(Date,'now');
-  for(const [hour,minutes,slot] of [[15,[12,37],2],[22,[27,52],4],[1,[27,52],5]]){
+  for(const [hour,minutes,slot,cron] of [[13,[12,37],1,morning],[15,[12,37],2,morning],[16,[42],3,firstFinal],[17,[7],3,secondFinal],[22,[27,52],4,other],[1,[27,52],5,other]]){
     for(const minute of minutes){
       const scheduledTime=Date.UTC(2026,11,hour===1?15:14,hour,minute);
       clock.mock.mockImplementation(()=>scheduledTime+1000);
-      const event={scheduledTime,cron:slot===2?morning:other};
+      const event={scheduledTime,cron};
       const before=calls.length;
       await worker.scheduled({...event,cron:'* * * * *'},env);
       await worker.scheduled({...event,scheduledTime:scheduledTime-60000},env);

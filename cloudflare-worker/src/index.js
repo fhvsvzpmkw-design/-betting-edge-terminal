@@ -1,3 +1,4 @@
+import {issued} from "./issued.js";
 const HISTORY_URL = "https://raw.githubusercontent.com/fhvsvzpmkw-design/-betting-edge-terminal/main/run-history.json";
 const GITHUB_PAGES_ORIGIN = "https://fhvsvzpmkw-design.github.io/-betting-edge-terminal";
 const CANONICAL_HOST = "vigwirelabs.com";
@@ -290,6 +291,30 @@ export default {
         headers: { Allow: "GET, HEAD" },
       });
     }
+
+    // Resolve the index and its issued files from the same origin as /health.
+    // Pages may still be serving a previous build after a bot publishes.
+    if (url.pathname === "/run-history.json" ||
+        /^\/data\/history\/(runs|research-fit)\/\d{4}-\d{2}-\d{2}\/[a-z_]+-\d{6}\.json$/.test(url.pathname)) {
+      try {
+        const source = new URL(url.pathname.slice(1), HISTORY_URL);
+        const response = await fetch(source.href, {
+          method: request.method, cache: "no-store", redirect: "error",
+          signal: AbortSignal.timeout(18000),
+        });
+        if (response.ok) {
+          return new Response(request.method === "HEAD" ? null : response.body, {
+            headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store",
+              "X-VigWire-Origin": "github-main", "X-Content-Type-Options": "nosniff" },
+          });
+        }
+      } catch {
+        // Retain the existing Pages read path if the primary origin is unavailable.
+      }
+      return proxyGitHubPages(request);
+    }
+
+    if (url.pathname === "/report") return issued(url,HISTORY_URL,shortId);
 
     if (url.pathname === "/api/bet-history") {
       try {

@@ -75,7 +75,7 @@ for(const source of [worker,oddsWorkflow]){
   assert(!source.includes('schedule-profiles.json'),'runtime schedulers must not read seasonal profiles');
   assert(!source.includes('schedule-state.json'),'runtime schedulers must not read retired selection state');
 }
-assert.deepEqual(JSON.parse(wrangler).triggers.crons,["12,37 15 * * *", "27,52 1,22 * * *", "58 2 * * *"],'only post-report recovery checks are enabled');
+assert.deepEqual(JSON.parse(wrangler).triggers.crons,["12,37 13,15 * * *", "27,52 1,22 * * *", "58 2 * * *", "42 16 * * *", "7 17 * * *"],'only post-report recovery checks are enabled');
 assert(oddsWorkflow.includes('node tools/main-schedule.mjs resolve-workflow'),'odds workflow must use the Main schedule resolver');
 
 // Execute the deployed Worker: a late legacy timer cannot issue a request,
@@ -85,7 +85,7 @@ const runtime=vm.createContext({URL,Request,Response,console,fetch:async(url,opt
   calls.push({url,options});
   return Response.json({runs:[{ts:'2026-10-27T06:18:42-07:00',slot:'open',id:'synthetic-issued',path:'data/history/runs/2026-10-27/synthetic.json'}]});
 }});
-vm.runInContext(worker.replace('export default {','globalThis.productionWorker = {'),runtime);
+vm.runInContext(worker.replace('import {issued} from "./issued.js";','').replace('export default {','globalThis.productionWorker = {'),runtime);
 await runtime.productionWorker.scheduled({scheduledTime:Date.parse('2026-10-27T12:50:00Z')},{GITHUB_ACTIONS_TOKEN:'offline-test'});
 assert.equal(calls.length,0,'retired scheduled handler performs no network operations');
 const health=await (await runtime.productionWorker.fetch(new Request('https://vigwirelabs.com/health'),{})).json();

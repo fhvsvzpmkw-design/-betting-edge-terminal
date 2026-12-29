@@ -115,7 +115,7 @@ test('NBA bulletin accepts an explicit Available-only team without inferring a c
  assert.throws(()=>injurySection(g,first+second.replace('Williams, Amari    Out    Injury','')),/No reliable status text/);
 });
 
-test('large NHL slate rechecks fresh official data after a short 429 and holds an actual goalie change',async()=>{
+test('large NHL slate rechecks fresh official data after a minute-long roster 429 and holds an actual goalie change',async()=>{
  const base=Date.now();let tick=base,pass=1,active=0,peak=0,limited=false,limitedAt=0;
  const calls=[],responses=new Map(),games=[];
  for(let i=0;i<11;i++){
@@ -137,7 +137,7 @@ test('large NHL slate rechecks fresh official data after a short 429 and holds a
   const time=tick;
   active++;peak=Math.max(peak,active);await new Promise(resolve=>setImmediate(resolve));active--;
   calls.push({url,time,pass});
-  if(pass===2&&!limited){limited=true;limitedAt=time;return {url,status:429,ok:false,headers:new Headers({'Retry-After':'2'})};}
+  if(pass===2&&!limited&&url.includes('/roster/')){limited=true;limitedAt=time;return {url,status:429,ok:false,headers:new Headers({'Retry-After':'60'})};}
   return {url,status:200,ok:true,headers:new Headers(),json:async()=>responses.get(url)()};
  };
  const get=nhlReader({request:mocked,now:()=>tick,sleep:async delay=>{tick+=delay;}});
@@ -152,20 +152,22 @@ test('large NHL slate rechecks fresh official data after a short 429 and holds a
  const first=await scan();assert.equal(Object.keys(first.notes.games).length,11);assert.equal(calls.length,33);
  pass=2;const second=await scan();const held=[];
  assert.equal(peak,1);
- assert.equal(calls[34].url,calls[33].url,'retry must read the same endpoint again');
- assert.ok(calls[34].time>=limitedAt+2000);
+ const hit=calls.findIndex(x=>x.time===limitedAt);
+ assert.equal(calls[hit+1].url,calls[hit].url);
+ assert.ok(calls[hit+1].time>=limitedAt+60000);
+ assert.ok(calls.slice(1).every((x,i)=>x.time-calls[i].time>=1250));
  assert.deepEqual(retainStable(first.notes,second.notes,second.gaps,held),[games[10].g.eventId]);
  assert.equal(Object.keys(first.notes.games).length,10);
  assert.match(held[0][1],/Goalie change requires review/);
- assert.equal(calls.filter(c=>c.pass===2&&c.url.endsWith('/boxscore')).length,12);
+ assert.equal(calls.filter(c=>c.pass===2&&c.url.endsWith('/boxscore')).length,11);
 });
 test('official NHL reader fails closed on long or repeated limits and deadline, then resumes fresh',async()=>{
- let now=Date.now(),count=0,status=429,retry='60';
+ let now=Date.now(),count=0,status=429,retry='180';
  const url='https://api-web.nhle.com/v1/roster/VAN/current';
  const reader=nhlReader({now:()=>now,sleep:async ms=>{now+=ms;},request:async()=>{count++;return {url,status,ok:status===200,headers:new Headers({'Retry-After':retry}),json:async()=>({valid:true})};}});
  await assert.rejects(reader(url),/HTTP 429/);
  await assert.rejects(reader(url),/cooldown/);assert.equal(count,1);
- now+=60000;retry='1';
+ now+=180000;retry='1';
  await assert.rejects(reader(url),/HTTP 429/);assert.equal(count,3);
  status=200;
  await assert.rejects(reader(url,now+500),/deadline/);assert.equal(count,3);

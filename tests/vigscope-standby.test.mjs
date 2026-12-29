@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {verify} from '../tools/verify-recovery-clock.mjs';
 
@@ -11,9 +12,13 @@ const schedules=Array.from(yaml.matchAll(/cron: '([^']+)'/g),m=>m[1]);
 function run(script,epoch,env){
   // Reproduce runner UTC date on both sides of midnight without a network call.
   const day=new Date(epoch*1000).toISOString().slice(0,10);
+  const dir=fs.mkdtempSync(os.tmpdir()+'/standby-');
+  try {
+  if(env.START)fs.writeFileSync(dir+'/standby-targets',env.START+'\n');
   return spawnSync('bash',['-c',script.replaceAll('>> "$GITHUB_OUTPUT"','').replaceAll('today ',day+' ')
     .replaceAll('$(date -u +%s)',String(epoch)).replaceAll('$(date +%s)',String(epoch))],
-    {env:{PATH:process.env.PATH,GITHUB_REPOSITORY:'example/fixture',...env},encoding:'utf8'});
+    {env:{RUNNER_TEMP:dir,PATH:process.env.PATH,GITHUB_REPOSITORY:'example/fixture',...env},encoding:'utf8'});
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
 }
 test('standby clock binds the intended report before or after midnight and rejects expired starts',()=>{
   for(const [i,time] of ['13:00','16:30','15:00','22:15','01:15'].entries()){
@@ -24,14 +29,14 @@ test('standby clock binds the intended report before or after midnight and rejec
         if(delta>47){
           const next=['15:00','22:15','16:30','01:15','13:00'][i];
           const candidate=Date.parse((i===3?'2026-12-17':'2026-12-16')+'T'+next+'Z')/1000;
-          if(event==='push'||candidate-start-delta*60>16800)assert.equal(result.status,1);
+          if(event==='push'||candidate-start-delta*60>16800)assert.doesNotMatch(result.stdout,/start=/);
           else assert.ok(result.stdout.includes('start='+candidate));
           assert.doesNotMatch(result.stdout,new RegExp('start='+start));
           continue;
         }
         assert.equal(result.status,0,result.stderr);
         assert.ok(result.stdout.includes('start='+start));
-        assert.equal(result.stdout.includes('audit=true'),i===4);
+        assert.equal(result.stdout.includes('audit=true'),i===4 || (event==='schedule'&&i===3&&delta>=-100));
       }
     }
     const plain=run(plan,start,{GITHUB_EVENT_NAME:'push',MESSAGE:'Routine maintenance'});
