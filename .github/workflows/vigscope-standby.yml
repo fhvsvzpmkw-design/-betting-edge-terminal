@@ -7,6 +7,9 @@ on:
     - cron: '23 10 * * *'
     - cron: '38 17 * * *'
     - cron: '38 20 * * *'
+    # If GitHub dispatch is hours late, these can still reach the morning
+    # slots. On-time arrivals outside the horizon exit without a dispatch.
+    - cron: '47 4,6 * * *'
   push:
     branches: [main]
     paths:
@@ -17,7 +20,7 @@ permissions:
 jobs:
   standby:
     runs-on: ubuntu-latest
-    timeout-minutes: 335
+    timeout-minutes: 355
     steps:
       - name: Bind the standby to its UTC report instant before waiting
         id: plan
@@ -42,7 +45,7 @@ jobs:
             done
           fi
           for start in "${targets[@]}"; do
-            if ((start-now>16800 || now>start+47*60)); then continue; fi
+            if ((start-now>18600 || now>start+47*60)); then continue; fi
             echo "Bound to $(date -u -d "@$start" +%FT%TZ)"
             echo "$start" >> "$RUNNER_TEMP/standby-targets"
             echo "start=$start" >> "$GITHUB_OUTPUT"

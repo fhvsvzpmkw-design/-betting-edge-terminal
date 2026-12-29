@@ -29,14 +29,14 @@ test('standby clock binds the intended report before or after midnight and rejec
         if(delta>47){
           const next=['15:00','22:15','16:30','01:15','13:00'][i];
           const candidate=Date.parse((i===3?'2026-12-17':'2026-12-16')+'T'+next+'Z')/1000;
-          if(event==='push'||candidate-start-delta*60>16800)assert.doesNotMatch(result.stdout,/start=/);
+          if(event==='push'||candidate-start-delta*60>18600)assert.doesNotMatch(result.stdout,/start=/);
           else assert.ok(result.stdout.includes('start='+candidate));
           assert.doesNotMatch(result.stdout,new RegExp('start='+start));
           continue;
         }
         assert.equal(result.status,0,result.stderr);
         assert.ok(result.stdout.includes('start='+start));
-        assert.equal(result.stdout.includes('audit=true'),i===4 || (event==='schedule'&&i===3&&delta>=-100));
+        assert.equal(result.stdout.includes('audit=true'),i===4 || (event==='schedule'&&i===3&&delta>=-130));
       }
     }
     const plain=run(plan,start,{GITHUB_EVENT_NAME:'push',MESSAGE:'Routine maintenance'});
@@ -79,4 +79,15 @@ test('late start skips the overlapping first dispatch',()=>{
 test('a cron arriving at 20:28 UTC can still protect 15:15 Vancouver',()=>{
  const out=run(plan,Date.parse('2026-12-21T20:28:40Z')/1000,{GITHUB_EVENT_NAME:'schedule',SCHEDULE:'53 11 * * *'});
  assert.ok(out.stdout.includes('start='+Date.parse('2026-12-21T22:15Z')/1000));
+});
+
+test('early morning protection tolerates eight hours of queue delay and never collects at wake time',()=>{
+ assert.ok(schedules.includes('47 4,6 * * *'));
+ for(const hour of [4,6]){
+  const early=Date.UTC(2026,11,30,hour,47)/1000;
+  const env={GITHUB_EVENT_NAME:'schedule',SCHEDULE:'47 4,6 * * *'};
+  assert.doesNotMatch(run(plan,early,env).stdout,/start=/);
+  const delayed=run(plan,early+8*3600,env);
+  assert.ok(delayed.stdout.includes('start='+Date.UTC(2026,11,30,hour+9)/1000));
+ }
 });
