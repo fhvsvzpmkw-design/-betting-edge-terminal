@@ -5,7 +5,7 @@
   "season": 2026,
   "week": 17,
   "createdAt": "2026-12-29T17:30:53.984Z",
-  "updatedAt": "2026-12-29T17:30:53.984Z",
+  "updatedAt": "2026-12-29T17:30:54.495Z",
   "marketViewed": false,
   "baselineStatus": "PENDING_TUESDAY_GRAHAM_BASELINE",
   "rolloverProvenance": {
@@ -104,10 +104,10 @@
       "status": "SCHEDULED",
       "numberStatus": "PROVISIONAL_BASELINE_PENDING",
       "informationStatus": "ROLLOVER_BASELINE_PENDING",
-      "grahamFairHome": -4.5,
-      "grahamExactFairHome": -4.252,
-      "grahamAsOf": "2026-12-29T17:30:53.984Z",
-      "priorGrahamFairHome": null,
+      "grahamFairHome": -5.5,
+      "grahamExactFairHome": -5.582,
+      "grahamAsOf": "2026-12-29T17:30:54.495Z",
+      "priorGrahamFairHome": -4.5,
       "neutralBaseHome": -2.1699663664000006,
       "ratingCarryForward": {
         "awayRating": 25.2200677378,
@@ -146,6 +146,35 @@
             "data/walters/nfl/home-field/h4-current.json"
           ],
           "marketViewed": false
+        },
+        {
+          "type": "QB_PERFORMANCE_PRODUCTION",
+          "productionId": "walters-qb-performance-production-v1",
+          "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+          "awayTeam": "BAL",
+          "homeTeam": "CIN",
+          "awayStarter": "Jacoby Brissett",
+          "homeStarter": "Joe Burrow",
+          "awayTeamQbDelta": -2.08,
+          "homeTeamQbDelta": -0.75,
+          "pointsToHomeSpread": -1.33,
+          "reason": "Governed Walters QB differential: BAL -2.08 minus CIN -0.75 equals -1.33 points to the home-spread coordinate.",
+          "valuationMethods": {
+            "away": "FROZEN_STAGE3_PERFORMANCE_CANDIDATE",
+            "home": "STAGE3_PERFORMANCE_CANDIDATE"
+          },
+          "sourceRefs": [
+            "data/walters/nfl/qb-production/production-contract-v1.json",
+            "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+            "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+            "https://www.baltimoreravens.com/news/jacoby-brissett-ravens-trade-cardinals-finalize-2026",
+            "data/walters/nfl/qb-performance/candidates/qb-candidates-2026-stage3c-v1.json",
+            "data/walters/nfl/2026/week-01-research-ledger.json",
+            "core/staging/walters-nfl-seed-dataset-2026.json",
+            "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
+          ],
+          "effectiveAt": "2026-12-29T17:30:54.495Z",
+          "marketViewed": false
         }
       ],
       "sourceRefs": [
@@ -153,7 +182,15 @@
         "data/walters/nfl/home-field/home-field-production-current.json",
         "data/walters/nfl/home-field/h4-current.json",
         "data/walters/nfl/2026/week-17-schedule-facts-20261229.json",
-        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md"
+        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md",
+        "data/walters/nfl/qb-production/production-contract-v1.json",
+        "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+        "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+        "https://www.baltimoreravens.com/news/jacoby-brissett-ravens-trade-cardinals-finalize-2026",
+        "data/walters/nfl/qb-performance/candidates/qb-candidates-2026-stage3c-v1.json",
+        "data/walters/nfl/2026/week-01-research-ledger.json",
+        "core/staging/walters-nfl-seed-dataset-2026.json",
+        "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
       ],
       "personnelBaselineExactFairHome": -4.252,
       "personnelOverlayPointsToHomeSpread": 0,
@@ -167,21 +204,32 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "OPERATIONAL_SCOPED_APPLIED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
         "neutralTeamBaseHome": -2.17,
         "homeFieldPointsToHomeSpread": -2.082,
-        "otherGovernedPointsToHomeSpread": 0,
-        "prePersonnelExactFairHome": -4.252,
+        "otherGovernedPointsToHomeSpread": -1.33,
+        "prePersonnelExactFairHome": -5.582,
         "personnelPointsToHomeSpread": 0,
         "matchupPointsToHomeSpread": 0,
-        "exactFairHome": -4.252,
-        "displayedFairHome": -4.5,
+        "exactFairHome": -5.582,
+        "displayedFairHome": -5.5,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base -2.170; home field -2.082; other governed +0.000; pre-personnel exact -4.252; personnel +0.000; matchup +0.000; exact Graham home fair -4.252; displayed -4.5."
+      "researchSummary": "Governed fair decomposition: neutral/team base -2.170; home field -2.082; other governed -1.330; pre-personnel exact -5.582; personnel +0.000; matchup +0.000; exact Graham home fair -5.582; displayed -5.5.",
+      "qbPerformanceProductionId": "walters-qb-performance-production-v1",
+      "qbPerformanceAuthorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+      "qbPerformanceBaseExactFairHome": -4.252,
+      "qbPerformancePointsToHomeSpread": -1.33,
+      "qbPerformanceAwayTeamDelta": -2.08,
+      "qbPerformanceHomeTeamDelta": -0.75,
+      "qbPerformanceRetiredStarterIdentityOverlayPoints": 0,
+      "qbPerformanceLastAppliedAt": "2026-12-29T17:30:54.495Z",
+      "qbPerformanceFailClosedTeams": [],
+      "qbPriorEstimateTeams": [],
+      "qbPriorEstimates": []
     },
     {
       "gameKey": "2026-W17-WAS-JAX",
@@ -208,10 +256,10 @@
       "status": "SCHEDULED",
       "numberStatus": "PROVISIONAL_BASELINE_PENDING",
       "informationStatus": "ROLLOVER_BASELINE_PENDING",
-      "grahamFairHome": -8,
-      "grahamExactFairHome": -7.826,
-      "grahamAsOf": "2026-12-29T17:30:53.984Z",
-      "priorGrahamFairHome": null,
+      "grahamFairHome": -8.5,
+      "grahamExactFairHome": -8.326,
+      "grahamAsOf": "2026-12-29T17:30:54.495Z",
+      "priorGrahamFairHome": -8,
       "neutralBaseHome": -5.743821602000001,
       "ratingCarryForward": {
         "awayRating": 21.42399585,
@@ -250,6 +298,37 @@
             "data/walters/nfl/home-field/h4-current.json"
           ],
           "marketViewed": false
+        },
+        {
+          "type": "QB_PERFORMANCE_PRODUCTION",
+          "productionId": "walters-qb-performance-production-v1",
+          "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+          "awayTeam": "WAS",
+          "homeTeam": "JAX",
+          "awayStarter": "Jayden Daniels",
+          "homeStarter": "Trevor Lawrence",
+          "awayTeamQbDelta": -0.16,
+          "homeTeamQbDelta": 0.34,
+          "pointsToHomeSpread": -0.5,
+          "reason": "Governed Walters QB differential: WAS -0.16 minus JAX 0.34 equals -0.50 points to the home-spread coordinate.",
+          "valuationMethods": {
+            "away": "FROZEN_STAGE3_PERFORMANCE_CANDIDATE",
+            "home": "STAGE3_PERFORMANCE_CANDIDATE"
+          },
+          "sourceRefs": [
+            "data/walters/nfl/qb-production/production-contract-v1.json",
+            "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+            "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+            "https://www.commanders.com/news/game-status-commanders-giants-week-5",
+            "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-friday-oct-9",
+            "data/walters/nfl/qb-performance/candidates/qb-candidates-2026-stage3c-v1.json",
+            "docs/GRAHAM_QB_PRIOR_ESTIMATES.md",
+            "data/walters/nfl/2026/week-01-research-ledger.json",
+            "core/staging/walters-nfl-seed-dataset-2026.json",
+            "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
+          ],
+          "effectiveAt": "2026-12-29T17:30:54.495Z",
+          "marketViewed": false
         }
       ],
       "sourceRefs": [
@@ -257,7 +336,17 @@
         "data/walters/nfl/home-field/home-field-production-current.json",
         "data/walters/nfl/home-field/h4-current.json",
         "data/walters/nfl/2026/week-17-schedule-facts-20261229.json",
-        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md"
+        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md",
+        "data/walters/nfl/qb-production/production-contract-v1.json",
+        "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+        "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+        "https://www.commanders.com/news/game-status-commanders-giants-week-5",
+        "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-friday-oct-9",
+        "data/walters/nfl/qb-performance/candidates/qb-candidates-2026-stage3c-v1.json",
+        "docs/GRAHAM_QB_PRIOR_ESTIMATES.md",
+        "data/walters/nfl/2026/week-01-research-ledger.json",
+        "core/staging/walters-nfl-seed-dataset-2026.json",
+        "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
       ],
       "personnelBaselineExactFairHome": -7.826,
       "personnelOverlayPointsToHomeSpread": 0,
@@ -271,21 +360,32 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "OPERATIONAL_SCOPED_APPLIED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
         "neutralTeamBaseHome": -5.744,
         "homeFieldPointsToHomeSpread": -2.082,
-        "otherGovernedPointsToHomeSpread": 0,
-        "prePersonnelExactFairHome": -7.826,
+        "otherGovernedPointsToHomeSpread": -0.5,
+        "prePersonnelExactFairHome": -8.326,
         "personnelPointsToHomeSpread": 0,
         "matchupPointsToHomeSpread": 0,
-        "exactFairHome": -7.826,
-        "displayedFairHome": -8,
+        "exactFairHome": -8.326,
+        "displayedFairHome": -8.5,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base -5.744; home field -2.082; other governed +0.000; pre-personnel exact -7.826; personnel +0.000; matchup +0.000; exact Graham home fair -7.826; displayed -8.0."
+      "researchSummary": "Governed fair decomposition: neutral/team base -5.744; home field -2.082; other governed -0.500; pre-personnel exact -8.326; personnel +0.000; matchup +0.000; exact Graham home fair -8.326; displayed -8.5.",
+      "qbPerformanceProductionId": "walters-qb-performance-production-v1",
+      "qbPerformanceAuthorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+      "qbPerformanceBaseExactFairHome": -7.826,
+      "qbPerformancePointsToHomeSpread": -0.5,
+      "qbPerformanceAwayTeamDelta": -0.16,
+      "qbPerformanceHomeTeamDelta": 0.34,
+      "qbPerformanceRetiredStarterIdentityOverlayPoints": 0,
+      "qbPerformanceLastAppliedAt": "2026-12-29T17:30:54.495Z",
+      "qbPerformanceFailClosedTeams": [],
+      "qbPriorEstimateTeams": [],
+      "qbPriorEstimates": []
     },
     {
       "gameKey": "2026-W17-KC-LAC",
@@ -313,8 +413,8 @@
       "numberStatus": "PROVISIONAL_BASELINE_PENDING",
       "informationStatus": "ROLLOVER_BASELINE_PENDING",
       "grahamFairHome": 4,
-      "grahamExactFairHome": 3.839,
-      "grahamAsOf": "2026-12-29T17:30:53.984Z",
+      "grahamExactFairHome": 3.939,
+      "grahamAsOf": "2026-12-29T17:30:54.495Z",
       "priorGrahamFairHome": null,
       "neutralBaseHome": 5.920591472000002,
       "ratingCarryForward": {
@@ -354,6 +454,33 @@
             "data/walters/nfl/home-field/h4-current.json"
           ],
           "marketViewed": false
+        },
+        {
+          "type": "QB_PERFORMANCE_PRODUCTION",
+          "productionId": "walters-qb-performance-production-v1",
+          "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+          "awayTeam": "KC",
+          "homeTeam": "LAC",
+          "awayStarter": "Patrick Mahomes",
+          "homeStarter": "Justin Herbert",
+          "awayTeamQbDelta": -0.65,
+          "homeTeamQbDelta": -0.75,
+          "pointsToHomeSpread": 0.1,
+          "reason": "Governed Walters QB differential: KC -0.65 minus LAC -0.75 equals +0.10 points to the home-spread coordinate.",
+          "valuationMethods": {
+            "away": "STAGE3_PERFORMANCE_CANDIDATE",
+            "home": "STAGE3_PERFORMANCE_CANDIDATE"
+          },
+          "sourceRefs": [
+            "data/walters/nfl/qb-production/production-contract-v1.json",
+            "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+            "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+            "data/walters/nfl/2026/week-01-research-ledger.json",
+            "core/staging/walters-nfl-seed-dataset-2026.json",
+            "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
+          ],
+          "effectiveAt": "2026-12-29T17:30:54.495Z",
+          "marketViewed": false
         }
       ],
       "sourceRefs": [
@@ -361,7 +488,13 @@
         "data/walters/nfl/home-field/home-field-production-current.json",
         "data/walters/nfl/home-field/h4-current.json",
         "data/walters/nfl/2026/week-17-schedule-facts-20261229.json",
-        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md"
+        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md",
+        "data/walters/nfl/qb-production/production-contract-v1.json",
+        "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+        "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+        "data/walters/nfl/2026/week-01-research-ledger.json",
+        "core/staging/walters-nfl-seed-dataset-2026.json",
+        "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
       ],
       "personnelBaselineExactFairHome": 3.839,
       "personnelOverlayPointsToHomeSpread": 0,
@@ -375,21 +508,32 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "OPERATIONAL_SCOPED_APPLIED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
         "neutralTeamBaseHome": 5.921,
         "homeFieldPointsToHomeSpread": -2.082,
-        "otherGovernedPointsToHomeSpread": 0,
-        "prePersonnelExactFairHome": 3.839,
+        "otherGovernedPointsToHomeSpread": 0.1,
+        "prePersonnelExactFairHome": 3.939,
         "personnelPointsToHomeSpread": 0,
         "matchupPointsToHomeSpread": 0,
-        "exactFairHome": 3.839,
+        "exactFairHome": 3.939,
         "displayedFairHome": 4,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base +5.921; home field -2.082; other governed +0.000; pre-personnel exact +3.839; personnel +0.000; matchup +0.000; exact Graham home fair +3.839; displayed +4.0."
+      "researchSummary": "Governed fair decomposition: neutral/team base +5.921; home field -2.082; other governed +0.100; pre-personnel exact +3.939; personnel +0.000; matchup +0.000; exact Graham home fair +3.939; displayed +4.0.",
+      "qbPerformanceProductionId": "walters-qb-performance-production-v1",
+      "qbPerformanceAuthorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+      "qbPerformanceBaseExactFairHome": 3.839,
+      "qbPerformancePointsToHomeSpread": 0.1,
+      "qbPerformanceAwayTeamDelta": -0.65,
+      "qbPerformanceHomeTeamDelta": -0.75,
+      "qbPerformanceRetiredStarterIdentityOverlayPoints": 0,
+      "qbPerformanceLastAppliedAt": "2026-12-29T17:30:54.495Z",
+      "qbPerformanceFailClosedTeams": [],
+      "qbPriorEstimateTeams": [],
+      "qbPriorEstimates": []
     },
     {
       "gameKey": "2026-W17-LAR-TB",
@@ -479,7 +623,7 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "FAIL_CLOSED_GAME_PRESERVED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
@@ -493,7 +637,10 @@
         "displayedFairHome": 3.5,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base +5.383; home field -2.082; other governed +0.000; pre-personnel exact +3.301; personnel +0.000; matchup +0.000; exact Graham home fair +3.301; displayed +3.5."
+      "researchSummary": "Governed fair decomposition: neutral/team base +5.383; home field -2.082; other governed +0.000; pre-personnel exact +3.301; personnel +0.000; matchup +0.000; exact Graham home fair +3.301; displayed +3.5.",
+      "qbPerformanceFailClosedTeams": [
+        "TB"
+      ]
     },
     {
       "gameKey": "2026-W17-NO-ATL",
@@ -520,10 +667,10 @@
       "status": "SCHEDULED",
       "numberStatus": "PROVISIONAL_BASELINE_PENDING",
       "informationStatus": "ROLLOVER_BASELINE_PENDING",
-      "grahamFairHome": -3,
-      "grahamExactFairHome": -3.074,
-      "grahamAsOf": "2026-12-29T17:30:53.984Z",
-      "priorGrahamFairHome": null,
+      "grahamFairHome": -4,
+      "grahamExactFairHome": -4.054,
+      "grahamAsOf": "2026-12-29T17:30:54.495Z",
+      "priorGrahamFairHome": -3,
       "neutralBaseHome": -0.9920580980000011,
       "ratingCarryForward": {
         "awayRating": 20.726750612,
@@ -562,6 +709,35 @@
             "data/walters/nfl/home-field/h4-current.json"
           ],
           "marketViewed": false
+        },
+        {
+          "type": "QB_PERFORMANCE_PRODUCTION",
+          "productionId": "walters-qb-performance-production-v1",
+          "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+          "awayTeam": "NO",
+          "homeTeam": "ATL",
+          "awayStarter": "Tyler Shough",
+          "homeStarter": "Michael Penix Jr",
+          "awayTeamQbDelta": -0.49,
+          "homeTeamQbDelta": 0.49,
+          "pointsToHomeSpread": -0.98,
+          "reason": "Governed Walters QB differential: NO -0.49 minus ATL 0.49 equals -0.98 points to the home-spread coordinate.",
+          "valuationMethods": {
+            "away": "STAGE3_PERFORMANCE_CANDIDATE",
+            "home": "FROZEN_STAGE3_PERFORMANCE_CANDIDATE"
+          },
+          "sourceRefs": [
+            "data/walters/nfl/qb-production/production-contract-v1.json",
+            "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+            "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+            "data/walters/nfl/2026/week-01-research-ledger.json",
+            "core/staging/walters-nfl-seed-dataset-2026.json",
+            "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json",
+            "https://www.atlantafalcons.com/news/falcons-injury-report-c-j-henderson-ruled-out-of-week-6-matchup-vs-bears",
+            "https://www.nfl.com/news/falcons-qb-michael-penix-jr-ribs-has-no-injury-designation-will-start-vs-bears"
+          ],
+          "effectiveAt": "2026-12-29T17:30:54.495Z",
+          "marketViewed": false
         }
       ],
       "sourceRefs": [
@@ -569,7 +745,15 @@
         "data/walters/nfl/home-field/home-field-production-current.json",
         "data/walters/nfl/home-field/h4-current.json",
         "data/walters/nfl/2026/week-17-schedule-facts-20261229.json",
-        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md"
+        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md",
+        "data/walters/nfl/qb-production/production-contract-v1.json",
+        "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+        "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+        "data/walters/nfl/2026/week-01-research-ledger.json",
+        "core/staging/walters-nfl-seed-dataset-2026.json",
+        "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json",
+        "https://www.atlantafalcons.com/news/falcons-injury-report-c-j-henderson-ruled-out-of-week-6-matchup-vs-bears",
+        "https://www.nfl.com/news/falcons-qb-michael-penix-jr-ribs-has-no-injury-designation-will-start-vs-bears"
       ],
       "personnelBaselineExactFairHome": -3.074,
       "personnelOverlayPointsToHomeSpread": 0,
@@ -583,21 +767,32 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "OPERATIONAL_SCOPED_APPLIED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
         "neutralTeamBaseHome": -0.992,
         "homeFieldPointsToHomeSpread": -2.082,
-        "otherGovernedPointsToHomeSpread": 0,
-        "prePersonnelExactFairHome": -3.074,
+        "otherGovernedPointsToHomeSpread": -0.98,
+        "prePersonnelExactFairHome": -4.054,
         "personnelPointsToHomeSpread": 0,
         "matchupPointsToHomeSpread": 0,
-        "exactFairHome": -3.074,
-        "displayedFairHome": -3,
+        "exactFairHome": -4.054,
+        "displayedFairHome": -4,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base -0.992; home field -2.082; other governed +0.000; pre-personnel exact -3.074; personnel +0.000; matchup +0.000; exact Graham home fair -3.074; displayed -3.0."
+      "researchSummary": "Governed fair decomposition: neutral/team base -0.992; home field -2.082; other governed -0.980; pre-personnel exact -4.054; personnel +0.000; matchup +0.000; exact Graham home fair -4.054; displayed -4.0.",
+      "qbPerformanceProductionId": "walters-qb-performance-production-v1",
+      "qbPerformanceAuthorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+      "qbPerformanceBaseExactFairHome": -3.074,
+      "qbPerformancePointsToHomeSpread": -0.98,
+      "qbPerformanceAwayTeamDelta": -0.49,
+      "qbPerformanceHomeTeamDelta": 0.49,
+      "qbPerformanceRetiredStarterIdentityOverlayPoints": 0,
+      "qbPerformanceLastAppliedAt": "2026-12-29T17:30:54.495Z",
+      "qbPerformanceFailClosedTeams": [],
+      "qbPriorEstimateTeams": [],
+      "qbPriorEstimates": []
     },
     {
       "gameKey": "2026-W17-SEA-CAR",
@@ -624,10 +819,10 @@
       "status": "SCHEDULED",
       "numberStatus": "PROVISIONAL_BASELINE_PENDING",
       "informationStatus": "ROLLOVER_BASELINE_PENDING",
-      "grahamFairHome": 3.5,
-      "grahamExactFairHome": 3.735,
-      "grahamAsOf": "2026-12-29T17:30:53.984Z",
-      "priorGrahamFairHome": null,
+      "grahamFairHome": 1.5,
+      "grahamExactFairHome": 1.485,
+      "grahamAsOf": "2026-12-29T17:30:54.495Z",
+      "priorGrahamFairHome": 3.5,
       "neutralBaseHome": 5.817257663540001,
       "ratingCarryForward": {
         "awayRating": 28.03230106,
@@ -666,6 +861,35 @@
             "data/walters/nfl/home-field/h4-current.json"
           ],
           "marketViewed": false
+        },
+        {
+          "type": "QB_PERFORMANCE_PRODUCTION",
+          "productionId": "walters-qb-performance-production-v1",
+          "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+          "awayTeam": "SEA",
+          "homeTeam": "CAR",
+          "awayStarter": "Drew Lock",
+          "homeStarter": "Bryce Young",
+          "awayTeamQbDelta": -2.25,
+          "homeTeamQbDelta": 0,
+          "pointsToHomeSpread": -2.25,
+          "reason": "Governed Walters QB differential: SEA -2.25 minus CAR 0.00 equals -2.25 points to the home-spread coordinate.",
+          "valuationMethods": {
+            "away": "FROZEN_STAGE3_PERFORMANCE_CANDIDATE",
+            "home": "STAGE3_PERFORMANCE_CANDIDATE"
+          },
+          "sourceRefs": [
+            "data/walters/nfl/qb-production/production-contract-v1.json",
+            "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+            "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+            "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-wednesday-nov-4",
+            "data/walters/nfl/qb-performance/candidates/qb-candidates-2026-stage3c-v1.json",
+            "data/walters/nfl/2026/week-01-research-ledger.json",
+            "core/staging/walters-nfl-seed-dataset-2026.json",
+            "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
+          ],
+          "effectiveAt": "2026-12-29T17:30:54.495Z",
+          "marketViewed": false
         }
       ],
       "sourceRefs": [
@@ -673,7 +897,15 @@
         "data/walters/nfl/home-field/home-field-production-current.json",
         "data/walters/nfl/home-field/h4-current.json",
         "data/walters/nfl/2026/week-17-schedule-facts-20261229.json",
-        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md"
+        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md",
+        "data/walters/nfl/qb-production/production-contract-v1.json",
+        "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+        "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+        "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-wednesday-nov-4",
+        "data/walters/nfl/qb-performance/candidates/qb-candidates-2026-stage3c-v1.json",
+        "data/walters/nfl/2026/week-01-research-ledger.json",
+        "core/staging/walters-nfl-seed-dataset-2026.json",
+        "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
       ],
       "personnelBaselineExactFairHome": 3.735,
       "personnelOverlayPointsToHomeSpread": 0,
@@ -687,21 +919,32 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "OPERATIONAL_SCOPED_APPLIED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
         "neutralTeamBaseHome": 5.817,
         "homeFieldPointsToHomeSpread": -2.082,
-        "otherGovernedPointsToHomeSpread": 0,
-        "prePersonnelExactFairHome": 3.735,
+        "otherGovernedPointsToHomeSpread": -2.25,
+        "prePersonnelExactFairHome": 1.485,
         "personnelPointsToHomeSpread": 0,
         "matchupPointsToHomeSpread": 0,
-        "exactFairHome": 3.735,
-        "displayedFairHome": 3.5,
+        "exactFairHome": 1.485,
+        "displayedFairHome": 1.5,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base +5.817; home field -2.082; other governed +0.000; pre-personnel exact +3.735; personnel +0.000; matchup +0.000; exact Graham home fair +3.735; displayed +3.5."
+      "researchSummary": "Governed fair decomposition: neutral/team base +5.817; home field -2.082; other governed -2.250; pre-personnel exact +1.485; personnel +0.000; matchup +0.000; exact Graham home fair +1.485; displayed +1.5.",
+      "qbPerformanceProductionId": "walters-qb-performance-production-v1",
+      "qbPerformanceAuthorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+      "qbPerformanceBaseExactFairHome": 3.735,
+      "qbPerformancePointsToHomeSpread": -2.25,
+      "qbPerformanceAwayTeamDelta": -2.25,
+      "qbPerformanceHomeTeamDelta": 0,
+      "qbPerformanceRetiredStarterIdentityOverlayPoints": 0,
+      "qbPerformanceLastAppliedAt": "2026-12-29T17:30:54.495Z",
+      "qbPerformanceFailClosedTeams": [],
+      "qbPriorEstimateTeams": [],
+      "qbPriorEstimates": []
     },
     {
       "gameKey": "2026-W17-IND-CLE",
@@ -728,10 +971,10 @@
       "status": "SCHEDULED",
       "numberStatus": "PROVISIONAL_BASELINE_PENDING",
       "informationStatus": "ROLLOVER_BASELINE_PENDING",
-      "grahamFairHome": -2.5,
-      "grahamExactFairHome": -2.57,
-      "grahamAsOf": "2026-12-29T17:30:53.984Z",
-      "priorGrahamFairHome": null,
+      "grahamFairHome": -2,
+      "grahamExactFairHome": -1.76,
+      "grahamAsOf": "2026-12-29T17:30:54.495Z",
+      "priorGrahamFairHome": -2.5,
       "neutralBaseHome": -0.4881632781999983,
       "ratingCarryForward": {
         "awayRating": 20.8930818394,
@@ -770,6 +1013,33 @@
             "data/walters/nfl/home-field/h4-current.json"
           ],
           "marketViewed": false
+        },
+        {
+          "type": "QB_PERFORMANCE_PRODUCTION",
+          "productionId": "walters-qb-performance-production-v1",
+          "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+          "awayTeam": "IND",
+          "homeTeam": "CLE",
+          "awayStarter": "Daniel Jones",
+          "homeStarter": "Deshaun Watson",
+          "awayTeamQbDelta": 0.16,
+          "homeTeamQbDelta": -0.65,
+          "pointsToHomeSpread": 0.81,
+          "reason": "Governed Walters QB differential: IND 0.16 minus CLE -0.65 equals +0.81 points to the home-spread coordinate.",
+          "valuationMethods": {
+            "away": "FROZEN_STAGE3_PERFORMANCE_CANDIDATE",
+            "home": "FROZEN_STAGE3_PERFORMANCE_CANDIDATE"
+          },
+          "sourceRefs": [
+            "data/walters/nfl/qb-production/production-contract-v1.json",
+            "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+            "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+            "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-thursday-sept-3",
+            "https://www.clevelandbrowns.com/news/deshaun-watson-set-to-start-week-10-against-the-texans",
+            "data/walters/nfl/qb-performance/candidates/qb-candidates-2026-stage3c-v1.json"
+          ],
+          "effectiveAt": "2026-12-29T17:30:54.495Z",
+          "marketViewed": false
         }
       ],
       "sourceRefs": [
@@ -777,7 +1047,13 @@
         "data/walters/nfl/home-field/home-field-production-current.json",
         "data/walters/nfl/home-field/h4-current.json",
         "data/walters/nfl/2026/week-17-schedule-facts-20261229.json",
-        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md"
+        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md",
+        "data/walters/nfl/qb-production/production-contract-v1.json",
+        "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+        "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+        "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-thursday-sept-3",
+        "https://www.clevelandbrowns.com/news/deshaun-watson-set-to-start-week-10-against-the-texans",
+        "data/walters/nfl/qb-performance/candidates/qb-candidates-2026-stage3c-v1.json"
       ],
       "personnelBaselineExactFairHome": -2.57,
       "personnelOverlayPointsToHomeSpread": 0,
@@ -791,21 +1067,32 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "OPERATIONAL_SCOPED_APPLIED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
         "neutralTeamBaseHome": -0.488,
         "homeFieldPointsToHomeSpread": -2.082,
-        "otherGovernedPointsToHomeSpread": 0,
-        "prePersonnelExactFairHome": -2.57,
+        "otherGovernedPointsToHomeSpread": 0.81,
+        "prePersonnelExactFairHome": -1.76,
         "personnelPointsToHomeSpread": 0,
         "matchupPointsToHomeSpread": 0,
-        "exactFairHome": -2.57,
-        "displayedFairHome": -2.5,
+        "exactFairHome": -1.76,
+        "displayedFairHome": -2,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base -0.488; home field -2.082; other governed +0.000; pre-personnel exact -2.570; personnel +0.000; matchup +0.000; exact Graham home fair -2.570; displayed -2.5."
+      "researchSummary": "Governed fair decomposition: neutral/team base -0.488; home field -2.082; other governed +0.810; pre-personnel exact -1.760; personnel +0.000; matchup +0.000; exact Graham home fair -1.760; displayed -2.0.",
+      "qbPerformanceProductionId": "walters-qb-performance-production-v1",
+      "qbPerformanceAuthorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+      "qbPerformanceBaseExactFairHome": -2.57,
+      "qbPerformancePointsToHomeSpread": 0.81,
+      "qbPerformanceAwayTeamDelta": 0.16,
+      "qbPerformanceHomeTeamDelta": -0.65,
+      "qbPerformanceRetiredStarterIdentityOverlayPoints": 0,
+      "qbPerformanceLastAppliedAt": "2026-12-29T17:30:54.495Z",
+      "qbPerformanceFailClosedTeams": [],
+      "qbPriorEstimateTeams": [],
+      "qbPriorEstimates": []
     },
     {
       "gameKey": "2026-W17-NYG-DAL",
@@ -832,10 +1119,10 @@
       "status": "SCHEDULED",
       "numberStatus": "PROVISIONAL_BASELINE_PENDING",
       "informationStatus": "ROLLOVER_BASELINE_PENDING",
-      "grahamFairHome": -4.5,
-      "grahamExactFairHome": -4.555,
-      "grahamAsOf": "2026-12-29T17:30:53.984Z",
-      "priorGrahamFairHome": null,
+      "grahamFairHome": -5.5,
+      "grahamExactFairHome": -5.475,
+      "grahamAsOf": "2026-12-29T17:30:54.495Z",
+      "priorGrahamFairHome": -4.5,
       "neutralBaseHome": -2.47284741,
       "ratingCarryForward": {
         "awayRating": 20.698687348,
@@ -874,6 +1161,34 @@
             "data/walters/nfl/home-field/h4-current.json"
           ],
           "marketViewed": false
+        },
+        {
+          "type": "QB_PERFORMANCE_PRODUCTION",
+          "productionId": "walters-qb-performance-production-v1",
+          "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+          "awayTeam": "NYG",
+          "homeTeam": "DAL",
+          "awayStarter": "J.J. McCarthy",
+          "homeStarter": "Dak Prescott",
+          "awayTeamQbDelta": -1.08,
+          "homeTeamQbDelta": -0.16,
+          "pointsToHomeSpread": -0.92,
+          "reason": "Governed Walters QB differential: NYG -1.08 minus DAL -0.16 equals -0.92 points to the home-spread coordinate.",
+          "valuationMethods": {
+            "away": "FROZEN_STAGE3_PERFORMANCE_CANDIDATE",
+            "home": "STAGE3_PERFORMANCE_CANDIDATE"
+          },
+          "sourceRefs": [
+            "data/walters/nfl/qb-production/production-contract-v1.json",
+            "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+            "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+            "https://www.giants.com/news/week-7-tracker-latest-news-notes-roster-moves-houston-texans-jameis-winston-jj-mccarthy",
+            "data/walters/nfl/2026/week-01-research-ledger.json",
+            "core/staging/walters-nfl-seed-dataset-2026.json",
+            "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
+          ],
+          "effectiveAt": "2026-12-29T17:30:54.495Z",
+          "marketViewed": false
         }
       ],
       "sourceRefs": [
@@ -881,7 +1196,14 @@
         "data/walters/nfl/home-field/home-field-production-current.json",
         "data/walters/nfl/home-field/h4-current.json",
         "data/walters/nfl/2026/week-17-schedule-facts-20261229.json",
-        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md"
+        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md",
+        "data/walters/nfl/qb-production/production-contract-v1.json",
+        "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+        "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+        "https://www.giants.com/news/week-7-tracker-latest-news-notes-roster-moves-houston-texans-jameis-winston-jj-mccarthy",
+        "data/walters/nfl/2026/week-01-research-ledger.json",
+        "core/staging/walters-nfl-seed-dataset-2026.json",
+        "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
       ],
       "personnelBaselineExactFairHome": -4.555,
       "personnelOverlayPointsToHomeSpread": 0,
@@ -895,21 +1217,32 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "OPERATIONAL_SCOPED_APPLIED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
         "neutralTeamBaseHome": -2.473,
         "homeFieldPointsToHomeSpread": -2.082,
-        "otherGovernedPointsToHomeSpread": 0,
-        "prePersonnelExactFairHome": -4.555,
+        "otherGovernedPointsToHomeSpread": -0.92,
+        "prePersonnelExactFairHome": -5.475,
         "personnelPointsToHomeSpread": 0,
         "matchupPointsToHomeSpread": 0,
-        "exactFairHome": -4.555,
-        "displayedFairHome": -4.5,
+        "exactFairHome": -5.475,
+        "displayedFairHome": -5.5,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base -2.473; home field -2.082; other governed +0.000; pre-personnel exact -4.555; personnel +0.000; matchup +0.000; exact Graham home fair -4.555; displayed -4.5."
+      "researchSummary": "Governed fair decomposition: neutral/team base -2.473; home field -2.082; other governed -0.920; pre-personnel exact -5.475; personnel +0.000; matchup +0.000; exact Graham home fair -5.475; displayed -5.5.",
+      "qbPerformanceProductionId": "walters-qb-performance-production-v1",
+      "qbPerformanceAuthorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+      "qbPerformanceBaseExactFairHome": -4.555,
+      "qbPerformancePointsToHomeSpread": -0.92,
+      "qbPerformanceAwayTeamDelta": -1.08,
+      "qbPerformanceHomeTeamDelta": -0.16,
+      "qbPerformanceRetiredStarterIdentityOverlayPoints": 0,
+      "qbPerformanceLastAppliedAt": "2026-12-29T17:30:54.495Z",
+      "qbPerformanceFailClosedTeams": [],
+      "qbPriorEstimateTeams": [],
+      "qbPriorEstimates": []
     },
     {
       "gameKey": "2026-W17-BUF-MIA",
@@ -936,10 +1269,10 @@
       "status": "SCHEDULED",
       "numberStatus": "PROVISIONAL_BASELINE_PENDING",
       "informationStatus": "ROLLOVER_BASELINE_PENDING",
-      "grahamFairHome": 9,
-      "grahamExactFairHome": 8.861,
-      "grahamAsOf": "2026-12-29T17:30:53.984Z",
-      "priorGrahamFairHome": null,
+      "grahamFairHome": 10.5,
+      "grahamExactFairHome": 10.361,
+      "grahamAsOf": "2026-12-29T17:30:54.495Z",
+      "priorGrahamFairHome": 9,
       "neutralBaseHome": 10.942840349999997,
       "ratingCarryForward": {
         "awayRating": 27.91586945,
@@ -978,6 +1311,37 @@
             "data/walters/nfl/home-field/h4-current.json"
           ],
           "marketViewed": false
+        },
+        {
+          "type": "QB_PERFORMANCE_PRODUCTION",
+          "productionId": "walters-qb-performance-production-v1",
+          "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+          "awayTeam": "BUF",
+          "homeTeam": "MIA",
+          "awayStarter": "Josh Allen",
+          "homeStarter": "Kyle McCord",
+          "awayTeamQbDelta": 0,
+          "homeTeamQbDelta": -1.5,
+          "pointsToHomeSpread": 1.5,
+          "reason": "Governed Walters QB differential: BUF 0.00 minus MIA -1.50 equals +1.50 points to the home-spread coordinate. MIA uses a labelled frozen-prior estimate without a qualifying NFL performance sample.",
+          "valuationMethods": {
+            "away": "STAGE3_PERFORMANCE_CANDIDATE",
+            "home": "GRAHAM_FROZEN_QB_PRIOR_ESTIMATE_V1"
+          },
+          "sourceRefs": [
+            "data/walters/nfl/qb-production/production-contract-v1.json",
+            "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+            "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+            "data/walters/nfl/2026/week-01-research-ledger.json",
+            "core/staging/walters-nfl-seed-dataset-2026.json",
+            "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json",
+            "https://www.miamidolphins.com/news/transcript-qb-kyle-mccord-press-conference-november-11",
+            "https://www.nfl.com/transactions/league/reserve-list/2026/10-1",
+            "data/walters/nfl/qb-performance/candidates/qb-candidates-2026-stage3c-v1.json",
+            "docs/GRAHAM_QB_PRIOR_ESTIMATES.md"
+          ],
+          "effectiveAt": "2026-12-29T17:30:54.495Z",
+          "marketViewed": false
         }
       ],
       "sourceRefs": [
@@ -985,7 +1349,17 @@
         "data/walters/nfl/home-field/home-field-production-current.json",
         "data/walters/nfl/home-field/h4-current.json",
         "data/walters/nfl/2026/week-17-schedule-facts-20261229.json",
-        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md"
+        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md",
+        "data/walters/nfl/qb-production/production-contract-v1.json",
+        "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+        "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+        "data/walters/nfl/2026/week-01-research-ledger.json",
+        "core/staging/walters-nfl-seed-dataset-2026.json",
+        "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json",
+        "https://www.miamidolphins.com/news/transcript-qb-kyle-mccord-press-conference-november-11",
+        "https://www.nfl.com/transactions/league/reserve-list/2026/10-1",
+        "data/walters/nfl/qb-performance/candidates/qb-candidates-2026-stage3c-v1.json",
+        "docs/GRAHAM_QB_PRIOR_ESTIMATES.md"
       ],
       "personnelBaselineExactFairHome": 8.861,
       "personnelOverlayPointsToHomeSpread": 0,
@@ -999,21 +1373,53 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "OPERATIONAL_SCOPED_APPLIED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
         "neutralTeamBaseHome": 10.943,
         "homeFieldPointsToHomeSpread": -2.082,
-        "otherGovernedPointsToHomeSpread": 0,
-        "prePersonnelExactFairHome": 8.861,
+        "otherGovernedPointsToHomeSpread": 1.5,
+        "prePersonnelExactFairHome": 10.361,
         "personnelPointsToHomeSpread": 0,
         "matchupPointsToHomeSpread": 0,
-        "exactFairHome": 8.861,
-        "displayedFairHome": 9,
+        "exactFairHome": 10.361,
+        "displayedFairHome": 10.5,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base +10.943; home field -2.082; other governed +0.000; pre-personnel exact +8.861; personnel +0.000; matchup +0.000; exact Graham home fair +8.861; displayed +9.0."
+      "researchSummary": "Governed fair decomposition: neutral/team base +10.943; home field -2.082; other governed +1.500; pre-personnel exact +10.361; personnel +0.000; matchup +0.000; exact Graham home fair +10.361; displayed +10.5.",
+      "qbPerformanceProductionId": "walters-qb-performance-production-v1",
+      "qbPerformanceAuthorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+      "qbPerformanceBaseExactFairHome": 8.861,
+      "qbPerformancePointsToHomeSpread": 1.5,
+      "qbPerformanceAwayTeamDelta": 0,
+      "qbPerformanceHomeTeamDelta": -1.5,
+      "qbPerformanceRetiredStarterIdentityOverlayPoints": 0,
+      "qbPerformanceLastAppliedAt": "2026-12-29T17:30:54.495Z",
+      "qbPerformanceFailClosedTeams": [],
+      "qbPriorEstimateTeams": [
+        "MIA"
+      ],
+      "qbPriorEstimates": [
+        {
+          "team": "MIA",
+          "method": "GRAHAM_FROZEN_QB_PRIOR_ESTIMATE_V1",
+          "value": 6,
+          "confidence": "LOW",
+          "sourceStatus": "BLOCKED_INSUFFICIENT_QB_SAMPLE",
+          "evidenceDropbacks": 0,
+          "limitation": "Labelled Graham estimate from the frozen player prior; no qualifying NFL performance sample. This is not an empirically calibrated probability or uncertainty interval.",
+          "reopenOn": "Official starter change or separately authorized performance-model recalibration",
+          "starterEvidence": {
+            "kind": "OFFICIAL",
+            "team": "MIA",
+            "playerId": "14789",
+            "url": "https://www.miamidolphins.com/news/transcript-qb-kyle-mccord-press-conference-november-11",
+            "observedAt": "2026-11-13T18:42:42.000Z",
+            "finding": "Miami's official November 11 quarterback media availability identifies Kyle McCord as preparing for his first career NFL start in Week 10."
+          }
+        }
+      ]
     },
     {
       "gameKey": "2026-W17-MIN-NYJ",
@@ -1103,7 +1509,7 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "FAIL_CLOSED_GAME_PRESERVED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
@@ -1117,7 +1523,11 @@
         "displayedFairHome": 3.5,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base +5.400; home field -2.082; other governed +0.000; pre-personnel exact +3.318; personnel +0.000; matchup +0.000; exact Graham home fair +3.318; displayed +3.5."
+      "researchSummary": "Governed fair decomposition: neutral/team base +5.400; home field -2.082; other governed +0.000; pre-personnel exact +3.318; personnel +0.000; matchup +0.000; exact Graham home fair +3.318; displayed +3.5.",
+      "qbPerformanceFailClosedTeams": [
+        "MIN",
+        "NYJ"
+      ]
     },
     {
       "gameKey": "2026-W17-PIT-TEN",
@@ -1186,6 +1596,33 @@
             "data/walters/nfl/home-field/h4-current.json"
           ],
           "marketViewed": false
+        },
+        {
+          "type": "QB_PERFORMANCE_PRODUCTION",
+          "productionId": "walters-qb-performance-production-v1",
+          "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+          "awayTeam": "PIT",
+          "homeTeam": "TEN",
+          "awayStarter": "Aaron Rodgers",
+          "homeStarter": "Cam Ward",
+          "awayTeamQbDelta": -0.75,
+          "homeTeamQbDelta": -0.75,
+          "pointsToHomeSpread": 0,
+          "reason": "Governed Walters QB differential: PIT -0.75 minus TEN -0.75 equals +0.00 points to the home-spread coordinate.",
+          "valuationMethods": {
+            "away": "STAGE3_PERFORMANCE_CANDIDATE",
+            "home": "STAGE3_PERFORMANCE_CANDIDATE"
+          },
+          "sourceRefs": [
+            "data/walters/nfl/qb-production/production-contract-v1.json",
+            "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+            "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+            "data/walters/nfl/2026/week-01-research-ledger.json",
+            "core/staging/walters-nfl-seed-dataset-2026.json",
+            "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
+          ],
+          "effectiveAt": "2026-12-29T17:30:54.495Z",
+          "marketViewed": false
         }
       ],
       "sourceRefs": [
@@ -1193,7 +1630,13 @@
         "data/walters/nfl/home-field/home-field-production-current.json",
         "data/walters/nfl/home-field/h4-current.json",
         "data/walters/nfl/2026/week-17-schedule-facts-20261229.json",
-        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md"
+        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md",
+        "data/walters/nfl/qb-production/production-contract-v1.json",
+        "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+        "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+        "data/walters/nfl/2026/week-01-research-ledger.json",
+        "core/staging/walters-nfl-seed-dataset-2026.json",
+        "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
       ],
       "personnelBaselineExactFairHome": 4.149,
       "personnelOverlayPointsToHomeSpread": 0,
@@ -1207,7 +1650,7 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "OPERATIONAL_SCOPED_APPLIED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
@@ -1221,7 +1664,18 @@
         "displayedFairHome": 4,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base +6.231; home field -2.082; other governed +0.000; pre-personnel exact +4.149; personnel +0.000; matchup +0.000; exact Graham home fair +4.149; displayed +4.0."
+      "researchSummary": "Governed fair decomposition: neutral/team base +6.231; home field -2.082; other governed +0.000; pre-personnel exact +4.149; personnel +0.000; matchup +0.000; exact Graham home fair +4.149; displayed +4.0.",
+      "qbPerformanceProductionId": "walters-qb-performance-production-v1",
+      "qbPerformanceAuthorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+      "qbPerformanceBaseExactFairHome": 4.149,
+      "qbPerformancePointsToHomeSpread": 0,
+      "qbPerformanceAwayTeamDelta": -0.75,
+      "qbPerformanceHomeTeamDelta": -0.75,
+      "qbPerformanceRetiredStarterIdentityOverlayPoints": 0,
+      "qbPerformanceLastAppliedAt": "2026-12-29T17:30:54.495Z",
+      "qbPerformanceFailClosedTeams": [],
+      "qbPriorEstimateTeams": [],
+      "qbPriorEstimates": []
     },
     {
       "gameKey": "2026-W17-LV-ARI",
@@ -1248,10 +1702,10 @@
       "status": "SCHEDULED",
       "numberStatus": "PROVISIONAL_BASELINE_PENDING",
       "informationStatus": "ROLLOVER_BASELINE_PENDING",
-      "grahamFairHome": -1,
-      "grahamExactFairHome": -1.045,
-      "grahamAsOf": "2026-12-29T17:30:53.984Z",
-      "priorGrahamFairHome": null,
+      "grahamFairHome": -0.5,
+      "grahamExactFairHome": -0.545,
+      "grahamAsOf": "2026-12-29T17:30:54.495Z",
+      "priorGrahamFairHome": -1,
       "neutralBaseHome": 1.0374662251999993,
       "ratingCarryForward": {
         "awayRating": 17.5377255832,
@@ -1290,6 +1744,36 @@
             "data/walters/nfl/home-field/h4-current.json"
           ],
           "marketViewed": false
+        },
+        {
+          "type": "QB_PERFORMANCE_PRODUCTION",
+          "productionId": "walters-qb-performance-production-v1",
+          "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+          "awayTeam": "LV",
+          "homeTeam": "ARI",
+          "awayStarter": "Fernando Mendoza",
+          "homeStarter": "Carson Beck",
+          "awayTeamQbDelta": 0,
+          "homeTeamQbDelta": -0.5,
+          "pointsToHomeSpread": 0.5,
+          "reason": "Governed Walters QB differential: LV 0.00 minus ARI -0.50 equals +0.50 points to the home-spread coordinate. LV uses a labelled frozen-prior estimate without a qualifying NFL performance sample. ARI uses a labelled frozen-prior estimate without a qualifying NFL performance sample.",
+          "valuationMethods": {
+            "away": "GRAHAM_FROZEN_QB_PRIOR_ESTIMATE_V1",
+            "home": "GRAHAM_FROZEN_QB_PRIOR_ESTIMATE_V1"
+          },
+          "sourceRefs": [
+            "data/walters/nfl/qb-production/production-contract-v1.json",
+            "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+            "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+            "https://www.raiders.com/news/fernando-mendoza-named-raiders-starting-quarterback",
+            "https://www.raiders.com/news/raiders-acquire-2027-third-round-pick-nfl-2026",
+            "data/walters/nfl/qb-performance/candidates/qb-candidates-2026-stage3c-v1.json",
+            "docs/GRAHAM_QB_PRIOR_ESTIMATES.md",
+            "https://www.nfl.com/news/cardinals-have-all-the-confidence-in-rookie-qb-carson-beck-ahead-of-first-nfl-start",
+            "https://www.nfl.com/transactions/league/reserve-list/2026/10-1"
+          ],
+          "effectiveAt": "2026-12-29T17:30:54.495Z",
+          "marketViewed": false
         }
       ],
       "sourceRefs": [
@@ -1297,7 +1781,16 @@
         "data/walters/nfl/home-field/home-field-production-current.json",
         "data/walters/nfl/home-field/h4-current.json",
         "data/walters/nfl/2026/week-17-schedule-facts-20261229.json",
-        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md"
+        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md",
+        "data/walters/nfl/qb-production/production-contract-v1.json",
+        "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+        "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+        "https://www.raiders.com/news/fernando-mendoza-named-raiders-starting-quarterback",
+        "https://www.raiders.com/news/raiders-acquire-2027-third-round-pick-nfl-2026",
+        "data/walters/nfl/qb-performance/candidates/qb-candidates-2026-stage3c-v1.json",
+        "docs/GRAHAM_QB_PRIOR_ESTIMATES.md",
+        "https://www.nfl.com/news/cardinals-have-all-the-confidence-in-rookie-qb-carson-beck-ahead-of-first-nfl-start",
+        "https://www.nfl.com/transactions/league/reserve-list/2026/10-1"
       ],
       "personnelBaselineExactFairHome": -1.045,
       "personnelOverlayPointsToHomeSpread": 0,
@@ -1311,21 +1804,72 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "OPERATIONAL_SCOPED_APPLIED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
         "neutralTeamBaseHome": 1.037,
         "homeFieldPointsToHomeSpread": -2.082,
-        "otherGovernedPointsToHomeSpread": 0,
-        "prePersonnelExactFairHome": -1.045,
+        "otherGovernedPointsToHomeSpread": 0.5,
+        "prePersonnelExactFairHome": -0.545,
         "personnelPointsToHomeSpread": 0,
         "matchupPointsToHomeSpread": 0,
-        "exactFairHome": -1.045,
-        "displayedFairHome": -1,
+        "exactFairHome": -0.545,
+        "displayedFairHome": -0.5,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base +1.037; home field -2.082; other governed +0.000; pre-personnel exact -1.045; personnel +0.000; matchup +0.000; exact Graham home fair -1.045; displayed -1.0."
+      "researchSummary": "Governed fair decomposition: neutral/team base +1.037; home field -2.082; other governed +0.500; pre-personnel exact -0.545; personnel +0.000; matchup +0.000; exact Graham home fair -0.545; displayed -0.5.",
+      "qbPerformanceProductionId": "walters-qb-performance-production-v1",
+      "qbPerformanceAuthorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+      "qbPerformanceBaseExactFairHome": -1.045,
+      "qbPerformancePointsToHomeSpread": 0.5,
+      "qbPerformanceAwayTeamDelta": 0,
+      "qbPerformanceHomeTeamDelta": -0.5,
+      "qbPerformanceRetiredStarterIdentityOverlayPoints": 0,
+      "qbPerformanceLastAppliedAt": "2026-12-29T17:30:54.495Z",
+      "qbPerformanceFailClosedTeams": [],
+      "qbPriorEstimateTeams": [
+        "LV",
+        "ARI"
+      ],
+      "qbPriorEstimates": [
+        {
+          "team": "LV",
+          "method": "GRAHAM_FROZEN_QB_PRIOR_ESTIMATE_V1",
+          "value": 7.5,
+          "confidence": "LOW",
+          "sourceStatus": "BLOCKED_INSUFFICIENT_QB_SAMPLE",
+          "evidenceDropbacks": 0,
+          "limitation": "Labelled Graham estimate from the frozen player prior; no qualifying NFL performance sample. This is not an empirically calibrated probability or uncertainty interval.",
+          "reopenOn": "Official starter change or separately authorized performance-model recalibration",
+          "starterEvidence": {
+            "kind": "OFFICIAL",
+            "team": "LV",
+            "playerId": "16261",
+            "url": "https://www.raiders.com/news/fernando-mendoza-named-raiders-starting-quarterback",
+            "observedAt": "2026-11-13T16:47:59-07:00",
+            "finding": "Las Vegas General Manager John Spytek officially named Fernando Mendoza the Week 10 starting quarterback against Seattle."
+          }
+        },
+        {
+          "team": "ARI",
+          "method": "GRAHAM_FROZEN_QB_PRIOR_ESTIMATE_V1",
+          "value": 7,
+          "confidence": "LOW",
+          "sourceStatus": "BLOCKED_INSUFFICIENT_QB_SAMPLE",
+          "evidenceDropbacks": 0,
+          "limitation": "Labelled Graham estimate from the frozen player prior; no qualifying NFL performance sample. This is not an empirically calibrated probability or uncertainty interval.",
+          "reopenOn": "Official starter change or separately authorized performance-model recalibration",
+          "starterEvidence": {
+            "kind": "OFFICIAL",
+            "team": "ARI",
+            "playerId": "16161",
+            "url": "https://www.nfl.com/news/cardinals-have-all-the-confidence-in-rookie-qb-carson-beck-ahead-of-first-nfl-start",
+            "observedAt": "2026-11-13T18:42:42.000Z",
+            "finding": "Arizona coach Mike LaFleur announced Carson Beck will make his first NFL start in Week 10 against the Los Angeles Rams."
+          }
+        }
+      ]
     },
     {
       "gameKey": "2026-W17-DET-CHI",
@@ -1352,10 +1896,10 @@
       "status": "SCHEDULED",
       "numberStatus": "PROVISIONAL_BASELINE_PENDING",
       "informationStatus": "ROLLOVER_BASELINE_PENDING",
-      "grahamFairHome": -3.5,
-      "grahamExactFairHome": -3.486,
-      "grahamAsOf": "2026-12-29T17:30:53.984Z",
-      "priorGrahamFairHome": null,
+      "grahamFairHome": -3,
+      "grahamExactFairHome": -2.956,
+      "grahamAsOf": "2026-12-29T17:30:54.495Z",
+      "priorGrahamFairHome": -3.5,
       "neutralBaseHome": -1.4038218491999999,
       "ratingCarryForward": {
         "awayRating": 26.1441279782,
@@ -1394,6 +1938,36 @@
             "data/walters/nfl/home-field/h4-current.json"
           ],
           "marketViewed": false
+        },
+        {
+          "type": "QB_PERFORMANCE_PRODUCTION",
+          "productionId": "walters-qb-performance-production-v1",
+          "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+          "awayTeam": "DET",
+          "homeTeam": "CHI",
+          "awayStarter": "Jared Goff",
+          "homeStarter": "Caleb Williams",
+          "awayTeamQbDelta": -0.22,
+          "homeTeamQbDelta": -0.75,
+          "pointsToHomeSpread": 0.53,
+          "reason": "Governed Walters QB differential: DET -0.22 minus CHI -0.75 equals +0.53 points to the home-spread coordinate.",
+          "valuationMethods": {
+            "away": "STAGE3_PERFORMANCE_CANDIDATE",
+            "home": "FROZEN_STAGE3_PERFORMANCE_CANDIDATE"
+          },
+          "sourceRefs": [
+            "data/walters/nfl/qb-production/production-contract-v1.json",
+            "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+            "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+            "data/walters/nfl/2026/week-01-research-ledger.json",
+            "core/staging/walters-nfl-seed-dataset-2026.json",
+            "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json",
+            "https://www.chicagobears.com/team/depth-chart",
+            "https://www.patriots.com/news/week-7-injury-report-patriots-at-bears",
+            "https://www.chicagobears.com/news/game-recap-bears-improve-to-4-2-with-road-victory-in-atlanta-2026-week-6"
+          ],
+          "effectiveAt": "2026-12-29T17:30:54.495Z",
+          "marketViewed": false
         }
       ],
       "sourceRefs": [
@@ -1401,7 +1975,16 @@
         "data/walters/nfl/home-field/home-field-production-current.json",
         "data/walters/nfl/home-field/h4-current.json",
         "data/walters/nfl/2026/week-17-schedule-facts-20261229.json",
-        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md"
+        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md",
+        "data/walters/nfl/qb-production/production-contract-v1.json",
+        "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+        "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+        "data/walters/nfl/2026/week-01-research-ledger.json",
+        "core/staging/walters-nfl-seed-dataset-2026.json",
+        "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json",
+        "https://www.chicagobears.com/team/depth-chart",
+        "https://www.patriots.com/news/week-7-injury-report-patriots-at-bears",
+        "https://www.chicagobears.com/news/game-recap-bears-improve-to-4-2-with-road-victory-in-atlanta-2026-week-6"
       ],
       "personnelBaselineExactFairHome": -3.486,
       "personnelOverlayPointsToHomeSpread": 0,
@@ -1415,21 +1998,32 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "OPERATIONAL_SCOPED_APPLIED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
         "neutralTeamBaseHome": -1.404,
         "homeFieldPointsToHomeSpread": -2.082,
-        "otherGovernedPointsToHomeSpread": 0,
-        "prePersonnelExactFairHome": -3.486,
+        "otherGovernedPointsToHomeSpread": 0.53,
+        "prePersonnelExactFairHome": -2.956,
         "personnelPointsToHomeSpread": 0,
         "matchupPointsToHomeSpread": 0,
-        "exactFairHome": -3.486,
-        "displayedFairHome": -3.5,
+        "exactFairHome": -2.956,
+        "displayedFairHome": -3,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base -1.404; home field -2.082; other governed +0.000; pre-personnel exact -3.486; personnel +0.000; matchup +0.000; exact Graham home fair -3.486; displayed -3.5."
+      "researchSummary": "Governed fair decomposition: neutral/team base -1.404; home field -2.082; other governed +0.530; pre-personnel exact -2.956; personnel +0.000; matchup +0.000; exact Graham home fair -2.956; displayed -3.0.",
+      "qbPerformanceProductionId": "walters-qb-performance-production-v1",
+      "qbPerformanceAuthorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+      "qbPerformanceBaseExactFairHome": -3.486,
+      "qbPerformancePointsToHomeSpread": 0.53,
+      "qbPerformanceAwayTeamDelta": -0.22,
+      "qbPerformanceHomeTeamDelta": -0.75,
+      "qbPerformanceRetiredStarterIdentityOverlayPoints": 0,
+      "qbPerformanceLastAppliedAt": "2026-12-29T17:30:54.495Z",
+      "qbPerformanceFailClosedTeams": [],
+      "qbPriorEstimateTeams": [],
+      "qbPriorEstimates": []
     },
     {
       "gameKey": "2026-W17-PHI-SF",
@@ -1456,10 +2050,10 @@
       "status": "SCHEDULED",
       "numberStatus": "PROVISIONAL_BASELINE_PENDING",
       "informationStatus": "ROLLOVER_BASELINE_PENDING",
-      "grahamFairHome": -8,
-      "grahamExactFairHome": -7.867,
-      "grahamAsOf": "2026-12-29T17:30:53.984Z",
-      "priorGrahamFairHome": null,
+      "grahamFairHome": -9.5,
+      "grahamExactFairHome": -9.527,
+      "grahamAsOf": "2026-12-29T17:30:54.495Z",
+      "priorGrahamFairHome": -8,
       "neutralBaseHome": -5.785020721999999,
       "ratingCarryForward": {
         "awayRating": 24.504974248,
@@ -1498,6 +2092,36 @@
             "data/walters/nfl/home-field/h4-current.json"
           ],
           "marketViewed": false
+        },
+        {
+          "type": "QB_PERFORMANCE_PRODUCTION",
+          "productionId": "walters-qb-performance-production-v1",
+          "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+          "awayTeam": "PHI",
+          "homeTeam": "SF",
+          "awayStarter": "Joe Milton",
+          "homeStarter": "Brock Purdy",
+          "awayTeamQbDelta": -1.5,
+          "homeTeamQbDelta": 0.16,
+          "pointsToHomeSpread": -1.66,
+          "reason": "Governed Walters QB differential: PHI -1.50 minus SF 0.16 equals -1.66 points to the home-spread coordinate. PHI uses a labelled frozen-prior estimate without a qualifying NFL performance sample.",
+          "valuationMethods": {
+            "away": "GRAHAM_FROZEN_QB_PRIOR_ESTIMATE_V1",
+            "home": "STAGE3_PERFORMANCE_CANDIDATE"
+          },
+          "sourceRefs": [
+            "data/walters/nfl/qb-production/production-contract-v1.json",
+            "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+            "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+            "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-wednesday-nov-4",
+            "data/walters/nfl/qb-performance/candidates/qb-candidates-2026-stage3c-v1.json",
+            "docs/GRAHAM_QB_PRIOR_ESTIMATES.md",
+            "data/walters/nfl/2026/week-01-research-ledger.json",
+            "core/staging/walters-nfl-seed-dataset-2026.json",
+            "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
+          ],
+          "effectiveAt": "2026-12-29T17:30:54.495Z",
+          "marketViewed": false
         }
       ],
       "sourceRefs": [
@@ -1505,7 +2129,16 @@
         "data/walters/nfl/home-field/home-field-production-current.json",
         "data/walters/nfl/home-field/h4-current.json",
         "data/walters/nfl/2026/week-17-schedule-facts-20261229.json",
-        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md"
+        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md",
+        "data/walters/nfl/qb-production/production-contract-v1.json",
+        "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+        "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+        "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-wednesday-nov-4",
+        "data/walters/nfl/qb-performance/candidates/qb-candidates-2026-stage3c-v1.json",
+        "docs/GRAHAM_QB_PRIOR_ESTIMATES.md",
+        "data/walters/nfl/2026/week-01-research-ledger.json",
+        "core/staging/walters-nfl-seed-dataset-2026.json",
+        "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
       ],
       "personnelBaselineExactFairHome": -7.867,
       "personnelOverlayPointsToHomeSpread": 0,
@@ -1519,21 +2152,53 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "OPERATIONAL_SCOPED_APPLIED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
         "neutralTeamBaseHome": -5.785,
         "homeFieldPointsToHomeSpread": -2.082,
-        "otherGovernedPointsToHomeSpread": 0,
-        "prePersonnelExactFairHome": -7.867,
+        "otherGovernedPointsToHomeSpread": -1.66,
+        "prePersonnelExactFairHome": -9.527,
         "personnelPointsToHomeSpread": 0,
         "matchupPointsToHomeSpread": 0,
-        "exactFairHome": -7.867,
-        "displayedFairHome": -8,
+        "exactFairHome": -9.527,
+        "displayedFairHome": -9.5,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base -5.785; home field -2.082; other governed +0.000; pre-personnel exact -7.867; personnel +0.000; matchup +0.000; exact Graham home fair -7.867; displayed -8.0."
+      "researchSummary": "Governed fair decomposition: neutral/team base -5.785; home field -2.082; other governed -1.660; pre-personnel exact -9.527; personnel +0.000; matchup +0.000; exact Graham home fair -9.527; displayed -9.5.",
+      "qbPerformanceProductionId": "walters-qb-performance-production-v1",
+      "qbPerformanceAuthorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+      "qbPerformanceBaseExactFairHome": -7.867,
+      "qbPerformancePointsToHomeSpread": -1.66,
+      "qbPerformanceAwayTeamDelta": -1.5,
+      "qbPerformanceHomeTeamDelta": 0.16,
+      "qbPerformanceRetiredStarterIdentityOverlayPoints": 0,
+      "qbPerformanceLastAppliedAt": "2026-12-29T17:30:54.495Z",
+      "qbPerformanceFailClosedTeams": [],
+      "qbPriorEstimateTeams": [
+        "PHI"
+      ],
+      "qbPriorEstimates": [
+        {
+          "team": "PHI",
+          "method": "GRAHAM_FROZEN_QB_PRIOR_ESTIMATE_V1",
+          "value": 7,
+          "confidence": "LOW",
+          "sourceStatus": "BLOCKED_INSUFFICIENT_QB_SAMPLE",
+          "evidenceDropbacks": 29,
+          "limitation": "Labelled Graham estimate from the frozen player prior; no qualifying NFL performance sample. This is not an empirically calibrated probability or uncertainty interval.",
+          "reopenOn": "Official starter change or separately authorized performance-model recalibration",
+          "starterEvidence": {
+            "kind": "OFFICIAL",
+            "team": "PHI",
+            "playerId": "14614",
+            "url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-wednesday-nov-4",
+            "observedAt": "2026-11-05T04:11:26.000Z",
+            "finding": "The official NFL November 4 roundup records that Philadelphia named Joe Milton the starting quarterback for Week 9 against the Giants."
+          }
+        }
+      ]
     },
     {
       "gameKey": "2026-W17-DEN-NE",
@@ -1561,8 +2226,8 @@
       "numberStatus": "PROVISIONAL_BASELINE_PENDING",
       "informationStatus": "ROLLOVER_BASELINE_PENDING",
       "grahamFairHome": -5,
-      "grahamExactFairHome": -4.966,
-      "grahamAsOf": "2026-12-29T17:30:53.984Z",
+      "grahamExactFairHome": -4.806,
+      "grahamAsOf": "2026-12-29T17:30:54.495Z",
       "priorGrahamFairHome": null,
       "neutralBaseHome": -2.883746666599997,
       "ratingCarryForward": {
@@ -1602,6 +2267,33 @@
             "data/walters/nfl/home-field/h4-current.json"
           ],
           "marketViewed": false
+        },
+        {
+          "type": "QB_PERFORMANCE_PRODUCTION",
+          "productionId": "walters-qb-performance-production-v1",
+          "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+          "awayTeam": "DEN",
+          "homeTeam": "NE",
+          "awayStarter": "Bo Nix",
+          "homeStarter": "Drake Maye",
+          "awayTeamQbDelta": 0.32,
+          "homeTeamQbDelta": 0.16,
+          "pointsToHomeSpread": 0.16,
+          "reason": "Governed Walters QB differential: DEN 0.32 minus NE 0.16 equals +0.16 points to the home-spread coordinate.",
+          "valuationMethods": {
+            "away": "STAGE3_PERFORMANCE_CANDIDATE",
+            "home": "STAGE3_PERFORMANCE_CANDIDATE"
+          },
+          "sourceRefs": [
+            "data/walters/nfl/qb-production/production-contract-v1.json",
+            "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+            "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+            "data/walters/nfl/2026/week-01-research-ledger.json",
+            "core/staging/walters-nfl-seed-dataset-2026.json",
+            "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
+          ],
+          "effectiveAt": "2026-12-29T17:30:54.495Z",
+          "marketViewed": false
         }
       ],
       "sourceRefs": [
@@ -1609,7 +2301,13 @@
         "data/walters/nfl/home-field/home-field-production-current.json",
         "data/walters/nfl/home-field/h4-current.json",
         "data/walters/nfl/2026/week-17-schedule-facts-20261229.json",
-        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md"
+        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md",
+        "data/walters/nfl/qb-production/production-contract-v1.json",
+        "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+        "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+        "data/walters/nfl/2026/week-01-research-ledger.json",
+        "core/staging/walters-nfl-seed-dataset-2026.json",
+        "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
       ],
       "personnelBaselineExactFairHome": -4.966,
       "personnelOverlayPointsToHomeSpread": 0,
@@ -1623,21 +2321,32 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "OPERATIONAL_SCOPED_APPLIED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
         "neutralTeamBaseHome": -2.884,
         "homeFieldPointsToHomeSpread": -2.082,
-        "otherGovernedPointsToHomeSpread": 0,
-        "prePersonnelExactFairHome": -4.966,
+        "otherGovernedPointsToHomeSpread": 0.16,
+        "prePersonnelExactFairHome": -4.806,
         "personnelPointsToHomeSpread": 0,
         "matchupPointsToHomeSpread": 0,
-        "exactFairHome": -4.966,
+        "exactFairHome": -4.806,
         "displayedFairHome": -5,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base -2.884; home field -2.082; other governed +0.000; pre-personnel exact -4.966; personnel +0.000; matchup +0.000; exact Graham home fair -4.966; displayed -5.0."
+      "researchSummary": "Governed fair decomposition: neutral/team base -2.884; home field -2.082; other governed +0.160; pre-personnel exact -4.806; personnel +0.000; matchup +0.000; exact Graham home fair -4.806; displayed -5.0.",
+      "qbPerformanceProductionId": "walters-qb-performance-production-v1",
+      "qbPerformanceAuthorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+      "qbPerformanceBaseExactFairHome": -4.966,
+      "qbPerformancePointsToHomeSpread": 0.16,
+      "qbPerformanceAwayTeamDelta": 0.32,
+      "qbPerformanceHomeTeamDelta": 0.16,
+      "qbPerformanceRetiredStarterIdentityOverlayPoints": 0,
+      "qbPerformanceLastAppliedAt": "2026-12-29T17:30:54.495Z",
+      "qbPerformanceFailClosedTeams": [],
+      "qbPriorEstimateTeams": [],
+      "qbPriorEstimates": []
     },
     {
       "gameKey": "2026-W17-HOU-GB",
@@ -1664,10 +2373,10 @@
       "status": "SCHEDULED",
       "numberStatus": "PROVISIONAL_BASELINE_PENDING",
       "informationStatus": "ROLLOVER_BASELINE_PENDING",
-      "grahamFairHome": -4,
-      "grahamExactFairHome": -4.026,
-      "grahamAsOf": "2026-12-29T17:30:53.984Z",
-      "priorGrahamFairHome": null,
+      "grahamFairHome": -4.5,
+      "grahamExactFairHome": -4.676,
+      "grahamAsOf": "2026-12-29T17:30:54.495Z",
+      "priorGrahamFairHome": -4,
       "neutralBaseHome": -1.9438185305399998,
       "ratingCarryForward": {
         "awayRating": 26.030196428,
@@ -1706,6 +2415,33 @@
             "data/walters/nfl/home-field/h4-current.json"
           ],
           "marketViewed": false
+        },
+        {
+          "type": "QB_PERFORMANCE_PRODUCTION",
+          "productionId": "walters-qb-performance-production-v1",
+          "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+          "awayTeam": "HOU",
+          "homeTeam": "GB",
+          "awayStarter": "C.J. Stroud",
+          "homeStarter": "Jordan Love",
+          "awayTeamQbDelta": -0.49,
+          "homeTeamQbDelta": 0.16,
+          "pointsToHomeSpread": -0.65,
+          "reason": "Governed Walters QB differential: HOU -0.49 minus GB 0.16 equals -0.65 points to the home-spread coordinate.",
+          "valuationMethods": {
+            "away": "STAGE3_PERFORMANCE_CANDIDATE",
+            "home": "STAGE3_PERFORMANCE_CANDIDATE"
+          },
+          "sourceRefs": [
+            "data/walters/nfl/qb-production/production-contract-v1.json",
+            "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+            "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+            "data/walters/nfl/2026/week-01-research-ledger.json",
+            "core/staging/walters-nfl-seed-dataset-2026.json",
+            "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
+          ],
+          "effectiveAt": "2026-12-29T17:30:54.495Z",
+          "marketViewed": false
         }
       ],
       "sourceRefs": [
@@ -1713,7 +2449,13 @@
         "data/walters/nfl/home-field/home-field-production-current.json",
         "data/walters/nfl/home-field/h4-current.json",
         "data/walters/nfl/2026/week-17-schedule-facts-20261229.json",
-        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md"
+        "GRAHAM_WEEK_ROLLOVER_AUTHORITY.md",
+        "data/walters/nfl/qb-production/production-contract-v1.json",
+        "data/walters/nfl/qb-performance/model/stage3c-model-v1.json",
+        "data/walters/nfl/qb-performance/stage4/starter-baseline-bindings-v1.json",
+        "data/walters/nfl/2026/week-01-research-ledger.json",
+        "core/staging/walters-nfl-seed-dataset-2026.json",
+        "research/season-previews/private/2026-vsin-nfl-source2-postpreseason2.json"
       ],
       "personnelBaselineExactFairHome": -4.026,
       "personnelOverlayPointsToHomeSpread": 0,
@@ -1727,21 +2469,32 @@
       "homeFieldAdvantagePoints": 2.082,
       "homeFieldPointsToHomeSpread": -2.082,
       "homeFieldLastAppliedAt": "2026-12-29T17:30:53.984Z",
-      "qbPerformanceStatus": "PENDING_PRODUCTION",
+      "qbPerformanceStatus": "OPERATIONAL_SCOPED_APPLIED",
       "fairDecomposition": {
         "schema": 1,
         "policyId": "graham-fair-decomposition-v1",
         "neutralTeamBaseHome": -1.944,
         "homeFieldPointsToHomeSpread": -2.082,
-        "otherGovernedPointsToHomeSpread": 0,
-        "prePersonnelExactFairHome": -4.026,
+        "otherGovernedPointsToHomeSpread": -0.65,
+        "prePersonnelExactFairHome": -4.676,
         "personnelPointsToHomeSpread": 0,
         "matchupPointsToHomeSpread": 0,
-        "exactFairHome": -4.026,
-        "displayedFairHome": -4,
+        "exactFairHome": -4.676,
+        "displayedFairHome": -4.5,
         "arithmeticVerified": true
       },
-      "researchSummary": "Governed fair decomposition: neutral/team base -1.944; home field -2.082; other governed +0.000; pre-personnel exact -4.026; personnel +0.000; matchup +0.000; exact Graham home fair -4.026; displayed -4.0."
+      "researchSummary": "Governed fair decomposition: neutral/team base -1.944; home field -2.082; other governed -0.650; pre-personnel exact -4.676; personnel +0.000; matchup +0.000; exact Graham home fair -4.676; displayed -4.5.",
+      "qbPerformanceProductionId": "walters-qb-performance-production-v1",
+      "qbPerformanceAuthorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+      "qbPerformanceBaseExactFairHome": -4.026,
+      "qbPerformancePointsToHomeSpread": -0.65,
+      "qbPerformanceAwayTeamDelta": -0.49,
+      "qbPerformanceHomeTeamDelta": 0.16,
+      "qbPerformanceRetiredStarterIdentityOverlayPoints": 0,
+      "qbPerformanceLastAppliedAt": "2026-12-29T17:30:54.495Z",
+      "qbPerformanceFailClosedTeams": [],
+      "qbPriorEstimateTeams": [],
+      "qbPriorEstimates": []
     }
   ],
   "scheduleAuthority": {
@@ -1823,5 +2576,24 @@
     "pre315Delta": "16:00 PT Monday through Sunday late-day change-only delta review"
   },
   "fairDecompositionPolicyId": "graham-fair-decomposition-v1",
-  "fairExplanationState": "SYNCHRONIZED"
+  "fairExplanationState": "SYNCHRONIZED",
+  "qbPerformanceProduction": {
+    "state": "OPERATIONAL_SCOPED",
+    "productionId": "walters-qb-performance-production-v1",
+    "authorityToken": "APPROVED_WALTERS_QB_PERFORMANCE",
+    "productionAuthority": true,
+    "grahamWritesAllowed": true,
+    "approvedTeamCount": 32,
+    "currentResolvedTeamCount": 29,
+    "permanentlyExcludedTeams": [],
+    "currentFailClosedTeams": [
+      "MIN",
+      "NYJ",
+      "TB"
+    ],
+    "failClosedGameCount": 2,
+    "lastAppliedAt": "2026-12-29T17:30:54.495Z",
+    "marketViewed": false,
+    "postActivationCanaryState": "PENDING"
+  }
 }
