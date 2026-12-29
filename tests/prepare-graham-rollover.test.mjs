@@ -168,3 +168,42 @@ test('Week 15 requires all Week 14 finals and carries ratings without claiming b
   t.mock.timers.setTime(Date.parse('2026-12-18T01:15:00Z'));
   assert.throws(()=>prepareGrahamRollover({root,out:out+'-late'}),/REQUIRE_CURRENT_FINAL_FACTS/);
 });
+
+test('Week 15 can stage a verified Week 16 without activating it or inventing missed lines',async t=>{
+ const {createHash}=await import('node:crypto');
+ const {root,out}=fixture(t,'2026-12-22T22:00:00Z');
+ const m=read(root,manifest);
+ m.week=15;m.history.push({season:2026,week:15});write(root,manifest,m);
+ const prev=season+'week-15-schedule-facts-20261215.json';
+ for(const f of [board(15),season+'week-15-research-ledger.json',prev])fs.copyFileSync(f,path.join(root,f));
+ write(root,season+'week-15-daily-market-ledger.json',{season:2026,week:15,games:[]});
+ const stage=()=>prepareGrahamRollover({root,out});
+ assert.throws(stage,/HANDOFF:15/);
+ const finals=week=>write(root,season+'week-'+week+'-final-facts-test.json',{
+   schema:1,season:2026,verifiedAt:new Date().toISOString(),marketViewed:false,
+   weeks:[{week,games:read(root,week===15?prev:next).games.map(g=>({...g,state:'FINAL',homeScore:20,awayScore:7,sourceUrl:'https://example.org/test'}))}]});
+ finals(15);
+ assert.throws(stage,/SCHEDULE_BINDING_REQUIRED:16/);
+ const next=season+'week-16-schedule-facts-20261222.json',s=read(root,prev);
+ s.week=16;s.sourceUrl='https://www.nfl.com/schedules/2026/by-week/week-16';
+ s.verifiedAt=new Date().toISOString();
+ for(const g of s.games){
+   g.gameKey=g.gameKey.replace('W15','W16');
+   g.startTimePacific=new Date(Date.parse(g.startTimePacific)+7*86400000).toISOString();
+ }
+ write(root,next,s);
+ const bytes=fs.readFileSync(path.join(root,next));
+ const pin={season:2026,week:16,schema:1,marketViewed:false,stamp:'20261222',
+   blobSha:createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')};
+ write(root,season+'week-16-schedule-binding.json',pin);
+ fs.appendFileSync(path.join(root,next),' ');
+ assert.throws(stage,/SCHEDULE_BINDING/);
+ write(root,next,s);
+ assert.deepEqual(stage().weeks.map(w=>[w.week,w.provisional]),[[16,16]]);
+ t.mock.timers.setTime(Date.parse('2026-12-29T16:00:00Z'));
+ const late=()=>prepareGrahamRollover({root,out:out+'-late'});
+ assert.throws(late,/REQUIRE_CURRENT_FINAL_FACTS/);
+ finals(16);
+ assert.equal(late().weeks[0].missed,16);
+ assert.equal(read(root,manifest).week,15);
+});
