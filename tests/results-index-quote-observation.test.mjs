@@ -14,7 +14,7 @@ const write = (file, value) => {
   fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
   fs.writeFileSync(path.join(root, file), JSON.stringify(value));
 };
-function add(name, mutate = () => {}, { legacy = false, cached = null } = {}) {
+function add(name, mutate = () => {}, { legacy = false, cached = null, book = "Bet365" } = {}) {
   const n = cases.length;
   const generatedAt = new Date(Date.parse('2026-09-06T16:30:00Z') + n * 60000).toISOString();
   const observedAt = new Date(Date.parse(generatedAt) - 60000).toISOString();
@@ -30,7 +30,7 @@ function add(name, mutate = () => {}, { legacy = false, cached = null } = {}) {
   entries.push({ generatedAt, snapshotBlobSha: blob });
   const sourceRun = `data/history/runs/2026-09-06/${name}.json`;
   write(sourceRun, { ts: generatedAt, slot: 'evening', feedGeneratedAt: generatedAt,
-    recs: [{ title: name, status: 'PASS', book: 'Bet365', feed: { eventId: name, marketKey: 'ml', side: 'home', selectionKey } }] });
+    recs: [{ title: name, status: 'PASS', book, feed: { eventId: name, marketKey: 'ml', side: 'home', selectionKey } }] });
   write(`data/history/observations/2026-09-06/${name}.json`, {
     kind: 'issued-card-observations', sourceRun, recommendations: [{
       issued: cached, completion: { state: 'complete', grade: 'WIN' }
@@ -94,6 +94,19 @@ try {
     analysisSnapshotBlobSha: 'b'.repeat(40)
   } });
 
+  const pin = (feed,market) => { feed.events[0].bookmakers = {Pinnacle:[market]}; };
+  add('pinnacle',pin,{book:'Pinnacle'});
+  add('pin-suspended',(feed,market)=>{pin(feed,market);market.suspended=true;},{book:'Pinnacle'});
+  add('pin-stale',(feed,market)=>{pin(feed,market);market.observedAt=oldChange;},{book:'Pinnacle'});
+  add('pin-wrong-book',pin);
+  const runs=[];
+  for(const name of ['pin-before-index','pin-bad-binding','pin-wrong-time']){
+    const r=add(name,pin,{book:'Pinnacle'});
+    if(name!=='pin-bad-binding')entries.pop();
+    runs.push({path:'data/history/runs/2026-09-06/'+name+'.json',ts:r.generatedAt,slot:'evening',
+      feedGeneratedAt:r.generatedAt,feedBlobSha:name==='pin-before-index'?r.blob:fresh.blob});
+  }
+  write('run-history.json',{runs});
   write('data/history/odds-index.json', { entries });
   execFileSync(process.execPath, [script], { cwd: root, encoding: 'utf8' });
   const result = JSON.parse(fs.readFileSync(path.join(root, 'data/history/results-index.json'), 'utf8'));
@@ -120,7 +133,12 @@ try {
   assert.equal(byName.get('legacy-old-fallback').analysisPrice.state, 'exact', 'historical legacy interpretation is retained');
   assert.equal(byName.get('cached-observation').analysisPrice.quoteObservedAt, '2026-09-06T16:45:00Z');
   assert.ok(!Object.hasOwn(byName.get('cached-legacy').analysisPrice, 'quoteObservedAt'));
-  assert.equal(result.priceAnalytics.pricedCards, 6);
+  assert.equal(byName.get('pinnacle').analysisPrice.bookKey,'pinnacle');
+  assert.equal(byName.get('pinnacle').analysisPrice.decimal,1.95);
+  for (const key of ['pin-suspended','pin-stale','pin-wrong-book']) assert.equal(byName.get(key).analysisPrice.state,'unavailable',key);
+  assert.equal(byName.get('pin-before-index').analysisPrice.decimal,1.95);
+  for(const key of ['pin-bad-binding','pin-wrong-time']) assert.equal(byName.get(key).analysisPrice.reason,'issued_snapshot_mismatch');
+  assert.equal(result.priceAnalytics.pricedCards, 8);
   console.log('RESULTS INDEX OBSERVATION TEST: PASS // exact clocks, latest scope, immutable provenance and legacy shape');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });

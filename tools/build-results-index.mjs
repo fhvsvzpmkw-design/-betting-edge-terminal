@@ -92,11 +92,14 @@ function settledUnits(grade, decimal) {
 function bookNames(text) {
   const s = cleanText(text).toLowerCase();
   const names = [];
+  if (normBook(s) === 'pinnacle') names.push('pinnacle');
   if (s.includes('bet365')) names.push('bet365');
   if (s.includes('draftkings')) names.push('draftkings');
   return names;
 }
 
+const publishedRuns = (readJson(path.join(ROOT, 'run-history.json'))?.runs || []);
+const issuedByPath = new Map(publishedRuns.map(r=>[r.path,r]));
 const oddsIndex = readJson(ODDS_INDEX) || { entries: [] };
 const oddsByGenerated = new Map((oddsIndex.entries || []).filter(x => x?.generatedAt).map(x => [x.generatedAt, x]));
 function snapshotBlob(blobSha, blobCache) {
@@ -116,7 +119,7 @@ function snapshotBlob(blobSha, blobCache) {
     return null;
   }
 }
-function exactAnalysisPrice(run, rec, obsRec, blobCache) {
+function exactAnalysisPrice(run, rec, obsRec, blobCache, row) {
   const issued = obsRec?.issued || {};
   if (issued.analysisPriceState === 'exact' && Number(issued.analysisPriceDecimal) > 1 && Number.isFinite(Number(issued.analysisPriceDecimal))) {
     return {
@@ -132,15 +135,28 @@ function exactAnalysisPrice(run, rec, obsRec, blobCache) {
     };
   }
 
-  const entry = oddsByGenerated.get(run?.feedGeneratedAt);
+  let entry = oddsByGenerated.get(run?.feedGeneratedAt);
+  // Publication can precede the downstream odds index. Only the exact
+  // immutable snapshot bound to this issued run may fill that gap.
+  if (row?.feedBlobSha && normBook(rec?.book)==='pinnacle') {
+    if (!/^[0-9a-f]{40}$/.test(row.feedBlobSha) || row.ts!==run.ts || row.slot!==run.slot ||
+        row.feedGeneratedAt!==run.feedGeneratedAt || (entry && entry.snapshotBlobSha!==row.feedBlobSha))
+      return {state:'unavailable',reason:'issued_snapshot_mismatch'};
+    entry ??= {snapshotBlobSha:row.feedBlobSha};
+  }
   if (!entry) return { state: 'unavailable', reason: 'issued_snapshot_not_indexed' };
   const snapshot = snapshotBlob(entry.snapshotBlobSha, blobCache);
   if (!snapshot) return { state: 'unavailable', reason: 'issued_snapshot_blob_unavailable' };
 
+  if (normBook(rec?.book)==='pinnacle' && snapshot.generatedAt!==run.feedGeneratedAt)
+    return {state:'unavailable',reason:'issued_snapshot_mismatch'};
   const eventId = String(rec?.feed?.eventId || '');
   const selectionKey = rec?.feed?.selectionKey;
   const observed = QuoteObservation.requiresObservation(snapshot);
-  const events = observed ? QuoteObservation.mergeObservedEvents(snapshot) : (snapshot.events || []);
+  // Each cache belongs to a single issued run. Merge its large market
+  // payload only once, then release it with the snapshot after the last card.
+  if (observed && !blobCache.has('merged')) blobCache.set('merged', QuoteObservation.mergeObservedEvents(snapshot));
+  const events = observed ? blobCache.get('merged') : (snapshot.events || []);
   const event = events.find(x => String(observed ? (x?.eventId || x?.identity?.eventId || x?.id) : x?.id) === eventId);
   if (!event || !selectionKey) return { state: 'unavailable', reason: 'issued_identity_missing' };
   if (observed && QuoteObservation.isSuspended(event)) return { state: 'unavailable', reason: 'no_fresh_exact_issued_quote' };
@@ -242,7 +258,7 @@ function addRunCards(sourceRun, run, obs = null, obsFile = null) {
     const o = obs?.recommendations?.[index] || {};
     const hasObservation = Boolean(obs?.recommendations?.[index]);
     const completion = o?.completion || {};
-    const price = exactAnalysisPrice(run, rec, o, blobCache);
+    const price = exactAnalysisPrice(run, rec, o, blobCache, issuedByPath.get(sourceRun));
     const grade = cleanText(completion.grade).toUpperCase() || null;
     const units = completion.state === 'complete' ? settledUnits(grade, price.decimal) : null;
     const presentation = reviewedPresentation(rec, completion, sourceRun, index);
@@ -296,7 +312,7 @@ for (const obsFile of walkJson(OBS_ROOT)) {
   observedRuns.add(obs.sourceRun);
   addRunCards(obs.sourceRun, run, obs, obsFile);
 }
-const publishedRuns = (readJson(path.join(ROOT, 'run-history.json'))?.runs || []);
+
 for (const entry of publishedRuns) {
   if (!entry?.path || observedRuns.has(entry.path)) continue;
   const run = loadRun(entry.path);
