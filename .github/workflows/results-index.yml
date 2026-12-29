@@ -2,6 +2,11 @@ name: Build Betting Edge results index
 
 # Presentation-only downstream index. Never blocks Betting Edge production.
 on:
+  # Bot commits do not fire push. Keep analytics off the card publication path.
+  workflow_run:
+    workflows: [Pizza Plays publication]
+    branches: [main]
+    types: [completed]
   workflow_dispatch:
   push:
     branches: [main]
@@ -35,6 +40,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
