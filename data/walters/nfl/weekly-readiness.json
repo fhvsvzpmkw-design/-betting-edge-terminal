@@ -3,8 +3,8 @@
   "policyId": "graham-weekly-production-v2",
   "season": 2026,
   "activeWeek": 15,
-  "generatedAt": "2026-12-22T08:04:25.128Z",
-  "state": "CURRENT_WITH_LIMITATIONS",
+  "generatedAt": "2026-12-29T17:10:48.575Z",
+  "state": "BLOCKED",
   "counts": {
     "historicalApplied": 7,
     "historicalExpected": 14,
@@ -25,8 +25,10 @@
       "gamesVerified": 0,
       "gamesExpected": 16
     },
-    "blockers": [],
-    "nextAction": "PREPARE_EVIDENCE_AS_GAMES_FINISH"
+    "blockers": [
+      "ACTIVE_FINALS_UNVERIFIED"
+    ],
+    "nextAction": "VERIFY_FINAL_SLATE"
   },
   "completion": {
     "schema": 1,
@@ -126,11 +128,11 @@
   "currentBaseline": {
     "state": "INCOMPLETE",
     "owner": "TUESDAY_BASELINE",
-    "required": true,
-    "nextAction": "RUN_ACTIVE_BASELINE_RECOVERY",
+    "required": false,
+    "nextAction": "PRESERVE_STARTED_GAMES",
     "historicalLearningBlocksReview": false,
     "requiresSeparateResearchRuntime": true,
-    "instruction": "Check for a live competing baseline runtime, then execute the full current-information baseline under the existing partial-weekly-input policy. Do not wait for historical learning or next-week rollover; preserve unresolved weekly and numerical inputs."
+    "instruction": "Preserve all started game numbers. Verify the final slate before rollover."
   },
   "historicalGames": [
     {
@@ -5910,6 +5912,10 @@
   ],
   "processProblems": [
     {
+      "code": "ACTIVE_FINALS_UNVERIFIED",
+      "nextAction": "VERIFY_FINAL_SLATE"
+    },
+    {
       "code": "STALLED_HISTORICAL_RECOVERY",
       "games": [
         "2026-W07-NYG-HOU",
@@ -5920,14 +5926,9 @@
         "2026-W07-KC-SEA",
         "2026-W07-DAL-PHI"
       ]
-    },
-    {
-      "code": "INITIAL_BASELINE_RECOVERY_REQUIRED",
-      "owner": "TUESDAY_BASELINE",
-      "nextAction": "RUN_ACTIVE_BASELINE_RECOVERY"
     }
   ],
-  "customerMessage": "Week 15: initial baseline pending. Week 7 historical rating updates 7/14.",
+  "customerMessage": "Week 15 has no upcoming games. Finals verified for 0 of 16. No current pregame numbers.",
   "marketViewed": false,
   "numericAuthority": false,
   "completionRule": "A finished worker is not published completion. Publication requires the correct week, supported ratings and baseline, production readback and deployed-feed verification.",
