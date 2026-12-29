@@ -115,12 +115,15 @@ export function buildWeeklyReadiness({active,board,power,staging,prior,evidence,
   }));
   const cycle=completion.components.initialBaseline.state!=='COMPLETE'&&pendingRatings.length>0;
   const nextWeekRequired=activeFinals.state==='COMPLETE';
-  const baselineRequired=completion.components.initialBaseline.state!=='COMPLETE';
+  // Once every kickoff has passed, no remaining game can receive a new
+  // pregame baseline. Kickoff alone never authorizes a week rollover.
+  const awaitingFinals=!nextWeekRequired&&board.games.length>0&&board.games.every(g=>Date.parse(g.startTimePacific)<=Date.parse(effectiveAt));
+  const baselineRequired=!awaitingFinals&&!nextWeekRequired&&completion.components.initialBaseline.state!=='COMPLETE';
   const currentBaseline={state:completion.components.initialBaseline.state,owner:'TUESDAY_BASELINE',required:baselineRequired,
-    nextAction:baselineRequired?'RUN_ACTIVE_BASELINE_RECOVERY':'PRESERVE_VERIFIED_CURRENT_BASELINE',
+    nextAction:awaitingFinals||nextWeekRequired?'PRESERVE_STARTED_GAMES':baselineRequired?'RUN_ACTIVE_BASELINE_RECOVERY':'PRESERVE_VERIFIED_CURRENT_BASELINE',
     historicalLearningBlocksReview:false,requiresSeparateResearchRuntime:true,
-    instruction:baselineRequired?'Check for a live competing baseline runtime, then execute the full current-information baseline under the existing partial-weekly-input policy. Do not wait for historical learning or next-week rollover; preserve unresolved weekly and numerical inputs.':'Retain the verified baseline and its original limitations.'};
-  const problems=[...(cycle?[{code:'BASELINE_PROPAGATION_CYCLE',finding:'A pending initial baseline and unpublished carried bases coexist; mechanical propagation must not wait for research completion.'}]:[]),
+    instruction:awaitingFinals||nextWeekRequired?'Preserve all started game numbers. Verify the final slate before rollover.':baselineRequired?'Check for a live competing baseline runtime, then execute the full current-information baseline under the existing partial-weekly-input policy. Do not wait for historical learning or next-week rollover; preserve unresolved weekly and numerical inputs.':'Retain the verified baseline and its original limitations.'};
+  const problems=[...(awaitingFinals?[{code:'ACTIVE_FINALS_UNVERIFIED',nextAction:'VERIFY_FINAL_SLATE'}]:[]),...(cycle&&!awaitingFinals?[{code:'BASELINE_PROPAGATION_CYCLE',finding:'A pending initial baseline and unpublished carried bases coexist; mechanical propagation must not wait for research completion.'}]:[]),
     ...(!nextWeekRequired&&missedEarlierBatches.length?[{code:'EARLIER_PUBLISHED_BATCHES_NOT_PROPAGATED',games:missedEarlierBatches.map(g=>g.gameKey)}]:[]),
     ...(historical.some(g=>g.stalled)?[{code:'STALLED_HISTORICAL_RECOVERY',games:historical.filter(g=>g.stalled).map(g=>g.gameKey)}]:[]),
     ...(baselineRequired?[{code:'INITIAL_BASELINE_RECOVERY_REQUIRED',owner:'TUESDAY_BASELINE',nextAction:currentBaseline.nextAction}]:[]),
@@ -130,11 +133,11 @@ export function buildWeeklyReadiness({active,board,power,staging,prior,evidence,
     activeWeekEvidenceReady:preparation.filter(g=>g.state==='VALIDATE_AND_PUBLISH').length,activeWeekEvidenceExpected:preparation.length,
     ratingBasesBehind:pendingRatings.length,initialBaseline:completion.components.initialBaseline.state};
   return {schema:1,policyId:'graham-weekly-production-v2',season:active.season,activeWeek:active.week,generatedAt:effectiveAt,
-    state:nextWeekRequired?'BLOCKED':completion.state==='COMPLETE'?'VERIFIED_CURRENT':board.games.some(g=>Number.isFinite(g.grahamFairHome))?'CURRENT_WITH_LIMITATIONS':'BLOCKED',counts,historicalSourceWeek,
-    rollover:{required:nextWeekRequired,nextWeek:nextWeekRequired?active.week+1:null,activeFinals,blockers:[],
-      nextAction:nextWeekRequired?'RUN_WEEK_ROLLOVER':'PREPARE_EVIDENCE_AS_GAMES_FINISH'},
+    state:nextWeekRequired||awaitingFinals?'BLOCKED':completion.state==='COMPLETE'?'VERIFIED_CURRENT':board.games.some(g=>Number.isFinite(g.grahamFairHome))?'CURRENT_WITH_LIMITATIONS':'BLOCKED',counts,historicalSourceWeek,
+    rollover:{required:nextWeekRequired,nextWeek:nextWeekRequired?active.week+1:null,activeFinals,blockers:awaitingFinals?['ACTIVE_FINALS_UNVERIFIED']:[],
+      nextAction:awaitingFinals?'VERIFY_FINAL_SLATE':nextWeekRequired?'RUN_WEEK_ROLLOVER':'PREPARE_EVIDENCE_AS_GAMES_FINISH'},
     completion,currentBaseline,historicalGames:historical,independentLearning,activeWeekPreparation:preparation,processProblems:problems,
-    customerMessage:nextWeekRequired?`Week ${active.week+1} has not been published. Historical rating updates: ${counts.historicalApplied}/${counts.historicalExpected}; completed Week ${active.week} evidence ready: ${counts.activeWeekEvidenceReady}/${counts.activeWeekEvidenceExpected}.`:
+    customerMessage:awaitingFinals?`Week ${active.week} has no upcoming games. Finals verified for ${activeFinals.gamesVerified??0} of ${board.games.length}. No current pregame numbers.`:nextWeekRequired?`Week ${active.week+1} has not been published. Historical rating updates: ${counts.historicalApplied}/${counts.historicalExpected}; completed Week ${active.week} evidence ready: ${counts.activeWeekEvidenceReady}/${counts.activeWeekEvidenceExpected}.`:
       `Week ${active.week}: ${counts.initialBaseline==='COMPLETE'?'baseline verified':'initial baseline pending'}. ${historicalSourceWeek===null?'':`Week ${historicalSourceWeek} historical rating updates ${counts.historicalApplied}/${counts.historicalExpected}.`}`,
     marketViewed:false,numericAuthority:false,completionRule:'A finished worker is not published completion. Publication requires the correct week, supported ratings and baseline, production readback and deployed-feed verification.'};
 }

@@ -109,7 +109,10 @@ try{
 console.log('Card recovery regressions passed: @ identities, placeholders, true conflicts, full coverage, FCS provider, verified cancellation, immutable complete results.');
 const {scheduledRequest}=await import('../tools/prepare-card-grading-request.mjs');
 assert.equal(scheduledRequest('schedule',new Date('2026-10-13T10:08:00Z')).request.targetDate,'2026-10-12');
-assert.equal(scheduledRequest('schedule',new Date('2026-10-13T11:00:00Z')).active,false);
+assert.equal(scheduledRequest('schedule',new Date('2026-10-13T11:00:00Z')).request.targetDate,'2026-10-12');
+assert.equal(scheduledRequest('schedule',new Date('2026-12-29T17:00:00Z')).request.targetDate,'2026-12-28');
+assert.equal(scheduledRequest('schedule',new Date('2026-12-29T17:00:00Z'),id=>id==='card-grading-native-20261228-v1').active,false);
+assert.equal(scheduledRequest('schedule',new Date('2026-12-30T08:00:00Z')).active,false);
 assert.equal(scheduledRequest('schedule',new Date('2026-01-13T11:08:00Z')).request.targetDate,'2026-01-12');
 assert.equal(scheduledRequest('schedule',new Date('2026-01-13T10:00:00Z')).active,false);
 assert.equal(scheduledRequest('schedule',new Date('2026-10-13T10:08:00Z'),()=>true).active,false);

@@ -96,3 +96,15 @@ test('readiness surfaces a saved later pair while keeping the earlier queue open
  assert.deepEqual(q.independentLearning[0].games.find(g=>g.away==='C').blockingSourceWeeks,[]);
 });
 console.log(`GRAHAM WEEKLY PRODUCTION: ${count} PASS`);
+test('a fully started slate with missing finals cannot be described as current or backfilled',()=>{
+ const f=fixture();
+ for(const g of f.board.games)g.startTimePacific='2026-10-18T20:00:00Z';
+ const before=copy(f.board);
+ const q=buildWeeklyReadiness({...f,prior:{games:schedule},evidence,activeFinals:{state:'UNVERIFIED',gamesVerified:1,gamesExpected:2}});
+ assert.equal(q.rollover.required,false);
+ assert.equal(q.rollover.nextAction,'VERIFY_FINAL_SLATE');
+ assert.equal(q.currentBaseline.required,false);
+ assert.equal(q.state,'BLOCKED');
+ assert.match(q.customerMessage,/1 of 2/);
+ assert.deepEqual(f.board,before);
+});
