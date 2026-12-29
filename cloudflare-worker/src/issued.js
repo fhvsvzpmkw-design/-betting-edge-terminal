@@ -12,7 +12,7 @@ b,a{color:#65ecd5}h1{font-size:1.4em}h2{font-size:1.12em;margin:.25em 0}article{
 <body><b>VIGSCOPE / BETTING EDGE</b><h1>${escape(title)}</h1>${html}</body></html>`,{status,headers});
 }
 async function read(url){
-  const res=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000),redirect:'error'});
+  const res=await fetch(String(url),{cache:'no-store',headers:{Accept:'application/json','User-Agent':'VigWire-Labs-Worker'},redirect:'manual'});
   if(!res.ok)throw Error('Unavailable history');
   return res.json();
 }
@@ -22,8 +22,10 @@ export async function issued(url,historyUrl,shortId){
   if((bySlot&&(q.has('id')||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Object.values(slots).includes(time)))||
      (q.has('id')&&!/^\d{6}[omfel]\d{6}$/.test(id)))
     return page('Invalid report link','Supply an issued ID or a Vancouver date and report time.',400);
+  let stage='index';
   try{
     const {runs}=await read(historyUrl);
+    stage='lookup';
     const matches=runs.filter(r=>bySlot?r.date===date&&slots[r.slot]===time:
       q.has('id')?shortId(r)===id:Boolean(shortId(r)));
     if(!matches.length)return page('No issued report for this window','Check again after publication. No earlier picks are substituted.',404);
@@ -31,13 +33,16 @@ export async function issued(url,historyUrl,shortId){
     const row=matches.sort((a,b)=>Date.parse(b.ts)-Date.parse(a.ts))[0];
     if(!/^data\/history\/runs\/\d{4}-\d{2}-\d{2}\/[a-z_]+-\d{6}\.json$/.test(row.path)||
       !row.path.startsWith('data/history/runs/'+row.date+'/'+row.slot+'-')||!row.ts.startsWith(row.date+'T'))throw Error('Invalid entry');
+    stage='archive';
     const run=await read(new URL(row.path,historyUrl));
+    stage='validation';
     if(run.ts!==row.ts||run.slot!==row.slot||!row.feedGeneratedAt||run.feedGeneratedAt!==row.feedGeneratedAt||
        !Array.isArray(run.recs)||run.recs.length!==row.recCount)throw Error('Incomplete publication');
     const groups=['BET','LEAN','WAIT','PASS'].map(status=>run.recs.filter(c=>c.status===status));
     if(groups.flat().length!==row.recCount||groups.some((g,i)=>g.length!==row.counts[['bet','lean','wait','pass'][i]]))
       throw Error('Decision mismatch');
     const s=run.coverageSummary?.selections;
+    stage='render';
     const cards=groups.slice(0,3).flat().map(c=>`<article><small>${escape(c.meta)}</small>
 <h2><b>${escape(c.status)}</b> · ${escape(c.title)} · ${escape(c.price)}</h2>
 ${c.status==='BET'?'<strong>Issued stake '+escape(c.stake)+'</strong>':''}
@@ -48,6 +53,6 @@ ${c.status==='BET'?'<strong>Issued stake '+escape(c.stake)+'</strong>':''}
 ${Number.isInteger(s?.blocked)?' · '+s.blocked+' unfinished':''}${s?.unavailable?' · '+escape(s.unavailable)+' unavailable':''}</p>
 <p><a href="/vigscope?id=${shortId(row)}">Open full terminal and meters</a></p>${cards||'No BET, LEAN or WAIT issued.'}`);
   }catch{
-    return page('Report unavailable','The issued record could not be verified. Reload to retry.',503);
+    return page('Report unavailable','The issued record could not be verified ('+stage+'). Reload to retry.',503);
   }
 }

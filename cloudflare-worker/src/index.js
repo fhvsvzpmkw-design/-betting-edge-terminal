@@ -299,7 +299,7 @@ export default {
       try {
         const source = new URL(url.pathname.slice(1), HISTORY_URL);
         const response = await fetch(source.href, {
-          method: request.method, cache: "no-store", redirect: "error",
+          method: request.method, cache: "no-store", redirect: "manual",
           signal: AbortSignal.timeout(18000),
         });
         if (response.ok) {
