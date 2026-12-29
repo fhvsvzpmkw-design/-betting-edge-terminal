@@ -44,3 +44,26 @@ test('historical comparison excludes target and later results, requires both tea
  copy[1].scores.push({...score,id:'later',date:'2026-12-13'});
  assert.deepEqual(evaluate(),report);
 });
+import {brief} from './brief.mjs';
+test('conflicting finals and results after the source check cannot enter history',()=>{
+ const copy=structuredClone(history);
+ copy[0].scores[0].id=copy[1].scores[0].id;
+ copy[0].scores[0].home++;
+ assert.deepEqual(benchmark(game,copy,now),[]);
+ copy[0].scores[0].date=new Date(+now+1).toISOString();
+ assert.deepEqual(benchmark(game,copy,new Date(+now+1000)),[]);
+});
+test('brief distinguishes actual projections from historical context, without issuing grades',()=>{
+ const benchmarks=benchmark(game,history,now);
+ const g=structuredClone(game);
+ const report={publicationState:'UNISSUED',totalRiskCents:0,games:[g],feedGeneratedAt:now.toISOString(),
+   intelligence:[{eventId:g.id,benchmarks,facts:[]}]};
+ const note=brief(report).games[0].notes[0];
+ assert.match(note.text,/Venue history .*H handicap -0.67 vs -1.5 .*Total 5.67 vs 6/);
+ assert.equal(note.sources.length,3);
+ g.contracts[2].projection={projectedLine:-2,url:'https://betbetter.world/',observedAt:now.toISOString()};
+ const notes=brief(report).games[0].notes;
+ assert.match(notes[0].text,/Bet Better projection .*H handicap -2 vs -1.5/);
+ assert.doesNotMatch(notes[1].text,/handicap/);
+ assert.match(notes[1].text,/Venue history .*Total/);
+});

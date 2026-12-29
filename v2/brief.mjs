@@ -10,6 +10,26 @@ export function brief(report){
        .sort((a,b)=>b.probabilityGap-a.probabilityGap)[0];
      if(best)add(best.rationale+' At '+best.american+' the break-even rate is '+(100*best.breakEven).toFixed(1)+'%.',
        [...best.sources,{checkedAt:best.observedAt,url:null}]);
+     const comparisons=new Map();
+     for(const c of g.contracts){
+       if(!((c.market==='spread'&&c.side==='home')||(c.market==='totals'&&c.side==='over')))continue;
+       const b=plan.benchmarks?.find(r=>r.selectionKey===c.key);
+       const projected=c.projection?.projectedLine;
+       const external=Number.isFinite(projected);
+       const value=external?projected:b?.historicalMean;
+       if(!Number.isFinite(value)||!Number.isFinite(c.line))continue;
+       const label=external?'Bet Better projection':'Venue history ('+b.sampleSize+' games, unadjusted)';
+       const sources=external?[{url:c.projection.url,checkedAt:c.projection.observedAt}]:b.sources;
+       if(!comparisons.has(label))comparisons.set(label,{lines:[],sources:[]});
+       const group=comparisons.get(label);
+       const spread=c.market==='spread';
+       const fmt=n=>(spread&&n>0?'+':'')+Number(n.toFixed(2));
+       group.lines.push((spread?g.home+' handicap':'Total')+' '+fmt(value)+' vs '+fmt(c.line));
+       group.sources.push(...sources);
+     }
+     for(const [label,{lines,sources}] of comparisons)
+       add(label+' · '+lines.join(' / ')+' (Pinnacle lines). No cover probability.',
+         [...new Map(sources.map(s=>[s.url+'|'+s.checkedAt,s])).values(),{url:null,checkedAt:report.feedGeneratedAt}]);
      const form=plan.facts.find(f=>f.kind==='form');
      if(form){
        try{

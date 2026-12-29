@@ -47,22 +47,28 @@ export function resultsCollector({fetcher=fetch,clock=()=>new Date()}={}){
 // Venue-specific empirical benchmark. The posted handicap is a settlement
 // boundary only. No prices, book probabilities or projected scores enter.
 export function benchmark(game,history,now){
- if(!paths[game.league]||history?.length!==2||!(+now<Date.parse(game.start)))return [];
+ if(!paths[game.league]||!Array.isArray(history)||history.length!==2||!(+now<Date.parse(game.start)))return [];
  const sample=new Map(),sources=[];
  for(const side of ['home','away']){
-   const h=history.find(r=>r.side===side);
+   const h=history.find(r=>r?.side===side);
    const age=+now-Date.parse(h?.checkedAt);
-   if(!(age>=0&&age<=75*60000)||!h.url?.startsWith('https://site.api.espn.com/'))return [];
+   if(!(age>=0&&age<=75*60000)||!Array.isArray(h.scores)||typeof h.url!=='string'||!h.url.startsWith('https://site.api.espn.com/'))return [];
    const games=new Map();
    for(const s of h.scores){
-     if(s.id&&Date.parse(s.date)<+now&&[s.home,s.away].every(x=>Number.isInteger(x)&&x>=0)&&s.home!==s.away)games.set(s.id,s);
+     if(!s?.id||!(Date.parse(s.date)<Date.parse(h.checkedAt))||
+       ![s.home,s.away].every(x=>Number.isInteger(x)&&x>=0)||s.home===s.away)continue;
+     const id=String(s.id),prior=games.get(id)??sample.get(id);
+     if(prior&&(prior.home!==s.home||prior.away!==s.away||Date.parse(prior.date)!==Date.parse(s.date)))return [];
+     games.set(id,s);
    }
    const recent=[...games.values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,10);
    if(recent.length<6)return [];
-   for(const s of recent)sample.set(s.id,s);
+   for(const s of recent)sample.set(String(s.id),s);
    sources.push({url:h.url,checkedAt:h.checkedAt,eventIds:recent.map(s=>s.id)});
  }
  const scores=[...sample.values()];
+ const mean=side=>scores.reduce((sum,s)=>sum+s[side],0)/scores.length;
+ const home=mean('home'),away=mean('away');
  return game.contracts.flatMap(c=>{
    if(c.market!=='ml'&&(!Number.isFinite(c.line)||!Number.isInteger(2*c.line)))return [];
    const outcomes=scores.map(({home,away})=>{
@@ -72,6 +78,8 @@ export function benchmark(game,history,now){
    const wins=outcomes.filter(n=>n>0).length,pushes=outcomes.filter(n=>n===0).length;
    const decimal=wins?(scores.length-pushes)/wins:null;
    return [{selectionKey:c.key,market:c.market,side:c.side,line:c.line,model:'venue-results-v1',
+     ...(c.market==='ml'?{}:{historicalMean:c.market==='totals'?home+away:
+       c.side==='home'?away-home:home-away}),
      probability:wins/scores.length,pushProbability:pushes/scores.length,sampleSize:scores.length,
      fairAmerican:decimal>1?american(decimal):null,sources,decisionAuthority:false}];
  });
