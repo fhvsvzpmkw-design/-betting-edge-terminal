@@ -21,7 +21,7 @@ jobs:
       contents: read
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -39,7 +39,7 @@ jobs:
           node --check cloudflare-worker/src/index-main-site.js
           node tests/main-schedule.test.mjs
 
-          node --test tests/recovery-clock.test.mjs tests/slot-watchdog.test.mjs tests/odds-primary-entry.test.mjs
+          node --test tests/issued-report.test.mjs tests/recovery-clock.test.mjs tests/slot-watchdog.test.mjs tests/odds-primary-entry.test.mjs
 
       - name: Deploy Worker with guarded recovery checks
         uses: cloudflare/wrangler-action@v3
@@ -75,6 +75,7 @@ jobs:
           verify_url() {
             local url="$1"
             local label="$2"
+            local origin="${3:-github-pages}"
             local headers=""
 
             for attempt in $(seq 1 12); do
@@ -84,7 +85,7 @@ jobs:
               if printf '%s\n' "$headers" | grep -Eiq '^cache-control:.*no-store' \
                 && printf '%s\n' "$headers" | grep -Eiq '^cloudflare-cdn-cache-control:[[:space:]]*no-store' \
                 && printf '%s\n' "$headers" | grep -Eiq '^cdn-cache-control:[[:space:]]*no-store' \
-                && printf '%s\n' "$headers" | grep -Eiq '^x-vigwire-origin:[[:space:]]*github-pages'; then
+                && printf '%s\n' "$headers" | grep -Eiq "^x-vigwire-origin:[[:space:]]*$origin"; then
                 echo "LIVE CACHE VERIFY PASS: ${label}"
                 return 0
               fi
@@ -99,6 +100,31 @@ jobs:
             return 1
           }
 
-          verify_url "https://vigwirelabs.com/data/pizza-plays.json" "Pizza Plays JSON"
+          verify_url "https://vigwirelabs.com/data/live-odds.json" "data/live-odds.json" github-main
+          verify_url "https://vigwirelabs.com/data/game-intelligence/current.json" "data/game-intelligence/current.json" github-main
+          verify_url "https://vigwirelabs.com/data/v2/research.json" "data/v2/research.json" github-main
+          verify_url "https://vigwirelabs.com/data/walters/nfl/current-week-terminal.json" "data/walters/nfl/current-week-terminal.json" github-main
+          verify_url "https://vigwirelabs.com/data/pizza-plays.json" "data/pizza-plays.json" github-main
           verify_url "https://vigwirelabs.com/runner.html" "runner.html"
           verify_url "https://vigwirelabs.com/assets/special-desks-ui.js" "special-desks-ui.js"
+
+      - name: Read back live research, current week and specialty bindings
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const read=async path=>{
+            const r=await fetch('https://vigwirelabs.com/'+path+'?check='+process.env.GITHUB_SHA);
+            assert.equal(r.headers.get('x-vigwire-origin'),'github-main');
+            assert.ok(r.ok);
+            return r.json();
+          };
+          const [football,pizza,research,feed,index]=await Promise.all([
+            'data/walters/nfl/current-week-terminal.json','data/pizza-plays.json',
+            'data/v2/research.json','data/live-odds.json','run-history.json'].map(read));
+          assert.ok(football.games?.length&&pizza.source?.reportPath&&research.brief?.games&&feed.generatedAt);
+          const latest=index.runs.slice().sort((a,b)=>Date.parse(b.ts)-Date.parse(a.ts))[0];
+          console.log('Graham week',football.week,'games',football.games.length,'state',football.state);
+          console.log('Pizza report',pizza.source.reportPath,'latest',latest.path===pizza.source.reportPath);
+          console.log('Research games',research.brief.games.length,'matching feed',feed.generatedAt===research.brief.feedGeneratedAt,
+            'venue comparisons',research.brief.games.filter(g=>g.notes.some(n=>n.text.startsWith('Venue history'))).length);
+          NODE

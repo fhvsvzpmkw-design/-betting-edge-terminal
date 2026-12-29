@@ -294,7 +294,12 @@ export default {
 
     // Resolve the index and its issued files from the same origin as /health.
     // Pages may still be serving a previous build after a bot publishes.
-    if (url.pathname === "/run-history.json" ||
+    if (["/run-history.json",
+        "/data/live-odds.json",
+        "/data/game-intelligence/current.json",
+        "/data/v2/research.json",
+        "/data/walters/nfl/current-week-terminal.json",
+        "/data/pizza-plays.json"].includes(url.pathname) ||
         /^\/data\/history\/(runs|research-fit)\/\d{4}-\d{2}-\d{2}\/[a-z_]+-\d{6}\.json$/.test(url.pathname)) {
       try {
         const source = new URL(url.pathname.slice(1), HISTORY_URL);
@@ -305,6 +310,7 @@ export default {
         if (response.ok) {
           return new Response(request.method === "HEAD" ? null : response.body, {
             headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store",
+              "Cloudflare-CDN-Cache-Control": "no-store", "CDN-Cache-Control": "no-store",
               "X-VigWire-Origin": "github-main", "X-Content-Type-Options": "nosniff" },
           });
         }

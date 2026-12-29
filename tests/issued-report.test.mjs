@@ -32,7 +32,7 @@ test('terminal reads current History without awaiting Pages builds',async t=>{
   calls.push(String(u));
   return Response.json({version:calls.length});
  });
- for(const path of ['run-history.json',row.path,row.path.replace('/runs/','/research-fit/')]){
+ for(const path of ['data/live-odds.json', 'data/game-intelligence/current.json', 'data/v2/research.json', 'data/walters/nfl/current-week-terminal.json', 'data/pizza-plays.json','run-history.json',row.path,row.path.replace('/runs/','/research-fit/')]){
   const response=await get(path);
   assert.equal(response.headers.get('X-VigWire-Origin'),'github-main');
   assert.equal(calls.at(-1),'https://raw.githubusercontent.com/fhvsvzpmkw-design/-betting-edge-terminal/main/'+path);
