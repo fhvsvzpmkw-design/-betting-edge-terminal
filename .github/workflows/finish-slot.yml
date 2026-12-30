@@ -15,6 +15,7 @@ on:
     paths:
       - .github/workflows/finish-slot.yml
       - tools/slot-*.mjs
+      - tools/check-nhl-source.mjs
       - tools/finish-slot.mjs
       - tests/finish-slot.test.mjs
 permissions:
@@ -64,10 +65,16 @@ jobs:
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           import {hockey} from './tools/slot-opinions.mjs';
+          import {checkNhlSource} from './tools/check-nhl-source.mjs';
           const {facts,records}=JSON.parse(fs.readFileSync('data/game-intelligence/current.json'));
           const upcoming=records.filter(r=>r.sourceId==='moneypuck'&&r.side==='home'&&Date.parse(r.startTime)>Date.now());
           for(const g of upcoming.slice(0,5)){
             try {
+              const age=Date.now()-Date.parse(g.observedAt);
+              if(!(age>=0&&age<73*60000)||Date.parse(g.startTime)-Date.now()<5*60000){
+                console.log(g.eventId,await checkNhlSource(g));
+                continue;
+              }
               const proof=await hockey({...g,start:g.startTime},records.filter(r=>r.eventId===g.eventId&&r.sourceId==='moneypuck'),facts.filter(r=>r.eventId===g.eventId));
               console.log(g.eventId,proof.officialFact);
             } catch(e){console.log('::warning::'+g.eventId+' '+e.message);}

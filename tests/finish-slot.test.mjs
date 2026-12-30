@@ -214,3 +214,18 @@ test('a prior LEAN reversal needs the same contract and exact current contrary f
   {report:{...input.report,ts:'2026-12-27T16:40:00-07:00'}}
  ])assert.equal(priorLeanReversal({...input,...patch}),undefined);
 });
+
+import {checkNhlSource} from '../tools/check-nhl-source.mjs';
+test('source probe uses fixture identity without promoting an expired forecast',async()=>{
+ const game={sport:'NHL',sourceGameId:'2026020637',startTime:'2026-12-30T21:00:00Z',
+   observedAt:'2026-12-30T13:00:00Z',sourceValues:{roadTeamCode:'WSH',homeTeamCode:'NYI'}};
+ const now=Date.parse('2026-12-30T19:00:00Z');
+ const box={id:game.sourceGameId,startTimeUTC:game.startTime,gameState:'FUT',awayTeam:{abbrev:'WSH'},homeTeam:{abbrev:'NYI'}};
+ const get=async(url,end)=>{assert.equal(end,now+90000);return url.endsWith('boxscore')?box:
+   {goalies:[{firstName:{default:'First'},lastName:{default:'Last'}}]};};
+ assert.match(await checkNhlSource(game,get,now),/not evaluated/);
+ assert.equal(game.observedAt,'2026-12-30T13:00:00Z');
+ box.homeTeam.abbrev='NYR';
+ await assert.rejects(checkNhlSource(game,get,now),/club changed/);
+ await assert.rejects(checkNhlSource(game,get,Date.parse(game.startTime)),/Upcoming/);
+});
