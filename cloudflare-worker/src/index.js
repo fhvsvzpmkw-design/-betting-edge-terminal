@@ -299,6 +299,8 @@ export default {
         "/data/game-intelligence/current.json",
         "/data/v2/research.json",
         "/data/walters/nfl/current-week-terminal.json",
+        "/data/crypto-specials.json",
+        "/assets/special-desks-ui.js",
         "/data/pizza-plays.json"].includes(url.pathname) ||
         /^\/data\/history\/(runs|research-fit)\/\d{4}-\d{2}-\d{2}\/[a-z_]+-\d{6}\.json$/.test(url.pathname)) {
       try {
@@ -309,7 +311,7 @@ export default {
         });
         if (response.ok) {
           return new Response(request.method === "HEAD" ? null : response.body, {
-            headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store",
+            headers: { "Content-Type": url.pathname === "/assets/special-desks-ui.js" ? "text/javascript; charset=utf-8" : "application/json; charset=utf-8", "Cache-Control": "no-store",
               "Cloudflare-CDN-Cache-Control": "no-store", "CDN-Cache-Control": "no-store",
               "X-VigWire-Origin": "github-main", "X-Content-Type-Options": "nosniff" },
           });

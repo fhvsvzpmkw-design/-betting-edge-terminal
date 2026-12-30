@@ -35,7 +35,16 @@ function publishedModeLabel(){
   const value=String(crypto?.board?.analysisMode||crypto?.dailyPolicy?.analysisMode||'').toLowerCase();
   return ({basic_readthrough:'BASIC READ-THROUGH',in_depth_report:'IN-DEPTH REPORT',god_mode:'GOD MODE'})[value]||cryptoAnalysisModeLabel();
 }
+function meatCurrent(data,now=Date.now()){
+  const b=data?.board;
+  if(b?.status!=='PUBLISHED'||!Array.isArray(b.cards))return false;
+  const issued=Date.parse(b.publishedAt||b.analyzedAt);
+  if(!Number.isFinite(issued)||issued>now)return false;
+  const date=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'});
+  return date.format(now)===b.analysisDate&&date.format(issued)===b.analysisDate;
+}
 function cryptoButtonMessage(){
+  if(!meatCurrent(crypto))return 'NO CURRENT EDITION // PRESS [F7] TO OPEN';
   const sourceCount=crypto?.source?.url?1:(Array.isArray(crypto?.items)?crypto.items.length:0);
   const cardCount=Array.isArray(crypto?.board?.cards)?crypto.board.cards.filter(x=>String(x?.status||'').toUpperCase()!=='PASS').length:0;
   const cardText=cardCount?` // ${cardCount} LIVE CARD${cardCount===1?'':'S'}`:'';
@@ -316,6 +325,7 @@ function cryptoCardHtml(card,index){
   </article>`;
 }
 function cryptoPanelHtml(data){
+  if(!meatCurrent(data))return '<div class="specialEmpty"><strong>NO CURRENT EDITION</strong><span>Today’s Meat Desk review has not published yet. Previous cards have expired.</span></div>';
   const board=data?.board||{};const cards=Array.isArray(board.cards)?board.cards:[];
   const active=cards.filter(x=>String(x?.status||'').toUpperCase()!=='PASS');const passes=cards.filter(x=>String(x?.status||'').toUpperCase()==='PASS');
   const sourceUrl=safeUrl(data?.source?.url);const sourceName=esc(data?.source?.name||'WEB SOURCE');
@@ -356,7 +366,7 @@ function bindCryptoDetails(d){
 function ensurePanel(d,id,kind,data){
   const tabs=d.querySelector('.runnerNavPad .tabs')||d.querySelector('.tabs');const nav=tabs?.parentElement;if(!nav)return null;
   let p=d.getElementById(id);if(!p){p=d.createElement('section');p.id=id;p.setAttribute('aria-label',kind==='pizza'?'Pizza Plays':'Meat Desk');nav.insertAdjacentElement('afterend',p)}
-  const key=JSON.stringify([data||{},kind==='crypto'?cryptoAnalysisModeLabel():'']);if(p.dataset.key!==key){p.dataset.key=key;p.innerHTML=panelHtml(kind,data);if(kind==='crypto')p.dataset.detailBound=''}if(kind==='crypto')bindCryptoDetails(d);return p;
+  const key=JSON.stringify([data||{},kind==='crypto'?[cryptoAnalysisModeLabel(),meatCurrent(data)]:pizzaFreshness(data)]);if(p.dataset.key!==key){p.dataset.key=key;p.innerHTML=panelHtml(kind,data);if(kind==='crypto')p.dataset.detailBound=''}if(kind==='crypto')bindCryptoDetails(d);return p;
 }
 function buttonHtml(key,title,msg,kind){return `<span class="specialMain"><b>[${key}]</b>&nbsp; ${title}</span><span class="specialMessage ${kind}Message">${msg}</span>`}
 function ensureButtons(d){
@@ -396,10 +406,23 @@ function attach(){
   if(d!==lastDoc){lastDoc=d;if(observer)observer.disconnect();bindKeys(d);observer=new MutationObserver(()=>requestAnimationFrame(()=>ensureButtons(d)));observer.observe(nav,{subtree:true,childList:true})}
   bindKeys(d);return ensureButtons(d);
 }
-Promise.all([
-  fetch(`${PIZZA_URL}?v=${Date.now()}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-  fetch(`${CRYPTO_URL}?v=${Date.now()}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
-]).then(([p,c])=>{pizza=p;crypto=c;const d=appDoc();if(d)ensureButtons(d)});
+let refreshing=false;
+async function refreshDesks(){
+ if(refreshing)return;
+ refreshing=true;
+ try{
+ const [p,c]=await Promise.all([
+  fetch(`${PIZZA_URL}?v=${Date.now()}`,{cache:'no-store',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null),
+  fetch(`${CRYPTO_URL}?v=${Date.now()}`,{cache:'no-store',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null)
+]);
+ if(p)pizza=p;
+ if(c)crypto=c;
+ const d=appDoc();if(d)ensureButtons(d);
+ }finally{refreshing=false}
+}
+refreshDesks();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDesks()});
+setInterval(()=>{if(!document.hidden)refreshDesks()},120000);
 let tries=0;const timer=setInterval(()=>{tries++;if(attach()||tries>250)clearInterval(timer)},40);
 window.addEventListener('pageshow',()=>{const d=appDoc();if(d){bindKeys(d);ensureButtons(d)}});
 })();

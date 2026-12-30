@@ -22,3 +22,13 @@ test('Pizza never presents a prior-day or started play as current',()=>{
  assert.match(html,/DEC 20/);
  assert.doesNotMatch(html,/OLD PLAY/);
 });
+const meat=vm.runInNewContext(source.slice(source.indexOf('function meatCurrent('),source.indexOf('function cryptoButtonMessage('))+';meatCurrent');
+test('Meat Desk expires at Vancouver midnight and never promotes an unpublished or invalid edition',()=>{
+ const board={cards:[],analysisDate:'2026-12-30',publishedAt:'2026-12-30T18:00:00Z',status:'PUBLISHED'};
+ const before=Date.parse('2026-12-31T06:59:59Z');
+ assert.equal(meat({board},before),true);
+ assert.equal(meat({board},before+1000),false);
+ assert.equal(meat({board},Date.parse(board.publishedAt)-1),false);
+ for(const fields of [{status:'DRAFT'},{analysisDate:'2026-12-29'},{cards:null},{publishedAt:'invalid'}])
+   assert.equal(meat({board:{...board,...fields}},before),false);
+});

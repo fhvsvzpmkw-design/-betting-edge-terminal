@@ -39,7 +39,7 @@ jobs:
           node --check cloudflare-worker/src/index-main-site.js
           node tests/main-schedule.test.mjs
 
-          node --test tests/issued-report.test.mjs tests/recovery-clock.test.mjs tests/slot-watchdog.test.mjs tests/odds-primary-entry.test.mjs
+          node --test tests/pizza-freshness.test.mjs tests/issued-report.test.mjs tests/recovery-clock.test.mjs tests/slot-watchdog.test.mjs tests/odds-primary-entry.test.mjs
 
       - name: Deploy Worker with guarded recovery checks
         uses: cloudflare/wrangler-action@v3
@@ -106,7 +106,8 @@ jobs:
           verify_url "https://vigwirelabs.com/data/walters/nfl/current-week-terminal.json" "data/walters/nfl/current-week-terminal.json" github-main
           verify_url "https://vigwirelabs.com/data/pizza-plays.json" "data/pizza-plays.json" github-main
           verify_url "https://vigwirelabs.com/runner.html" "runner.html"
-          verify_url "https://vigwirelabs.com/assets/special-desks-ui.js" "special-desks-ui.js"
+          verify_url "https://vigwirelabs.com/assets/special-desks-ui.js" "special-desks-ui.js" github-main
+          verify_url "https://vigwirelabs.com/data/crypto-specials.json" "Meat Desk" github-main
 
       - name: Read back live research, current week and specialty bindings
         run: |
@@ -128,6 +129,10 @@ jobs:
             assert.ok(r.ok);
             return r.json();
           });
+          const desk=await read('data/crypto-specials.json');
+          assert.deepEqual(desk.dailyPolicy.oddsSourcePolicy.internalSnapshot.bookmakers,['Pinnacle']);
+          assert.ok(Array.isArray(desk.board.cards)&&desk.board.status==='PUBLISHED');
+          console.log('Meat Desk verified',desk.board.analysisDate,desk.board.cards.length,'cards',desk.board.watchlist.active,'watched');
           const [football,pizza,research,feed,index]=await Promise.all([
             'data/walters/nfl/current-week-terminal.json','data/pizza-plays.json',
             'data/v2/research.json','data/live-odds.json','run-history.json'].map(read));

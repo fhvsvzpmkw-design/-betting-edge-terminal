@@ -40,3 +40,11 @@ test('terminal reads current History without awaiting Pages builds',async t=>{
  }
  assert.equal((await get('data/history/staging/report-bundle.json')).headers.get('X-VigWire-Origin'),'github-pages');
 });
+test('specialty script and board use current main with distinct MIME types',async t=>{
+ t.mock.method(globalThis,'fetch',async()=>new Response('body'));
+ for(const [path,mime] of [['assets/special-desks-ui.js','text/javascript'],['data/crypto-specials.json','application/json']]){
+  const r=await worker.fetch(new Request('https://vigwirelabs.com/'+path),{});
+  assert.equal(r.headers.get('x-vigwire-origin'),'github-main');
+  assert.equal(r.headers.get('content-type').split(';')[0],mime);
+ }
+});

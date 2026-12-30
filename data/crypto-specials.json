@@ -18,20 +18,19 @@
       "FRESH DISCOVERY",
       "LEVEL 3 GOD MODE",
       "BETTING EDGE MARKET PASS",
-      "INTERNAL ODDS SNAPSHOT FIRST WITHIN 30 HOURS",
+      "PINNACLE ONLY · EXACT MATCH WITHIN 30 HOURS",
       "CARRY-FORWARD REVIEW",
       "MERGE + PUBLISH DAILY CARDS"
     ],
     "marketPass": "BETTING EDGE MARKET INTELLIGENCE ONLY",
     "oddsSourcePolicy": {
-      "version": 2,
-      "effectiveFrom": "2026-10-29T13:00:00-07:00",
+      "version": 3,
+      "effectiveFrom": "2026-12-17",
       "internalSnapshot": {
         "path": "data/live-odds.json",
         "useWhenEventWithinHours": 30,
         "bookmakers": [
-          "FanDuel",
-          "DraftKings"
+          "Pinnacle"
         ],
         "mode": "READ ONLY",
         "priority": "CHECK FIRST DURING THE CURRENT MARKET PASS",
@@ -42,9 +41,9 @@
         ],
         "systemBoundary": "PRICE SOURCE ONLY · CORE STATUS DOES NOT BLOCK OR AUTHORIZE MEAT DESK"
       },
-      "continuationRule": "AFTER THE INTERNAL CHECK, CONTINUE EXTERNAL LINE SHOPPING WHEN THE EVENT OR MARKET IS MISSING, THE QUOTE IS STALE, ONLY ONE INTERNAL BOOK RETURNS, A BETTER NUMBER MAY EXIST, OR A BROADER NO-VIG OR MARKET-DISAGREEMENT CHECK IS NEEDED",
-      "externalConfirmationRule": "AN EXTERNAL PRICE MAY ACTIVATE PLAY ONLY WHEN THE EXACT MARKET AND PRICE ARE CONFIRMED WITH THE NAMED SPORTSBOOK; AGGREGATOR-ONLY PRICES ARE MARKET REFERENCES",
-      "cardDisclosureRule": "CARDS MUST LABEL INTERNAL FANDUEL OR DRAFTKINGS PRICES, DIRECTLY CONFIRMED EXTERNAL BOOK PRICES, AND AGGREGATOR-ONLY REFERENCES DISTINCTLY"
+      "continuationRule": "Only Pinnacle via OddsPapi v4. When an exact current price is missing, report it unavailable. No external price fallback.",
+      "externalConfirmationRule": "External reporting may establish sporting facts only.",
+      "cardDisclosureRule": "Show the exact Pinnacle market, checked time and American price or mark unavailable."
     },
     "vigScopeApproval": false,
     "bettingEdgePublication": false,
@@ -52,223 +51,51 @@
     "displayPolicy": "CURRENT DAY ONLY"
   },
   "board": {
-    "analysisDate": "2026-12-13",
-    "analysisDatePt": "2026-12-13",
+    "analysisDate": "2026-12-30",
+    "analysisDatePt": "2026-12-30",
     "analysisMode": "god_mode",
     "status": "PUBLISHED",
     "discovery": {
       "freshDiscoveryCompletedFirst": true,
-      "newTodayCount": 2,
+      "newTodayCount": 0,
       "carriedForwardCount": 0,
-      "retainedPassReviewCount": 6,
-      "newToday": [
-        {
-          "id": "2026-12-13-haney-paro-paro-pass",
-          "selection": "Liam Paro moneyline vs Devin Haney",
-          "status": "PASS",
-          "reason": "BetMGM Canada's direct three-way market prices Paro at +550 against same-book no-vig fair near +612, and Stake's +660 is below its own fair near +729. The reported VADA dispute is an additional status risk, so PASS remains."
-        },
-        {
-          "id": "2026-12-13-cacace-ball-ball-pass",
-          "selection": "Nick Ball moneyline vs Anthony Cacace",
-          "status": "PASS",
-          "reason": "BetMGM Canada's direct three-way market lists Cacace 1.53, draw 17.00 and Ball 2.62, making Ball fair approximately +186. The available +162 is below fair, so PASS."
-        }
-      ],
+      "retainedPassReviewCount": 0,
+      "newToday": [],
       "carriedForward": [],
-      "retainedPassReview": [
-        {
-          "id": "2026-11-23-miller-yoka-yoka-ml-pass",
-          "selection": "Tony Yoka moneyline vs Jarrell Miller",
-          "status": "PASS",
-          "reason": "Oddschecker still shows Yoka +225 against fair near +251. The +300 target and direct Canadian three-way confirmation are both outstanding."
-        },
-        {
-          "id": "2026-11-23-ennis-kelly-kelly-ml-pass",
-          "selection": "Josh Kelly moneyline vs Jaron Ennis",
-          "status": "PASS",
-          "reason": "Kelly has drifted to +720, but the same three-way set implies fair near +777. The +850 target and direct Canadian three-way confirmation remain unmet."
-        },
-        {
-          "id": "2026-11-26-dubois-parker-parker-ml-pass",
-          "selection": "Joseph Parker moneyline vs Daniel Dubois",
-          "status": "PASS",
-          "reason": "Dubois-Parker is confirmed for the WBO title on Jan30, but Parker is coming off an 11th-round stoppage loss to Wardley and a prior drug suspension, while Dubois stopped Wardley in round two. Oddschecker Parker +330 is below its two-way fair near +348 and is aggregator-only."
-        },
-        {
-          "id": "2026-12-10-garcia-lopez-lopez-ml-pass",
-          "selection": "Teofimo Lopez moneyline vs Ryan Garcia",
-          "status": "PASS",
-          "reason": "The confirmed February 6 matchup has only an Oddschecker US aggregator quote in the current review. Lopez +225 is below the displayed set's no-vig fair near +246, with no direct Canadian price verified."
-        }
-      ]
+      "retainedPassReview": []
     },
-    "summary": "DEC 13 FRESH DISCOVERY FIRST: 2 new current-market reviews, both PASS. Haney-Paro: BetMGM Canada direct three-way Paro +550 vs same-book fair +612; Stake direct +660 vs own fair +729; prior VADA/testing status risk remains. Cacace-Ball: BetMGM Canada direct three-way Ball +162 vs same-book fair +186. No new PLAY/WAIT/WATCH. Dec 12 results: Lara KO-10 Tszyu; Charlo KO-5 Jarvis; Bivol UD over Smith; Joshua majority decision over Fury; Bakole KO-3 Wilder. All five exact watchlist bouts deactivated. Watchlist 15 active; 10 MAIN / 5 CO_MAIN / 0 FEATURED. Upcoming Haney-Paro, Cacace-Ball and remaining active fights are outside 30-hour internal-odds activation; no snapshot substitution or forced odds pull.",
-    "cards": [
-      {
-        "id": "2026-11-23-miller-yoka-yoka-ml-pass",
-        "status": "PASS",
-        "selection": "Tony Yoka moneyline vs Jarrell Miller",
-        "market": "BOXING THREE-WAY FIGHT WINNER · YOKA ML",
-        "observedPrice": "ODDSCHECKER THREE-WAY: MILLER 2/5 (-250), DRAW 16/1 (+1600), YOKA 9/4 (+225). BETMASTER DK TWO-WAY 2.94 (+194), LAST VERIFIED NOV22; IT EXCLUDES THE DRAW.",
-        "fairPrice": "About +251 same-set normalized from Oddschecker's three-way market.",
-        "targetPrice": "REASSESS AT +300 OR BETTER DIRECT ON THE EXACT THREE-WAY MARKET; NO DIRECT CANADIAN THREE-WAY PRICE CONFIRMED.",
-        "movement": "Current Oddschecker three-way Yoka +225 remains below fair; the separate BetMaster two-way quote is last verified Nov22.",
-        "event": "MATCHROOM / LEGACY RISE · THE SHOWDOWN II",
-        "eventDate": "DEC 20, 2026",
-        "eventStartPt": "TBA",
-        "venue": "The Grand Arena · Accra International Conference Centre · Accra, Ghana",
-        "sourceLabel": "BAD LEFT HOOK NOV11 + MATCHROOM OFFICIAL + ODDSCHECKER NOV24 + BETMASTER DK TWO-WAY NOV22",
-        "decision": "PASS; Oddschecker's three-way Yoka +225 remains below its same-set fair near +251 and the +300 target is unmet.",
-        "statusReason": "Oddschecker still shows Yoka +225 against fair near +251. The +300 target and direct Canadian three-way confirmation are both outstanding.",
-        "rationale": "Yoka's Olympic pedigree and five-fight winning run are real, and his reach and jab could make Miller work; however, Miller's pressure, size and recent wins by decision create a difficult test. The current three-way Yoka price remains below fair; the separate BetMaster two-way quote excludes the draw and is not substituted."
-      },
-      {
-        "id": "2026-11-23-ennis-kelly-kelly-ml-pass",
-        "status": "PASS",
-        "selection": "Josh Kelly moneyline vs Jaron Ennis",
-        "market": "BOXING THREE-WAY FIGHT WINNER · KELLY ML",
-        "observedPrice": "ODDSCHECKER US THREE-WAY: ENNIS -1000, DRAW +2500, KELLY +720. PRIOR US REFERENCE +690. BETMASTER EU TWO-WAY +553 LAST VERIFIED NOV22; IT EXCLUDES THE DRAW.",
-        "fairPrice": "About +777 same-set normalized from Oddschecker's current US three-outcome reference.",
-        "targetPrice": "REASSESS AT +850 OR BETTER DIRECT ON THE EXACT THREE-WAY MARKET; NO DIRECT CANADIAN THREE-WAY QUOTE CONFIRMED.",
-        "movement": "Kelly drifted from the prior US +690 reference to +720; the current same-set fair also moved to about +777, so the price remains short.",
-        "event": "MATCHROOM / DAZN · ENNIS VS KELLY UNIFICATION",
-        "eventDate": "FEB 27, 2027",
-        "eventStartPt": "4:30 PM PT",
-        "venue": "State Farm Arena · Atlanta, Georgia, USA",
-        "sourceLabel": "BAD LEFT HOOK NOV23 + MATCHROOM OFFICIAL + STATE FARM ARENA OFFICIAL + ODDSCHECKER US THREE-WAY NOV24 + BETMASTER EU TWO-WAY NOV22",
-        "decision": "PASS; Kelly's +720 is below current same-set fair near +777 and the +850 reassessment target is unmet.",
-        "statusReason": "Kelly has drifted to +720, but the same three-way set implies fair near +777. The +850 target and direct Canadian three-way confirmation remain unmet.",
-        "rationale": "Kelly's technical boxing and recent IBF title win make him a credible challenger, but Ennis is unbeaten at 36-0 with 32 KOs and has already unified titles at 154. Kelly's new confidence comments are self-reported rather than independent technical evidence; the current price remains below fair."
-      },
-      {
-        "id": "2026-11-26-dubois-parker-parker-ml-pass",
-        "status": "PASS",
-        "selection": "Joseph Parker moneyline vs Daniel Dubois",
-        "market": "BOXING TWO-WAY FIGHT WINNER · PARKER ML",
-        "observedPrice": "ODDSCHECKER US TWO-WAY AGGREGATOR (NOV26): DUBOIS -430 / PARKER +330. REFERENCE ONLY; NO DIRECT CANADIAN SPORTSBOOK PRICE VERIFIED.",
-        "fairPrice": "Two-way no-vig reference from the displayed -430/+330 set: Parker fair approximately +348. Aggregator set, not same-book executable confirmation.",
-        "targetPrice": "NO NUMERIC TARGET SET. PASS UNTIL A DIRECT NAMED-BOOK PRICE EXCEEDS ITS SAME-BOOK FAIR AND THE OPPONENT/FORM RISKS ARE REASSESSED.",
-        "movement": "No comparable same-book opening/current pair verified; no line movement claimed.",
-        "event": "QUEENSBERRY · DUBOIS VS PARKER",
-        "eventDate": "JAN 30, 2027",
-        "eventStartPt": "TBA",
-        "venue": "Co-op Live · Manchester, England, United Kingdom",
-        "sourceLabel": "BAD LEFT HOOK NOV25 OFFICIAL-BOUT REPORT + REUTERS NOV25 + ODDSCHECKER TWO-WAY AGGREGATOR NOV26",
-        "decision": "PASS; Parker +330 is below the two-way no-vig reference fair near +348, and no direct Canadian quote is verified.",
-        "statusReason": "Dubois-Parker is confirmed for the WBO title on Jan30, but Parker is coming off an 11th-round stoppage loss to Wardley and a prior drug suspension, while Dubois stopped Wardley in round two. Oddschecker Parker +330 is below its two-way fair near +348 and is aggregator-only.",
-        "rationale": "Queensberry and Reuters confirm Dubois defends the WBO heavyweight title against Parker at Co-op Live on January 30. Parker's former championship level and long winning run before the Wardley loss keep the matchup interesting, but his latest 11th-round stoppage defeat and prior suspension are material risk; Dubois is coming off a second-round stoppage of Wardley. Oddschecker lists Dubois -430 / Parker +330, implying Parker fair near +348 after removing the two-way margin. The displayed price is below fair, no direct Canadian sportsbook quote is verified, and the event card start remains TBA."
-      },
-      {
-        "id": "2026-12-10-garcia-lopez-lopez-ml-pass",
-        "status": "PASS",
-        "selection": "Teofimo Lopez moneyline vs Ryan Garcia",
-        "market": "BOXING TWO-WAY FIGHT WINNER · LOPEZ ML",
-        "observedPrice": "ODDSCHECKER US TWO-WAY AGGREGATOR (DEC 10): RYAN GARCIA -310 / TEOFIMO LOPEZ +225. REFERENCE ONLY; NO DIRECT CANADIAN SPORTSBOOK QUOTE VERIFIED.",
-        "fairPrice": "Same-set two-way no-vig Teofimo Lopez fair approximately +246; +225 is below fair.",
-        "targetPrice": "NO NUMERIC TARGET SET. REQUIRE A DIRECT NAMED-BOOK PRICE ABOVE ITS OWN NO-VIG FAIR.",
-        "movement": "First surfaced current two-way aggregator reference; no same-book movement history.",
-        "event": "GARCIA VS LOPEZ · FEBRUARY 6, 2027",
-        "eventDate": "FEB 6, 2027",
-        "eventStartPt": "TBA",
-        "venue": "MGM Grand Garden Arena · Las Vegas, Nevada, United States",
-        "sourceLabel": "BAD LEFT HOOK DEC10 OFFICIAL-BOUT REPORT + ODDSCHECKER US TWO-WAY AGGREGATOR",
-        "decision": "PASS; Lopez +225 is below same-set no-vig fair near +246 and is aggregator-only.",
-        "statusReason": "The confirmed February 6 matchup has only an Oddschecker US aggregator quote in the current review. Lopez +225 is below the displayed set's no-vig fair near +246, with no direct Canadian price verified.",
-        "rationale": "Bad Left Hook reports Oscar De La Hoya and DAZN confirmed Ryan Garcia-Teofimo Lopez for February 6 at MGM Grand Garden Arena. The WBA status remains unresolved. Oddschecker displays Garcia -310 / Lopez +225; the exact two-way set normalizes Lopez to fair near +246. The aggregator quote is a market reference, not an executable Canadian offer, and is below fair; PASS."
-      },
-      {
-        "id": "2026-12-13-haney-paro-paro-pass",
-        "status": "PASS",
-        "selection": "Liam Paro moneyline vs Devin Haney",
-        "market": "BOXING THREE-WAY FIGHT WINNER · PARO ML",
-        "observedPrice": "BETMGM CANADA DIRECT THREE-WAY: HANEY 1.12 / DRAW 21.00 / PARO 6.50 (+550). STAKE DIRECT THREE-WAY: HANEY 1.11 / DRAW 17.00 / PARO 7.60 (+660).",
-        "fairPrice": "BETMGM SAME-BOOK NO-VIG PARO FAIR APPROX. +612; STAKE SAME-BOOK NO-VIG PARO FAIR APPROX. +729.",
-        "targetPrice": "No numeric trigger; require a direct price above same-book no-vig fair and resolution of the VADA/testing dispute.",
-        "movement": "BetMGM Canada direct three-way reference and Stake direct three-way reference both below their own no-vig fair; no comparable opening quote verified.",
-        "event": "DAZN PPV · HANEY VS PARO",
-        "eventDate": "DEC 19, 2026",
-        "eventStartPt": "2026-12-19T17:00:00-08:00",
-        "venue": "Chase Center · San Francisco, California, USA",
-        "sourceLabel": "DIRECT EXTERNAL SPORTSBOOK — BETMGM CANADA THREE-WAY; STAKE THREE-WAY; MARKET REFERENCES NOT INTERNAL FD/DK",
-        "decision": "PASS; Paro +550 at BetMGM Canada is below same-book fair near +612. Stake +660 is also below its own fair near +729; prior VADA enrollment dispute remains a bout-status risk.",
-        "statusReason": "BetMGM Canada's direct three-way market prices Paro at +550 against same-book no-vig fair near +612, and Stake's +660 is below its own fair near +729. The reported VADA dispute is an additional status risk, so PASS remains.",
-        "rationale": "The exact Dec. 19 WBO/IBF welterweight title bout remains scheduled at Chase Center. BetMGM Canada's displayed three-way prices are Haney 1.12 / draw 21.00 / Paro 6.50; same-book normalization makes Paro fair approximately +612, shorter than +550. Stake's separate 1X2 market is Haney 1.11 / draw 17.00 / Paro 7.60, implying Paro fair approximately +729, still below +660. These are direct sportsbook prices, but no exact current FanDuel/DraftKings quote was used because the card is outside the 30-hour activation window. The previously reported VADA enrollment dispute remains unresolved in the saved source review. PASS; no price edge."
-      },
-      {
-        "id": "2026-12-13-cacace-ball-ball-pass",
-        "status": "PASS",
-        "selection": "Nick Ball moneyline vs Anthony Cacace",
-        "market": "BOXING THREE-WAY FIGHT WINNER · BALL ML",
-        "observedPrice": "BETMGM CANADA DIRECT THREE-WAY: CACACE 1.53 / DRAW 17.00 / BALL 2.62 (+162).",
-        "fairPrice": "SAME-BOOK NO-VIG NICK BALL FAIR APPROX. +186.",
-        "targetPrice": "No numeric trigger; require direct price above same-book fair.",
-        "movement": "No comparable same-book opening/current series verified.",
-        "event": "QUEENSBERRY · CACACE VS BALL",
-        "eventDate": "DEC 19, 2026",
-        "eventStartPt": "TBA",
-        "venue": "The SSE Arena · Belfast, Northern Ireland, United Kingdom",
-        "sourceLabel": "DIRECT EXTERNAL SPORTSBOOK — BETMGM CANADA THREE-WAY; EXACT FIGHT MARKET",
-        "decision": "PASS; Ball +162 is below same-book no-vig fair near +186.",
-        "statusReason": "BetMGM Canada's direct three-way market lists Cacace 1.53, draw 17.00 and Ball 2.62, making Ball fair approximately +186. The available +162 is below fair, so PASS.",
-        "rationale": "Queensberry's Dec. 19 WBA super-featherweight title fight is an exact MAIN-event watchlist target. BetMGM Canada's direct three-way quote is Cacace 1.53 / draw 17.00 / Ball 2.62. Removing the same-book margin gives Ball fair near +186, while +162 is shorter. No opening/current movement pair was verified. Card start remains TBA because the exact published Pacific card start was not confirmed. The bout is more than 30 hours away, so the internal snapshot activation rule does not apply yet. PASS."
-      }
-    ],
-    "publishedAt": "2026-12-13T14:10:00.000Z",
+    "summary": "No new selections today and none carried forward. Bad Left Hook’s weekly guide points to classic replays. The five boxing listings in the saved feed do not match the active watchlist, and those prices have expired. No qualifying price or change to a prior call. The watchlist has 9 main events, 3 co-features and 0 featured bouts. No verified start falls within 30 hours, so there were 0 in-window misses.",
+    "cards": [],
+    "publishedAt": "2026-12-30T18:45:35Z",
+    "analyzedAt": "2026-12-30T18:45:35Z",
     "watchlist": {
-      "active": 15,
-      "main": 10,
-      "coMain": 5,
+      "active": 12,
+      "main": 9,
+      "coMain": 3,
       "featured": 0,
       "internalOddsMissesWithin30Hours": 0
     },
-    "analyzedAt": "2026-12-13T14:10:00.000Z",
-    "newTodayCount": 2,
+    "newTodayCount": 0,
     "carriedForwardCount": 0,
-    "retainedPassReviewCount": 4,
+    "retainedPassReviewCount": 0,
     "freshSourceReview": {
       "source": "https://www.badlefthook.com",
       "openedFirst": true,
-      "reviewedAt": "2026-12-13T14:10:00.000Z",
+      "reviewedAt": "2026-12-30T18:45:35Z",
       "findings": [
-        "Dec 13 Bad Left Hook reports Erislandy Lara stopped Tim Tszyu by KO in Round 10; exact watch target completed and deactivated.",
-        "Dec 13 Bad Left Hook reports Dmitry Bivol defeated Callum Smith by unanimous decision, 118-110 and 119-109 twice; exact watch target completed and deactivated.",
-        "Dec 12 Bad Left Hook confirms Anthony Joshua beat Tyson Fury by majority decision; exact watch target completed and deactivated.",
-        "Dec 12 Bad Left Hook confirms Martin Bakole stopped Deontay Wilder in Round 3; exact watch target completed and deactivated.",
-        "Independent Dec 13 reporting confirms Jermell Charlo stopped Brock Jarvis in Round 5; exact watch target completed and deactivated.",
-        "Fresh market review: Haney-Paro direct BetMGM Canada three-way Paro +550 vs same-book fair +612; Stake +660 vs own fair +729. Cacace-Ball BetMGM Canada direct three-way Ball +162 vs fair +186. Both PASS.",
-        "No active watchlist event begins within 30 hours; no internal odds snapshot priority activated."
+        "Berlanga’s power and Coyle’s step up in opposition warrant a later look. The January 29 co-feature also joins the list. Neither has a verified card start here.",
+        "Brook’s inactivity and the weight change make old form a weak basis for assessing the March 6 main event. Recheck nearer the fight.",
+        "The Garcia and Lopez press conference did not establish a current price or change the watch decision.",
+        "The prior board contained six passes and no open selections. Six expired watch dates were archived without inferring results."
       ],
       "sources": [
-        "https://www.badlefthook.com/",
-        "https://www.badlefthook.com/live-boxing-updates/121085/erislandy-lara-vs-tim-tszyu-live-blog-round-by-round-results-boxing-news-2026",
-        "https://www.badlefthook.com/boxing-results/121105/dmitry-bivol-routs-smith-watch-full-fight-video-highlights-boxing-news-2026",
-        "https://www.badlefthook.com/boxing-results/121059/anthony-joshua-beats-tyson-fury-long-awaited-clash-highlights-netflix-boxing-news-2026",
-        "https://www.badlefthook.com/boxing-results/121017/deontay-wilder-knocked-out-by-bakole-fury-vs-joshua-undercard-results-boxing-news-2026",
-        "https://sports.yahoo.com/boxing/articles/jermell-charlo-scores-nasty-ko-win-over-brock-jarvis-044939853.html",
-        "https://www.betmgm.ca/en/sports/boxing-24",
-        "https://stake.com/sports/boxing/international/international-matchups/1797714000000-haney-devin-liam-paro"
+        "https://www.badlefthook.com",
+        "https://www.badlefthook.com/boxing-schedule/121479/how-to-watch-classic-fights-recommendation-boxing-great-fights-streaming-tv-schedule-boxing-news-2027",
+        "https://www.badlefthook.com/boxing-news/121461/teofimo-lopez-talks-upcoming-unification-with-ryan-garcia-boxing-news-2026",
+        "https://www.badlefthook.com/boxing-news/121453/chris-eubank-jr-vs-kell-brook-official-for-march-6th-on-dazn",
+        "https://www.badlefthook.com/boxing-news/121449/edgar-berlanga-set-to-face-connor-coyle-january-29-boxing-news-2026"
       ]
     },
-    "marketUpdates": [
-      {
-        "fight": "Dmitry Bivol vs Callum Smith",
-        "status": "PASS",
-        "internal": "Exact pair found; no FanDuel/DraftKings quotes; snapshot stale (>90 minutes).",
-        "external": "OddsKeepr Canada aggregator Smith +750 / fair +730; not direct confirmation."
-      },
-      {
-        "fight": "Erislandy Lara vs Tim Tszyu",
-        "status": "WATCH",
-        "internal": "Exact pair found; no FanDuel/DraftKings quotes; snapshot stale (>90 minutes).",
-        "external": "BetMGM Canada direct 1X2 Lara 2.00 / draw 15.00 / Tszyu 1.91; Tszyu fair approx +108."
-      },
-      {
-        "fight": "Jermell Charlo vs Brock Jarvis",
-        "status": "WATCH",
-        "internal": "Exact pair found; no FanDuel/DraftKings quotes; snapshot stale (>90 minutes).",
-        "external": "OddsKeepr Canada Jarvis +950 / fair +953; Oddschecker US three-way +1000 / fair +1078; aggregator-only."
-      }
-    ]
+    "marketUpdates": []
   }
 }
