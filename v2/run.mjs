@@ -1,3 +1,4 @@
+import {lineReview} from './line-review.mjs';
 import {intake} from './intake.mjs';
 import {researchReviews} from './intelligence.mjs';
 import {evaluate} from './decisions.mjs';
@@ -13,6 +14,11 @@ export function run({feed,reviews=[],records=[],now=new Date(),policy={}}){
  const report=evaluate(board,applicable,{...policy,now});
  for(const game of report.games){
    const evidence=intelligence.plan.find(p=>p.eventId===game.id);
+   // Optional research is isolated from prices, decisions and publication.
+   try{
+     const groups=lineReview(game,evidence,report.createdAt);
+     if(groups.length)evidence.lineReview=groups;
+   }catch(error){evidence.lineReviewError=error.message;}
    for(const c of game.contracts){
      const context=evidence.projections?.find(row=>row.selectionKey===c.key);
      if(context)c.projection=context;
