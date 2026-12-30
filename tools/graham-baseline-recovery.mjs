@@ -61,8 +61,24 @@ export function recoverBaseline({active, board, ledger, events, power, policy, e
     || Date.parse(summary.coverageEnd) !== Date.parse(review.completedAt))) fail('ACTIVATION_TO_CURRENT_CATCH_UP_REQUIRED');
   if (!Number.isFinite(Date.parse(effectiveAt)) || Date.parse(effectiveAt) < Math.max(Date.parse(review.completedAt),Date.parse(board.updatedAt))) fail('APPLICATION_TIME_INVALID');
   const receipt = power.weekly90_10;
-  if (power.season !== active.season || receipt?.sourceWeek !== active.week - 1 || receipt?.targetWeek !== active.week
-    || !['COMPLETE','PARTIAL_BLOCKED'].includes(receipt.state) || receipt.marketViewed !== false) fail('CURRENT_WEEKLY_RECEIPT_REQUIRED');
+  // An older receipt cannot certify this week. Only an exact, unchanged
+  // rollover carry can support a separate full current-information review.
+  const roll = board.rolloverProvenance;
+  const carried = review.taskKey === 'TUESDAY_BASELINE' && reviewLedgerBlobSha === ledgerBlobSha
+    && Number.isInteger(receipt?.sourceWeek) && receipt.sourceWeek > 0
+    && receipt.targetWeek === receipt.sourceWeek + 1 && receipt.targetWeek < active.week
+    && ['BW-R016','BW-R017','BW-R018'].every(id => list(receipt.formulaIds).includes(id))
+    && roll?.authority === 'GRAHAM_WEEK_ROLLOVER' && roll.fromSeason === active.season
+    && roll.fromWeek === active.week - 1 && roll.carriedTeamCount === 32 && roll.marketViewed === false
+    && board.marketViewed === false && sweep.summary.missedDayCatchUp === true
+    && Date.parse(sweep.summary.coverageStart) === Date.parse(active.manifest.weekActivatedAt)
+    && Date.parse(sweep.summary.coverageEnd) <= Date.parse(review.completedAt)
+    && Date.parse(sweep.summary.coverageEnd) >= Date.parse(active.manifest.weekActivatedAt)
+    && roll.carriedRatingSourceBlobSha === powerBlobSha && new Set(leagueTeamKeys).size === 32;
+  if (power.season !== active.season || !receipt || receipt.marketViewed !== false
+    || !['COMPLETE','PARTIAL_BLOCKED'].includes(receipt.state)
+    || (!carried && (receipt.sourceWeek !== active.week - 1 || receipt.targetWeek !== active.week))) fail('CURRENT_WEEKLY_RECEIPT_REQUIRED');
+  const partial = carried || receipt.state === 'PARTIAL_BLOCKED';
   const ratings = new Map(power.teams.map(team => [team.abbr,team.currentRating]));
   const blocked = new Set(list(receipt.blockedGames).flatMap(game => [game.away,game.home]));
   const productionChain=verifyBaselineProductionChain({active,board,reviewSweep:sweep,followups,personnelLedger,productionStaging});
@@ -82,7 +98,17 @@ export function recoverBaseline({active, board, ledger, events, power, policy, e
     const away = ratings.get(game.away), home = ratings.get(game.home);
     if (![away,home].every(Number.isFinite) || game.ratingCarryForward?.awayRating !== away
       || game.ratingCarryForward?.homeRating !== home || Math.abs(Number(Number(game.neutralBaseHome).toFixed(3)) - Number((away-home).toFixed(3))) > 1e-9) fail('CURRENT_CARRIED_RATING_MISMATCH:' + game.gameKey);
-    game.weeklyRatingInput = {state:receipt.state,sourceWeek:receipt.sourceWeek,targetWeek:receipt.targetWeek,
+    if (carried) {
+      const input = game.weeklyRatingInput;
+      const state = `PENDING_SOURCE_WEEK_${active.week - 1}_LEARNING`;
+      if (input?.state !== state || input.sourceWeek !== active.week - 1 || input.targetWeek !== active.week
+        || input.sourceBlobSha !== powerBlobSha || game.ratingCarryForward.sourceBlobSha !== powerBlobSha
+        || input.applicationStatus !== 'CARRIED_BASE_VERIFIED_' + state || input.appliedToFair !== true
+        || input.awayUpdateState !== 'CARRIED_CURRENT_LEDGER' || input.homeUpdateState !== 'CARRIED_CURRENT_LEDGER'
+        || input.marketViewed !== false || game.ratingCarryForward.marketViewed !== false
+        || input.awayCurrentRating !== away || input.homeCurrentRating !== home
+        || !Number.isFinite(game.neutralBaseHome) || Math.abs(game.neutralBaseHome - (away - home)) > 1e-8) fail('CARRIED_INPUT_NOT_VERIFIED:' + game.gameKey);
+    } else game.weeklyRatingInput = {state:receipt.state,sourceWeek:receipt.sourceWeek,targetWeek:receipt.targetWeek,
       awayCurrentRating:away,homeCurrentRating:home,awayUpdateState:blocked.has(game.away)?'PRESERVED_BLOCKED':'UPDATED',
       homeUpdateState:blocked.has(game.home)?'PRESERVED_BLOCKED':'UPDATED',blockedTeams:[game.away,game.home].filter(team=>blocked.has(team)),
       sourceBlobSha:powerBlobSha,appliedToFair:true,applicationStatus:'CARRIED_BASE_VERIFIED',marketViewed:false};
@@ -90,16 +116,16 @@ export function recoverBaseline({active, board, ledger, events, power, policy, e
     // input. In particular, H4's explicit null fair must retain its guard.
     if (String(game.numberStatus).startsWith('FAIL_CLOSED')) continue;
     const unresolved = list(game.personnelUnresolvedCases).length || list(game.personnelBlockedGroups).length || String(game.qbPerformanceStatus).startsWith('FAIL_CLOSED');
-    game.numberStatus = receipt.state === 'PARTIAL_BLOCKED' ? 'READY_PARTIAL_BLOCKED_WEEKLY_RATING_INPUT'
+    game.numberStatus = partial ? 'READY_PARTIAL_BLOCKED_WEEKLY_RATING_INPUT'
       : unresolved ? 'READY_WITH_UNRESOLVED_PERSONNEL_OR_QB_INPUTS' : list(game.personnelEstimateCases).length ? 'READY_WITH_PERSONNEL_MODEL_ESTIMATES' : 'READY';
     game.informationStatus = 'VERIFIED_CURRENT_BASELINE_RECOVERED';
-    if(!productionChain.changedGameKeys.has(game.gameKey))game.grahamAsOf = review.completedAt;
+    if(!carried && !productionChain.changedGameKeys.has(game.gameKey))game.grahamAsOf = review.completedAt;
     game.sourceRefs = [...new Set([...list(game.sourceRefs),active.paths.researchLedger])];
   }
   // This verifies existing arithmetic; the recovery itself changes no fair.
   synchronizeGrahamFairBoard(result,{write:false,policy});
-  result.baselineStatus = 'CURRENT_BASELINE_COMPLETE' + (receipt.state === 'PARTIAL_BLOCKED' ? '_WITH_PARTIAL_BLOCKED_WEEKLY_90_10' : '');
-  result.state = receipt.state === 'PARTIAL_BLOCKED' ? 'INFORMATION_REVIEW_CURRENT_FAIR_PARTIAL_BLOCKED'
+  result.baselineStatus = 'CURRENT_BASELINE_COMPLETE' + (partial ? '_WITH_PARTIAL_BLOCKED_WEEKLY_90_10' : '');
+  result.state = partial ? 'INFORMATION_REVIEW_CURRENT_FAIR_PARTIAL_BLOCKED'
     : result.games.some(game => String(game.numberStatus).startsWith('FAIL_CLOSED') || game.numberStatus === 'READY_WITH_UNRESOLVED_PERSONNEL_OR_QB_INPUTS') ? 'INFORMATION_REVIEW_CURRENT_FAIR_WITH_UNRESOLVED_OVERLAYS' : 'INFORMATION_REVIEW_CURRENT_FAIR';
   result.updatedAt = effectiveAt;
   result.lastResearchAt = review.completedAt;
@@ -108,6 +134,7 @@ export function recoverBaseline({active, board, ledger, events, power, policy, e
     teamsReviewed:findingKeys.length+byeKeys.length,activeTeamsReviewed:teamKeys.length,byeTeamsReviewed:byeKeys.length,gamesReviewed:gameKeys.length,
     originalReviewedFairs:sweep.matchupChanges.map(change=>({gameKey:change.gameKey,exactFairHome:change.currentExactFairHome,displayedFairHome:change.currentDisplayedFairHome})),
     verifiedProductionFollowups:productionChain.proofs,
+    ...(carried ? {weeklyLearningPending:true,lastPublishedSourceWeek:receipt.sourceWeek} : {}),
     originalBaselineStatus:board.baselineStatus,originalTuesdayRunPreserved:true,numericMoves:0,frozenStartedGames,marketViewed:false,
     limitation:'Current baseline recovered from a verified full review. Missing historical weekly inputs and unresolved overlays retain their separate limitations.'};
   return {board:result,changed:true};

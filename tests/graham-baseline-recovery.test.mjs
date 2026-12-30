@@ -111,3 +111,33 @@ esac
  }finally{fs.rmSync(directory,{recursive:true,force:true});}
 }
 console.log('Baseline recovery: exact coverage, receipt chronology, bytes, ratings, arithmetic and unresolved flags verified; no numeric changes.');
+
+// A verified review can publish current information on the exact rollover
+// ratings without crediting an older weekly transaction to the active week.
+{
+  const ref='6baa03e01395029ed469130996362c80192f3cd1';
+  const loadAt=file=>JSON.parse(execFileSync('git',['show',ref+':'+file],{maxBuffer:16*1024*1024}));
+  const root='data/walters/nfl/', ledgerPath=root+'2026/week-17-research-ledger.json';
+  const run=loadAt('data/walters/nfl/2026/week-17-research-runtime/graham-tuesday-baseline-2026-w17-20261230T161138-0700.json');
+  const input={active:{season:2026,week:17,manifest:loadAt(root+'active-week.json'),paths:{researchLedger:ledgerPath}},
+    board:loadAt(root+'2026/week-17-current-numbers.json'),ledger:loadAt(ledgerPath),events:[run],
+    power:loadAt('data/walters/nfl-power-ratings-ledger.json'),policy:fixture.policy,
+    ledgerBlobSha:run.completionReceipt.ledgerBlobSha,powerBlobSha:'6ac461351a20856551d7ca92d10c7f6bfb2fdfa1',effectiveAt:run.completedAt};
+  const out=recoverBaseline(input).board;
+  assert.equal(out.baselineRecovery.weeklyLearningPending,true);
+  assert.equal(out.baselineRecovery.numericMoves,0);
+  assert.equal(out.baselineStatus,'CURRENT_BASELINE_COMPLETE_WITH_PARTIAL_BLOCKED_WEEKLY_90_10');
+  for(const [i,g] of out.games.entries()){
+    for(const k of ['weeklyRatingInput','ratingCarryForward','grahamAsOf','grahamExactFairHome','grahamFairHome',
+      'qbPerformanceFailClosedTeams','personnelUnresolvedCases'])assert.deepEqual(g[k],input.board.games[i][k]);
+  }
+  for(const mutate of [
+    x=>{x.power.weekly90_10.targetWeek++;},
+    x=>{x.board.games[0].weeklyRatingInput.marketViewed=true;},
+    x=>{x.board.games[0].weeklyRatingInput.sourceBlobSha='a'.repeat(40);},
+    x=>{x.board.games[1].weeklyRatingInput.state='COMPLETE';},
+    x=>{x.ledger.sweeps.at(-1).summary.missedDayCatchUp=false;},
+    x=>{x.board.games[0].grahamExactFairHome++;},
+    x=>{x.events[0].state='RUN_STARTED';}
+  ]){const invalid=structuredClone(input);mutate(invalid);assert.throws(()=>recoverBaseline(invalid),/GRAHAM_BASELINE_RECOVERY/);}
+}
