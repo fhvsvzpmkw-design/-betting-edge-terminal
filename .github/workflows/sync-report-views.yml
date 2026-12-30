@@ -7,6 +7,8 @@ on:
     paths:
       - .github/workflows/sync-report-views.yml
       - tools/sync-report-views.sh
+      - tools/verify-live-delivery.mjs
+      - tests/live-delivery.test.mjs
 permissions:
   contents: write
 concurrency:
@@ -15,7 +17,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
         with:
@@ -23,6 +25,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /tools/
+            /tests/live-delivery.test.mjs
             /assets/*.js
             /assets/*.mjs
             /assets/*.json
@@ -37,4 +40,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - run: node --test tests/live-delivery.test.mjs
       - run: bash tools/sync-report-views.sh
+      - name: Verify public report, grades, prices, stakes and Pizza Plays
+        run: node tools/verify-live-delivery.mjs
