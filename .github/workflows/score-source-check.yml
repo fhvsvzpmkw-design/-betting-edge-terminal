@@ -1,0 +1,31 @@
+name: Verify public score export coverage
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/score-source-check.yml
+      - tools/score-source-check.mjs
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /assets/*.js
+            /assets/*.mjs
+            /research/
+            /core/
+            /v2/
+            /data/game-intelligence/current.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node tools/score-source-check.mjs
