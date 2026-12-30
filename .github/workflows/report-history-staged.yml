@@ -79,28 +79,72 @@ jobs:
           set -euo pipefail
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          # The initial checkout already passed full history, candidate,
+          # bundle and meter validation. Commit those exact bytes immediately.
+          # A fresh head with only known independent generated outputs can
+          # carry this verified bundle forward; every other change requires
+          # the entire validation sequence again. No forced pushes.
+          files=("$REPORT_PATH" "$SIDECAR_PATH" run-history.json)
           published=0
-          for attempt in 1 2 3; do
-            git fetch origin main
-            git reset --hard origin/main
-            git clean -f -- "$REPORT_PATH" "$SIDECAR_PATH"
-            node tools/report-pipeline.mjs history
-            node tools/report-pipeline.mjs validate --report /tmp/report.json --sidecar /tmp/sidecar.json
-            node tools/report-publication.mjs publish --report /tmp/report.json --sidecar /tmp/sidecar.json
-            node tools/vigscope-meter-telemetry-gate.mjs validate --report "$REPORT_PATH" --sidecar "$SIDECAR_PATH"
-            git add -- "$REPORT_PATH" "$SIDECAR_PATH" run-history.json
+          full_checks=1
+          base="$(git rev-parse HEAD)"
+          save_candidate() {
+            git add -- "${files[@]}" || exit 1
             if git diff --cached --quiet; then
               echo "Bundle already exists unchanged."
-              published=1
-              break
+              return 1
             fi
-            git commit -m "history: publish ${REPORT_TS} staged report bundle"
-            if git push origin HEAD:main; then
-              published=1
-              break
-            fi
-            echo "Push raced another repository update; retrying from current main."
-          done
+            local expected actual
+            expected="$(printf '%s\n' "${files[@]}" | sort)" || exit 1
+            actual="$(git diff --cached --name-only | sort)" || exit 1
+            test "$actual" = "$expected" || exit 1
+            git commit -m "history: publish ${REPORT_TS} staged report bundle" || exit 1
+            candidate="$(git rev-parse HEAD)" || exit 1
+          }
+          if ! save_candidate; then
+            # The candidate was already checked by every initial gate.
+            published=1
+          else
+            for attempt in 1 2 3 4 5 6; do
+              git fetch origin main
+              head="$(git rev-parse origin/main)"
+              if [ "$head" != "$base" ]; then
+                git merge-base --is-ancestor "$base" "$head" || exit 1
+                if node tools/report-publication-race.mjs "$base" "$head"; then
+                  git reset --hard "$head"
+                  git restore --source="$candidate" --staged --worktree -- "${files[@]}"
+                  # Recheck exact restored bytes/current cheap gates before a
+                  # normal fast-forward. The full history scan was done on the
+                  # identical history and gate inputs of the validated base.
+                  for file in "${files[@]}"; do
+                    test "$(git rev-parse ":$file")" = "$(git rev-parse "$candidate:$file")"
+                  done
+                  node tools/report-pipeline.mjs readback --report "$REPORT_PATH" --sidecar "$SIDECAR_PATH"
+                  git commit -m "history: publish ${REPORT_TS} staged report bundle"
+                else
+                  if [ "$full_checks" -ge 3 ]; then break; fi
+                  full_checks=$((full_checks+1))
+                  base="$head"
+                  git reset --hard "$base"
+                  git clean -f -- "$REPORT_PATH" "$SIDECAR_PATH"
+                  node tools/report-pipeline.mjs history
+                  node tools/report-pipeline.mjs normalize --report /tmp/report.json --sidecar /tmp/sidecar.json
+                  node tools/report-pipeline.mjs validate --report /tmp/report.json --sidecar /tmp/sidecar.json
+                  node tools/report-publication.mjs publish --report /tmp/report.json --sidecar /tmp/sidecar.json
+                  node tools/vigscope-meter-telemetry-gate.mjs validate --report "$REPORT_PATH" --sidecar "$SIDECAR_PATH"
+                  if ! save_candidate; then published=1; break; fi
+                fi
+              else
+                # A rejected push may leave a carried commit checked out.
+                git reset --hard "$candidate"
+              fi
+              if git push origin HEAD:main; then
+                published=1
+                break
+              fi
+              echo "Push raced another repository update; checking the exact validated base again."
+            done
+          fi
           test "$published" -eq 1
       - name: Remote read-back gate
         env:
