@@ -1,12 +1,12 @@
 # Adaptive recovery progress
-## December 30, 2026 · 11:41 Vancouver · Partial
+## December 30, 2026 · 11:49 Vancouver · Partial
 
 Resume here. Preserve issued history, the five active schedules and the daily odds budget. Check current main before retrying work. A successful backup publication does not establish that ChatGPT ran or delivered a notification.
 
 ### Open work in priority order
 
-1. **Scheduled delivery.** Only Main was replaced, with the original instructions and 09:30 and 15:15 Vancouver slots in a new chat. Its predecessor remains paused. At 15:15 on December 30 check the actual scheduled run, matching receipt, published report and notification separately. Check 09:30 on December 31 as well. Record start, finish, outcome and exact public link. Mark phone delivery unknown unless confirmed. If a report exists, verify it without another pull. An inline manual run does not test background delivery.
-2. **Other tasks.** Morning, Late, Results & Specialty and Graham still have recorded failures. No confirmed platform cause. Keep the four existing tasks enabled and unchanged. Check each next background result against its own output. For Results verify grading, specialty freshness and settlements separately. Preserve failed run details privately for support.
+1. **Scheduled delivery.** All five tasks were replaced in fresh chats. Exactly five are active with their original instructions and schedules. Keep predecessors paused. Main retains the 09:30 and 15:15 Vancouver slots. At 15:15 on December 30 check the actual scheduled run, matching receipt, published report and notification separately. Check 09:30 on December 31 as well. Record start, finish, outcome and exact public link. Mark phone delivery unknown unless confirmed. If a report exists, verify it without another pull. An inline manual run does not test background delivery.
+2. **Other tasks.** Prior tasks had recorded failures. The platform cause remains unknown. Verify the replacements at 16:00 Graham and 18:15 Late on December 30, then 06:00 Morning and 07:15 Results on December 31. Do not duplicate them. Check each next background result against its own output. For Results verify grading, specialty freshness and settlements separately. Preserve failed run details privately for support.
 3. **Spreads and totals.** All three morning reports evaluated 22 of 66 selections each. The public export check (52814301456) returned zero rows for both leagues. The same 44 selections were unfinished per report. DRatings fallback approval is pending. Require permitted access, exact event and time, source provenance, freshness and settlement validation. Never turn missing evidence into PASS or use a projected score as a cover probability. Keep Pinnacle as the only odds source.
 4. **Recovery.** GitHub standby 52805864714 was running at last check. Verify the afternoon receipt and publication before closing. The optional Worker recovery credential is unconfigured per 52804321741. Verify the dedicated binding and a guarded dispatch separately. Never reuse private ledger credentials or commit secrets.
 5. **Graham.** Week 17 is provisional. A verified full research review and baseline are missing. Two matchup adjustments remain withheld. Resolve personnel evidence, run baseline and quarterback validators, then verify current terminal readback. Reconcile the seven open Week 7 historical updates separately. Preserve missed weeks and market isolation.
@@ -15,6 +15,10 @@ Resume here. Preserve issued history, the five active schedules and the daily od
 
 - Deployment 52804321741 verified the December 30 06:00, 08:00 and 09:30 public reports, current Pizza Plays and 11 matching research entries. Publication sync 553c69a and public checks d0a3d28 passed. Complete history check 52804230786 passed on GitHub.
 - Guarded saves 11058ea passed four concurrent-write cases and all four GitHub workflows. Latest local suite passed 78 tests. NHL diagnostic 0c424e0 passed live check 52814933708 for six NBA injury groups and both rosters in five NHL games. That check did not confirm starters or issue selections. The expired snapshot was correctly skipped.
+
+- December 30 follow-up. Deployment 52816313915 verified the current Meat Desk edition, twelve watched bouts, no current cards, the latest Pizza Plays and all three morning reports. Commit 3756ce6 corrected the old desk pricing policy and prevents expired daily editions from displaying as live. The history through December 29 has zero unresolved cards.
+- Commit 2aff0a8 added automatic live comparison of exact report and Pizza bytes, public card identity, prices, stakes and unfinished counts. Job 52816515228 passed against the 09:30 report.
+- Commit 0a9772b addresses a missed publisher dispatch. Only an unissued matching receipt with a validated frozen bundle can resume after the grace period. Never repeat the odds request. 26 focused local tests passed. Verify GitHub job 52816800609 and the next live publication before declaring end-to-end acceptance.
 
 ## Earlier checkpoints
 
