@@ -31,7 +31,7 @@ export function projectV2({root,feed,at,reportTime,eventId=null}){
    const report=run({feed,records,now});
    const games=report.games.filter(g=>eventId===null||String(g.id)===String(eventId)).map(g=>{
      const p=report.intelligence.find(p=>p.eventId===g.id);
-     return {eventId:g.id,missing:p.missing,unconfirmed:p.facts.filter(f=>
+     return {eventId:g.id,lineReview:p.lineReview??[],missing:p.missing,unconfirmed:p.facts.filter(f=>
        ['personnel','homeGoalie','awayGoalie'].includes(f.kind)&&!f.confirmed).map(f=>f.kind),
        ...(eventId!==null?{facts:p.facts,contracts:g.contracts,unavailable:g.unavailable}:
           {pending:g.contracts.filter(c=>c.status==='PENDING_REVIEW').length})};

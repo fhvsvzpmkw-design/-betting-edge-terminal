@@ -30,6 +30,12 @@ export function brief(report){
      for(const [label,{lines,sources}] of comparisons)
        add(label+' · '+lines.join(' / ')+' (Pinnacle lines). No cover probability.',
          [...new Map(sources.map(s=>[s.url+'|'+s.checkedAt,s])).values(),{url:null,checkedAt:report.feedGeneratedAt}]);
+     if(plan.lineReview?.length){
+       const sources=plan.lineReview[0].rows[0].sources;
+       add('Pooled home and road results at today’s lines (W–L–push). These are sample counts, not team records.',sources);
+       for(const group of plan.lineReview)add(group.text,[...group.rows[0].sources,
+         {url:null,checkedAt:group.rows[0].observedAt}]);
+     }
      const form=plan.facts.find(f=>f.kind==='form');
      if(form){
        try{
