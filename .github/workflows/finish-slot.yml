@@ -18,6 +18,7 @@ on:
       - tools/check-nhl-source.mjs
       - tools/finish-slot.mjs
       - tests/finish-slot.test.mjs
+      - tests/slot-replay.test.mjs
 permissions:
   contents: read
 jobs:
@@ -33,6 +34,9 @@ jobs:
             /tools/
             /v2/
             /tests/finish-slot.test.mjs
+            /tests/slot-replay.test.mjs
+            /data/live-odds.json
+            /data/history/staging/report-bundle.json
             /data/main-schedule.json
             /data/game-intelligence/current.json
             /assets/
@@ -41,7 +45,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - run: node --test tests/finish-slot.test.mjs
+      - run: node --test tests/finish-slot.test.mjs tests/slot-replay.test.mjs
       - name: Check upcoming NBA matchup groups without issuing
         run: |
           if ! command -v pdftotext >/dev/null; then
@@ -118,6 +122,20 @@ jobs:
       - name: Bind to one unissued slot
         id: plan
         run: node tools/slot-handoff.mjs
+      - name: Recover a missed dispatch for the exact frozen report
+        if: steps.plan.outputs.expected_bundle != ''
+        env:
+          EXPECTED: ${{ steps.plan.outputs.expected_bundle }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ ]]
+          active=$(gh run list --workflow report-history-staged.yml --branch main --limit 20 --json status --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$active" != 0 ]; then echo "Publisher already active"; exit 0; fi
+          git fetch --depth=1 origin main
+          git diff --quiet HEAD FETCH_HEAD -- run-history.json data/odds-pull-receipts data/live-odds.json data/history/staging/report-bundle.json
+          test "$(git rev-parse FETCH_HEAD:data/history/staging/report-bundle.json)" = "$EXPECTED"
+          gh workflow run report-history-staged.yml --ref main -f expected_bundle="$EXPECTED"
       - name: Allow the scheduled producer first review
         if: steps.plan.outputs.run != ''
         env:

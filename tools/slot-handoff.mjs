@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import path from 'node:path';
 import {slotForFeed} from './odds-slot-state.mjs';
-import {blobSha} from './extract-staged-report.mjs';
+import {blobSha,validateStagedBundle} from './extract-staged-report.mjs';
 import {parseReportDocument} from './report-document-transport.mjs';
 const read=file=>JSON.parse(fs.readFileSync(file));
 export function select(bytes,history,receipts,now,owner,scheduled){
@@ -22,6 +22,20 @@ export function select(bytes,history,receipts,now,owner,scheduled){
  const prefix=date.replaceAll('-','')+'-'+lane.slotName+'-'+lane.plannedReportTime.replace(':','')+'-';
  return {date,prefix,run:row.workflowRunId,wait:Math.max(0,Math.ceil((start+6*60000-now)/1000))};
 }
+// Only call after select has matched a fresh unissued receipt. A matching
+// frozen snapshot must never return to the producer, even during the grace period.
+export function stagedAction(selected,bytes,staged,now=Date.now()){
+ const bundle=parseReportDocument(staged,'STAGED_REPORT');
+ const r=bundle.report;
+ if(r?.oddsSnapshot?.feedBlobSha!==blobSha(bytes))return selected;
+ validateStagedBundle(bundle);
+ const f=JSON.parse(bytes),meta=f.scheduleMeta;
+ if(r.feedGeneratedAt!==f.generatedAt||r.slot!==meta.slot||r.oddsSnapshot.canonicalSlot!==meta.canonicalSlot||
+    !r.ts.startsWith(meta.operatingDate+'T')||Date.parse(r.ts)<Date.parse(f.generatedAt))
+   throw Error('Staged receipt and candidate do not agree');
+ if(!(now-Date.parse(r.ts)>=6*60000))return;
+ return {expected_bundle:blobSha(staged)};
+}
 export function plan(){
  const bytes=fs.readFileSync('data/live-odds.json');
  const date=JSON.parse(bytes).scheduleMeta?.operatingDate;
@@ -32,8 +46,7 @@ export function plan(){
  if(!selected)return;
  const file='data/history/staging/report-bundle.json';
  if(fs.existsSync(file)){
-  const bundle=parseReportDocument(fs.readFileSync(file),'STAGED_REPORT');
-  if(bundle.report?.oddsSnapshot?.feedBlobSha===blobSha(bytes))return;
+  return stagedAction(selected,bytes,fs.readFileSync(file));
  }
  return selected;
 }
