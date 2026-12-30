@@ -30,12 +30,12 @@ jobs:
       contents: write
     steps:
       - name: Check out main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: main
           fetch-depth: 0
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
       - name: Resolve exact publication candidate
@@ -182,3 +182,8 @@ jobs:
             echo "- Link: https://fhvsvzpmkw-design.github.io/-betting-edge-terminal/r.html?id=$SHORT_ID"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  current-views:
+    needs: publish
+    permissions:
+      contents: write
+    uses: ./.github/workflows/sync-report-views.yml

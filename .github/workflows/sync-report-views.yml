@@ -1,0 +1,40 @@
+name: Synchronize issued report views
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sync-report-views.yml
+      - tools/sync-report-views.sh
+permissions:
+  contents: write
+concurrency:
+  group: current-report-views
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /assets/*.js
+            /assets/*.mjs
+            /assets/*.json
+            /core/
+            /research/
+            /v2/
+            /package.json
+            /data/*.json
+            /data/game-intelligence/*.json
+            /data/history/pizza-plays/
+            /run-history.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: bash tools/sync-report-views.sh
