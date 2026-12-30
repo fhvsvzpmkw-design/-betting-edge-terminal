@@ -1,4 +1,22 @@
 # Adaptive recovery progress
+## December 30, 2026 · 11:41 Vancouver · Partial
+
+Resume here. Preserve issued history, the five active schedules and the daily odds budget. Check current main before retrying work. A successful backup publication does not establish that ChatGPT ran or delivered a notification.
+
+### Open work in priority order
+
+1. **Scheduled delivery.** Only Main was replaced, with the original instructions and 09:30 and 15:15 Vancouver slots in a new chat. Its predecessor remains paused. At 15:15 on December 30 check the actual scheduled run, matching receipt, published report and notification separately. Check 09:30 on December 31 as well. Record start, finish, outcome and exact public link. Mark phone delivery unknown unless confirmed. If a report exists, verify it without another pull. An inline manual run does not test background delivery.
+2. **Other tasks.** Morning, Late, Results & Specialty and Graham still have recorded failures. No confirmed platform cause. Keep the four existing tasks enabled and unchanged. Check each next background result against its own output. For Results verify grading, specialty freshness and settlements separately. Preserve failed run details privately for support.
+3. **Spreads and totals.** All three morning reports evaluated 22 of 66 selections each. The public export check (52814301456) returned zero rows for both leagues. The same 44 selections were unfinished per report. DRatings fallback approval is pending. Require permitted access, exact event and time, source provenance, freshness and settlement validation. Never turn missing evidence into PASS or use a projected score as a cover probability. Keep Pinnacle as the only odds source.
+4. **Recovery.** GitHub standby 52805864714 was running at last check. Verify the afternoon receipt and publication before closing. The optional Worker recovery credential is unconfigured per 52804321741. Verify the dedicated binding and a guarded dispatch separately. Never reuse private ledger credentials or commit secrets.
+5. **Graham.** Week 17 is provisional. A verified full research review and baseline are missing. Two matchup adjustments remain withheld. Resolve personnel evidence, run baseline and quarterback validators, then verify current terminal readback. Reconcile the seven open Week 7 historical updates separately. Preserve missed weeks and market isolation.
+
+### Verified work
+
+- Deployment 52804321741 verified the December 30 06:00, 08:00 and 09:30 public reports, current Pizza Plays and 11 matching research entries. Publication sync 553c69a and public checks d0a3d28 passed. Complete history check 52804230786 passed on GitHub.
+- Guarded saves 11058ea passed four concurrent-write cases and all four GitHub workflows. Latest local suite passed 78 tests. NHL diagnostic 0c424e0 passed live check 52814933708 for six NBA injury groups and both rosters in five NHL games. That check did not confirm starters or issue selections. The expired snapshot was correctly skipped.
+
+## Earlier checkpoints
 
 Updated 2026-12-14 UTC. Partial. See [baseline evidence](ADAPTIVE_RECOVERY_2026-12-13.md) and [acceptance criteria](ADAPTIVE_RECOVERY_PLAN.md). Preserve every issued record and all five schedules. Production takes priority. Check current main and existing job results before restarting anything.
 
