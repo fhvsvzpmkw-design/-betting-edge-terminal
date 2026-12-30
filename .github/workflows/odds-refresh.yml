@@ -67,7 +67,7 @@ jobs:
           esac
 
       - name: Checkout main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: main
           fetch-depth: 1
@@ -87,7 +87,7 @@ jobs:
             /data/oddspapi-*.json
 
       - name: Set up the current timezone-aware Node runtime
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '24'
           check-latest: true
@@ -231,7 +231,7 @@ jobs:
 
       - name: Preserve V2 research even if a downstream workflow starts late
         if: always() && steps.provenance.outcome == 'success' && steps.schedule.outputs.request_trigger_source == 'report-task-recovery'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         continue-on-error: true
         with:
           name: v2-receipt-${{ github.run_id }}-${{ github.run_attempt }}

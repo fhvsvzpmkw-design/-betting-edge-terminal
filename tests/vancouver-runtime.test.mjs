@@ -42,7 +42,8 @@ assert.throws(()=>resolveOddsRunRequest(recovered,{now:new Date(late.getTime()+6
   'request expiry is unchanged');
 
 const workflow=fs.readFileSync('.github/workflows/odds-refresh.yml','utf8');
-assert(workflow.indexOf('uses: actions/setup-node@v4')<workflow.indexOf('node tools/odds-run-request.mjs resolve'));
+const runtimeSetup=workflow.indexOf('uses: actions/setup-node@v6');
+assert(runtimeSetup>=0 && runtimeSetup<workflow.indexOf('node tools/odds-run-request.mjs resolve'));
 const validate=workflow.indexOf('node tools/main-schedule.mjs validate');
 const collect=workflow.indexOf('node tools/oddspapi-observer.mjs');
 const build=workflow.indexOf('node tools/pinnacle-primary.mjs');

@@ -24,7 +24,7 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -37,7 +37,7 @@ jobs:
             /assets/
             /core/
             /research/
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - run: node --test tests/finish-slot.test.mjs
@@ -87,7 +87,7 @@ jobs:
       COLLECTOR: ${{ github.event.workflow_run.name == 'Refresh Betting Edge odds' && github.event.workflow_run.id || '' }}
       SLOT_START: ${{ inputs.slot_start || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: main
           fetch-depth: 1
@@ -105,7 +105,7 @@ jobs:
             /data/odds-pull-receipts/
             /data/live-odds.json
             /data/history/staging/report-bundle.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - name: Bind to one unissued slot

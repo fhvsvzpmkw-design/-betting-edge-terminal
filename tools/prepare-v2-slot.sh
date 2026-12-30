@@ -28,7 +28,7 @@ if [[ -n "$draft" ]]; then
 fi
 if ! git diff --cached --quiet; then
   git commit -m "Save receipt-bound draft and pregame inputs for $GITHUB_RUN_ID"
-  git push origin HEAD:main
+  bash tools/push-v2-slot.sh
   git fetch --depth=1 origin main
   if [[ -n "$draft" ]]; then
     test "$(git rev-parse HEAD:"$draft")" = "$(git rev-parse FETCH_HEAD:"$draft")"
@@ -40,6 +40,6 @@ if [[ -s "$review/summary.json" ]]; then
   git add -- data/v2/research.json
   if ! git diff --cached --quiet; then
     git commit -m "Save Pinnacle V2 pregame brief for $GITHUB_RUN_ID"
-    git push origin HEAD:main
+    bash tools/push-v2-slot.sh
   fi
 fi
