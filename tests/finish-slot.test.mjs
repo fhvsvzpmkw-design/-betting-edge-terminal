@@ -229,3 +229,67 @@ test('source probe uses fixture identity without promoting an expired forecast',
  await assert.rejects(checkNhlSource(game,get,now),/club changed/);
  await assert.rejects(checkNhlSource(game,get,Date.parse(game.startTime)),/Upcoming/);
 });
+
+import {reviewLineCandidates} from '../tools/slot-opinions.mjs';
+import {recordsForGame} from '../tools/review-slate.mjs';
+import {chooseRecoveryCompile} from '../tools/finish-slot.mjs';
+
+test('fallback reviews only original exact line captures and respects whole-line refunds',()=>{
+ const at='2026-12-31T01:21:27Z',feedAt='2026-12-31T01:20:17Z',obs='2026-12-31T01:20:29Z';
+ for(const scenario of [{sport:'NBA',market:'spread',side:'away',line:-3.5,basis:'UNCONDITIONAL',push:0},
+  {sport:'NHL',market:'totals',side:'over',line:6,basis:'CONDITIONAL_ON_NO_PUSH',push:null}]){
+  const {sport,market,side,line,basis,push}=scenario,g={eventId:'g',away:'Away',home:'Home',start:'2026-12-31T03:00:00Z'};
+  const total=market==='totals',other=total?'under':'home',url='https://www.dimers.com/'+sport.toLowerCase()+'/news/test';
+  const quotes=[side,other].map(s=>({eventId:g.eventId,book:'Pinnacle',marketKey:market,side:s,line,priceDecimal:2,quoteObservedAt:feedAt,
+   selectionKey:['g',market,s,'',line].join('|')}));
+  const r={eventId:g.eventId,sport,home:g.home,away:g.away,startTime:g.start,kind:'OUTCOME_PROBABILITY',marketDetail:'full_game_primary_'+(total?'total':'spread'),
+   side,line:total?line:-line,period:'FULL_GAME',sourceId:'dimers',modelFamily:'CIPHER',marketDependence:'MARKET_INFLUENCE_DISCLOSED',
+   url,recordId:'test',sourceField:'test',evidenceRef:'fixture',excerpt:'fixture',limitation:'test only',state:'PRE_GAME',
+   probability:.56,observedAt:obs,probabilityBasis:basis,pushProbability:push,settlement:{includesOvertime:true,pushRule:total?'REFUND':'NO_PUSH'}};
+  r.capture={sourceUrl:url,observedAt:obs,pageState:'PRE_GAME',publishedProbability:.56,evidenceRef:r.evidenceRef,probabilityField:r.sourceField,eventLabel:'Away @ Home'};
+  g.lineCandidates=[{key:quotes[0].selectionKey,recordId:r.recordId}];
+  const run=(rows,raw,decisions={})=>({ids:reviewLineCandidates(g,rows,quotes,{risk:'Lineup can change'},sport,raw,decisions,at,feedAt),decisions});
+  const valid=run([r],[structuredClone(r)]);
+  assert.deepEqual(valid.ids,['test']);
+  assert.equal(valid.decisions[quotes[0].selectionKey].status,'LEAN');
+  assert.equal(valid.decisions[quotes[0].selectionKey].lineForecastId,'test');
+  assert.match(valid.decisions[quotes[0].selectionKey].reason,/6\.00 percentage points/);
+  if(total)assert.match(valid.decisions[quotes[0].selectionKey].reason,/push refunded/);
+  assert.equal(valid.decisions[quotes[1].selectionKey],undefined);
+  assert.deepEqual(run([],[]).ids,[]);
+  assert.deepEqual(run([r],[]).ids,[],'no original evidence');
+  assert.deepEqual(run([r],[{...r,probability:.6}]).ids,[],'contradictory immutable record');
+  assert.deepEqual(run([{...r,line:r.line+1}],[r]).ids,[],'wrong line');
+  assert.deepEqual(run([{...r,observedAt:'2026-12-31T01:19:00Z'}],[r]).ids,[],'stale');
+  assert.deepEqual(run([r],[r],{[quotes[0].selectionKey]:{status:'PASS'}}).ids,[],'native score contradiction');
+  const reverse={...r,recordId:'opposite',side:other,line:total?line:-r.line};
+  g.lineCandidates.push({key:quotes[1].selectionKey,recordId:reverse.recordId});
+  assert.deepEqual(run([r,reverse],[r,reverse]).ids,[],'do not select competing supported directions');
+  const onlyImport={gameIntelligenceInputs:{records:[]},forecastEvidence:{records:[r]}};
+  assert.deepEqual(recordsForGame(onlyImport,'g'),[r]);assert.deepEqual(onlyImport.gameIntelligenceInputs.records,[]);
+ }
+});
+
+test('optional line expansion cannot suppress an already supported partial',()=>{
+ const ml={feed:{selectionKey:'ml'},status:'LEAN',stake:'$0',price:'-110',playTo:'NO BET'},line={...ml,feed:{selectionKey:'spread'}};
+ const notes={games:{g:{decisions:{ml:{status:'LEAN'},spread:{status:'LEAN',lineForecastId:'source'}},reviewedLineIds:['source']}}};
+ const compileReview=(_s,_f,n)=>{const extra=n.games.g.decisions.spread;return {accepted:extra?['ml','spread']:['ml'],report:{recs:extra?[ml,line]:[ml]}};};
+ const fail=chooseRecoveryCompile({}, {},notes,{compileReview,preflight:()=>{throw Error('line-specific gate');}});
+ assert.deepEqual(fail.result.accepted,['ml']);assert.match(fail.held,/line-specific gate/);
+ assert.equal(fail.notes.games.g.decisions.spread,undefined);
+ assert.equal(notes.games.g.decisions.spread.lineForecastId,'source','do not mutate original');
+ const ok=chooseRecoveryCompile({}, {},notes,{compileReview,preflight:r=>r.report});
+ assert.deepEqual(ok.result.accepted,['ml','spread']);
+ const drift=chooseRecoveryCompile({}, {},notes,{compileReview:(_s,_f,n)=>n.games.g.decisions.spread?{accepted:['spread','ml'],report:{recs:[{...ml,status:'WAIT'},line]}}:compileReview(_s,_f,n),preflight:r=>r.report});
+ assert.deepEqual(drift.result.accepted,['ml']);assert.match(drift.held,/preserve the baseline/);
+});
+test('a changed optional line recheck holds that market without discarding stable moneyline',()=>{
+ const core={checkedAt:'now',binding:'one',fact:'same',officialFact:'same',risk:'same',recheck:'same'};
+ const ml={status:'LEAN'},line={status:'WAIT',lineForecastId:'raw'};
+ const notes={games:{g:{...core,decisions:{ml,line},reviewedLineIds:['raw']}}},held=[];
+ const other={games:{g:{...core,decisions:{ml}}}};
+ assert.deepEqual(retainStable(notes,other,[],held),[]);
+ assert.deepEqual(notes.games.g.decisions,{ml});
+ assert.deepEqual(notes.games.g.reviewedLineIds,[]);
+ assert.match(held[0][1],/retained stable baseline/);
+});

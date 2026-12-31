@@ -3,7 +3,10 @@
 import {basketball} from './slot-basketball.mjs';
 import assert from 'node:assert/strict';
 import {forecastQualification} from './game-selection-policy.mjs';
-import {worksheet,template} from './review-slate.mjs';
+import {worksheet,template,recordsForGame} from './review-slate.mjs';
+import {exactLine} from '../v2/line-review.mjs';
+import {forecastPriceComparison} from './forecast-evidence.mjs';
+import {isDeepStrictEqual} from 'node:util';
 const ms=Date.parse;
 const clean=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 const sides=['away','home'];
@@ -126,13 +129,61 @@ function scoreReviews(g,rows,quotes,personnel,sport,decisions){
  }
  return ids;
 }
+// The fallback may review an already permitted, pinned exact-line capture.
+// It never fetches this source, converts score/history into probabilities,
+// selects both directions, or upgrades a forecast opinion to a wager.
+export function reviewLineCandidates(g,rows,quotes,personnel,sport,evidence,decisions,at,feedAt){
+ const ids=[];
+ for(const market of ['spread','totals']){
+  const pair=quotes.filter(q=>q.eventId===g.eventId&&q.marketKey===market&&q.book==='Pinnacle');
+  if(pair.length!==2||pair[0].side===pair[1].side||pair[0].line!==pair[1].line)continue;
+  const supported=[];
+  let ambiguous=false;
+  for(const q of pair){
+   const line=market==='spread'&&q.side==='away'?-q.line:q.line;
+   const record=exactLine({id:g.eventId,league:sport,home:g.home,away:g.away,start:g.start},
+    {market,key:q.selectionKey,side:q.side,line,decimal:q.priceDecimal,observedAt:q.quoteObservedAt},rows,at);
+   if(!record||ms(record.observedAt)<ms(feedAt)||!g.lineCandidates?.some(x=>x.key===q.selectionKey&&x.recordId===record.recordId)){
+    if(rows.some(x=>x.kind==='OUTCOME_PROBABILITY'&&x.period==='FULL_GAME'&&x.side===q.side&&x.line===line&&
+       x.marketDetail==='full_game_primary_'+(market==='totals'?'total':sport==='NHL'?'puck_line':'spread')))ambiguous=true;
+    continue;
+   }
+   const raw=evidence.filter(x=>x.recordId===record.recordId);
+   if(raw.length!==1||!isDeepStrictEqual(raw[0],record))continue;
+   const capture=record.capture;
+   if(capture?.observedAt!==record.observedAt||capture.sourceUrl!==record.url||
+      capture.publishedProbability!==record.probability||capture.pageState!=='PRE_GAME'||
+      capture.evidenceRef!==record.evidenceRef||capture.probabilityField!==record.sourceField||
+      !capture.eventLabel||!record.limitation)continue;
+   // Do not silently ignore a competing exact observation at this contract.
+   if(evidence.some(x=>x.recordId!==record.recordId&&x.eventId===g.eventId&&x.sport===sport&&
+      x.marketDetail===record.marketDetail&&x.period==='FULL_GAME'&&x.side===q.side&&x.line===line&&
+      x.kind==='OUTCOME_PROBABILITY'&&ms(x.observedAt)>=ms(feedAt)&&ms(x.observedAt)<=ms(at))){ambiguous=true;break;}
+   const comparison=forecastPriceComparison(record,q.priceDecimal),signal=forecastQualification(comparison);
+   if(!signal.lean&&!signal.priceWait)continue;
+   if(decisions[q.selectionKey]?.status==='PASS'){ambiguous=true;break;}
+   supported.push({q,record,comparison,signal});
+  }
+  if(ambiguous||supported.length!==1)continue;
+  const {q,record,comparison,signal}=supported[0];
+  const conditioned=record.probabilityBasis==='CONDITIONAL_ON_NO_PUSH';
+  const side=market==='totals'?q.side+' '+q.line:g[q.side]+' '+(q.side==='away'?-q.line:q.line);
+  decisions[q.selectionKey]={status:signal.lean?'LEAN':'WAIT',lineForecastId:record.recordId,
+   reason:'The recorded Dimers point for '+side+' clears the current break-even by '+comparison.edgeProbabilityPoints.toFixed(2)+
+     ' percentage points'+(conditioned?' among resolved outcomes (push refunded)':'')+'. '+(signal.lean?'Keep the opinion provisional.':'The margin is below the half-point threshold.'),
+   contrary:'The forecast includes market influence and has no independently established uncertainty range. '+personnel.risk+
+     (conditioned?' Push frequency is not inferred from the conditional point.':'')};
+  ids.push(record.recordId);
+ }
+ return ids;
+}
 export async function opinions(state,feed,review){
  const nba=basketball();
  const sheet=worksheet(state,feed),notes=template(sheet),inputs=state.sidecar.gameIntelligenceInputs;
  const gaps=[];
  await Promise.all(sheet.games.map(async g=>{
   try{
-   const rows=inputs.records.filter(x=>x.eventId===g.eventId);
+   const rows=recordsForGame(state.sidecar,g.eventId);
    const exact=rows.filter(x=>x.marketDetail==='full_game_moneyline'&&x.settlement?.includesOvertime===true);
    assert(exact.length===2&&sides.every(side=>exact.some(r=>r.side===side))&&
     Math.abs(exact[0].probability+exact[1].probability-1)<0.0001,'Missing or competing full-game probabilities');
@@ -167,9 +218,18 @@ export async function opinions(state,feed,review){
        (signal.lean?'Keep this provisional until the lineup check.':'The margin is below the half-point threshold.'),contrary};
    }
    assert(Object.values(decisions).filter(x=>x.status!=='PASS').length<=1,'Competing supported directions');
-   const reviewedScoreIds=scoreReviews(g,rows.filter(eligible),state.sidecar.primaryAnalysis.receipts.map(x=>x.quote),personnel,exact[0].sport,decisions);
-   Object.assign(notes.games[g.eventId],personnel,{checkedAt:new Date().toISOString(),decisions,
-     reviewedScoreIds,reviewedWinnerIds:exact.map(x=>x.recordId),otherWinnerReviews:rows.filter(x=>eligible(x)&&x.sourceId==='bet_better'&&x.marketDetail==='full_game_moneyline'&&!x.settlement&&x.probability>0&&x.probability<1).map(x=>x.recordId)});
+   const quotes=state.sidecar.primaryAnalysis.receipts.map(x=>x.quote);
+   const reviewedScoreIds=scoreReviews(g,rows.filter(eligible),quotes,personnel,exact[0].sport,decisions);
+   const checkedAt=new Date().toISOString(),reviewedLineIds=[];
+   // Optional line review errors must never discard the verified moneylines.
+   try{
+    const supplemental={...decisions};
+    reviewedLineIds.push(...reviewLineCandidates(g,rows.filter(eligible),quotes,personnel,exact[0].sport,
+      state.sidecar.forecastEvidence?.records||[],supplemental,checkedAt,feed.generatedAt));
+    Object.assign(decisions,supplemental);
+   }catch(e){gaps.push([g.eventId,'Optional line review held: '+e.message]);}
+   Object.assign(notes.games[g.eventId],personnel,{checkedAt,decisions,
+     reviewedScoreIds,reviewedLineIds,reviewedWinnerIds:exact.map(x=>x.recordId),otherWinnerReviews:rows.filter(x=>eligible(x)&&x.sourceId==='bet_better'&&x.marketDetail==='full_game_moneyline'&&!x.settlement&&x.probability>0&&x.probability<1).map(x=>x.recordId)});
   }catch(e){gaps.push([g.eventId,e.message]);}
  }));
  return {notes,gaps};

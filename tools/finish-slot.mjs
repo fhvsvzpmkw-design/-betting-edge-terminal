@@ -12,6 +12,9 @@ import {verifySlot} from './start-slot-report.mjs';
 import {plannedMainPulse} from './main-schedule.mjs';
 import {blobSha} from './extract-staged-report.mjs';
 import {start} from '../v2/start.mjs';
+import {prepareEvidenceDraft} from './report-evidence-repair.mjs';
+import {runPipeline} from './report-pipeline.mjs';
+import {isDeepStrictEqual} from 'node:util';
 const read=p=>JSON.parse(fs.readFileSync(p));
 function local(){
  const dt=new Date();
@@ -32,7 +35,13 @@ export function retainStable(notes,repeated,gaps=[],held=[]){
   if(!n.checkedAt)continue;
   const next=repeated.games[id];
   const different=next?.checkedAt?['binding','fact','officialFact','risk','recheck'].filter(k=>next[k]!==n[k]):[];
-  if(next?.checkedAt&&JSON.stringify(next.decisions)!==JSON.stringify(n.decisions))different.push('decisions');
+  if(next?.checkedAt&&JSON.stringify(next.decisions)!==JSON.stringify(n.decisions)){
+   const base=d=>Object.fromEntries(Object.entries(d).filter(([,j])=>!j?.lineForecastId));
+   if(!different.length&&isDeepStrictEqual(base(next.decisions),base(n.decisions))){
+    n.decisions=base(n.decisions);n.reviewedLineIds=[];
+    held.push([id,'Optional exact-line recheck changed; retained stable baseline reviews']);
+   }else different.push('decisions');
+  }
   if(next?.checkedAt&&!different.length)continue;
   held.push([id,next?.checkedAt?'Changed comparison fields: '+different.join(', '):failures.get(id)||'No completed second-pass review']);
   changed.push(id);
@@ -40,11 +49,47 @@ export function retainStable(notes,repeated,gaps=[],held=[]){
  }
  return changed;
 }
+function preflightExpansion(result){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'line-review-preflight-'));
+ try{
+  const draft=prepareEvidenceDraft({root:process.cwd(),report:structuredClone(result.report),sidecar:structuredClone(result.sidecar)});
+  const report=path.join(dir,'report.json'),sidecar=path.join(dir,'sidecar.json');
+  fs.writeFileSync(report,JSON.stringify(draft.report));
+  fs.writeFileSync(sidecar,JSON.stringify(draft.sidecar));
+  runPipeline({report,sidecar,mode:'normalize'});
+  runPipeline({report,sidecar,mode:'validate'});
+  return read(report);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+}
+const opinionIdentity=r=>[r.feed,r.status,r.stake,r.price,r.playTo,r.forecastLean?.forecastRecordId??r.forecastWait?.forecastRecordId??r.marketAssessment?.rejection?.recordId??null];
+function retainsOpinions(before,after){
+ return before.recs.every(r=>after.recs.some(x=>x.feed.selectionKey===r.feed.selectionKey&&isDeepStrictEqual(opinionIdentity(x),opinionIdentity(r))));
+}
+// Keep a complete baseline from the same pinned snapshot. Only introduce
+// optional line records after the common candidate gates pass; any optional
+// failure leaves the already supported moneyline/score partial unchanged.
+export function chooseRecoveryCompile(state,feed,notes,{compileReview=compile,preflight=preflightExpansion}={}){
+ const baseline=structuredClone(notes);
+ let optional=0;
+ for(const n of Object.values(baseline.games)){
+  for(const [key,j] of Object.entries(n.decisions))if(j?.lineForecastId){delete n.decisions[key];optional++;}
+  n.reviewedLineIds=[];
+ }
+ if(!optional)return {notes,result:compileReview(state,feed,notes)};
+ const base=compileReview(state,feed,baseline);
+ try{
+  const expanded=compileReview(state,feed,notes);
+  assert(expanded.accepted.length>base.accepted.length&&retainsOpinions(base.report,expanded.report),'Optional lines did not preserve the baseline');
+  const checked=preflight(expanded);
+  assert(retainsOpinions(expanded.report,checked)&&checked.recs.length===expanded.report.recs.length,'Optional line reviews did not survive preparation');
+  return {notes,result:expanded};
+ }catch(e){return {notes:baseline,result:base,held:'Optional line expansion held: '+e.message};}
+}
 export async function finish(checkpoint,feed,review){
  const state=()=>parseReportDocument(fs.readFileSync(checkpoint),'REPORT_CHECKPOINT');
  const initial=state();
  assert(initial.identity.feedBlobSha===blobSha(fs.readFileSync('data/live-odds.json'))&&initial.phase==='DRAFT'&&initial.revision===1&&!initial.report.recs.length,'Another producer owns this draft');
- const {notes,gaps}=await opinions(initial,feed,review);
+ let {notes,gaps}=await opinions(initial,feed,review);
  console.log('Unfinished games',gaps);
  assert(Object.values(notes.games).some(n=>n.checkedAt),'No supported reviews');
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'slot-review-'));
@@ -67,7 +112,10 @@ export async function finish(checkpoint,feed,review){
   retainStable(notes,repeated.notes,repeated.gaps,held);
   console.log('Games held for changed or unavailable evidence',held);
   advance('retime-intake',{at:await nextClock()});
-  const result=compile(state(),feed,notes);
+  const chosen=chooseRecoveryCompile(state(),feed,notes);
+  notes=chosen.notes;
+  if(chosen.held)console.log(chosen.held);
+  const result=chosen.result;
   console.log('Reviewed',result.accepted,'Gaps',result.pending.filter(x=>x[1]!=='No explicit decision').slice(0,12));
   assert(result.accepted.length,'No eligible exact decisions');
   save(result,{reviewBatch:'changed'});

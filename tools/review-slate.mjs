@@ -7,6 +7,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {strict as assert} from 'node:assert';
 import {createHash} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import labels from '../assets/selection-label.js';
 import {parseReportDocument} from './report-document-transport.mjs';
 import {derivePrimarySelectionInventory} from './major-sport-market-coverage-gate.mjs';
@@ -27,8 +28,26 @@ const percent=p=>(100*p).toFixed(2)+'%';
 const displayLine=q=>q.marketKey==='spread'&&q.side==='away'?-q.line:q.line;
 const key=q=>[q.eventId,q.marketKey,q.side].join('|');
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
-function identities(inputs,id){
-  return ['records','facts'].map(k=>inputs[k].filter(r=>r.eventId===id));
+// A permitted import is saved in forecastEvidence, not by mutating the
+// receipt-bound game intelligence capture. Only exact-line source records
+// may supplement that intake here; the existing moneyline route is untouched.
+export function recordsForGame(sidecar,id){
+  const records=sidecar.gameIntelligenceInputs.records.filter(r=>r.eventId===id);
+  const imported=(sidecar.forecastEvidence?.records||[]).filter(r=>r.eventId===id&&
+    r.sourceId==='dimers'&&r.kind==='OUTCOME_PROBABILITY'&&
+    ['full_game_primary_spread','full_game_primary_puck_line','full_game_primary_total'].includes(r.marketDetail));
+  for(const r of imported){
+    const matches=records.filter(x=>x.recordId===r.recordId);
+    if(!matches.length&&imported.filter(x=>x.recordId===r.recordId).length===1)records.push(r);
+    else if(matches.some(x=>!isDeepStrictEqual(x,r))) {
+      // Do not let a conflicting imported identity enter the candidate list.
+      for(let i=records.length-1;i>=0;i--)if(records[i].recordId===r.recordId&&records[i].sourceId==='dimers')records.splice(i,1);
+    }
+  }
+  return records;
+}
+function identities(sidecar,id){
+  return [recordsForGame(sidecar,id),sidecar.gameIntelligenceInputs.facts.filter(r=>r.eventId===id)];
 }
 export function worksheet(state,feed){
   const {report,sidecar:s}=state, inputs=s.gameIntelligenceInputs;
@@ -36,7 +55,7 @@ export function worksheet(state,feed){
   for(const e of feed.events){
     const rows=s.primaryAnalysis.receipts.filter(x=>x.quote.eventId===e.id);
     if(!rows.length)continue;
-    const [records,facts]=identities(inputs,e.id);
+    const [records,facts]=identities(s,e.id);
     const goalies=facts.filter(f=>f.kind==='STARTING_GOALIE').map(f=>f.details);
     const lineCandidates=[];
     for(const {quote:q} of rows){
@@ -177,7 +196,7 @@ function construct({report,feed,sel,x,n,g,j,r,review,prior,framework,records}){
   const finding=priced?pname+' gives '+(ml?g[q.side]:title+(Number.isInteger(r.line)?' excluding pushes':''))+' '+percent(r.probability)+' against '+percent(1/q.priceDecimal)+' break-even at '+price+'.':
     'Bet Better projects '+(total?projection+' combined':g.home+' '+(projection>0?'+':'')+projection+' on the handicap scale')+'. '+title+' is priced at '+price+'.';
   const lid=id+':personnel',mid=selectionKey+':model',fid=id+':current';
-  const risk=n.risk,check=n.recheck,limit=priced?'A published win estimate has uncertain roster inputs and no independently supported range.':
+  const risk=n.risk,check=n.recheck,limit=priced?(ml?'A published win estimate has uncertain roster inputs and no independently supported range.':'A published exact-line probability has uncertain roster inputs and no independently supported range.'):
     'A projected score provides no probability of covering this line.';
   const sourceEvidence=[{id:lid,title:n.origin,kind:'OFFICIAL',url:n.url,finding:n.officialFact,checkedAt:n.asOf,eventId:id,sport},
     {id:mid,title:pname,kind:'MODEL',url:r.url,finding,checkedAt:t,eventId:id,sport}];
@@ -275,7 +294,7 @@ export function compile(state,feed,notes,root=process.cwd()){
     if(!n?.checkedAt){pending.push([g.eventId,'Needs game review']);continue;}
     try{
       checkGame(g,n,report);
-      const [records]=identities(s.gameIntelligenceInputs,g.eventId);
+      const [records]=identities(s,g.eventId);
       const tasks=[];
       for(const sel of universe.selections.filter(a=>a.eventId===g.eventId)){
         const x=receipts.find(row=>row.selectionId===sel.selectionId);
@@ -350,7 +369,7 @@ export function confirm(state,feed,notes){
       assert.equal(x.decision.status,n.decisions[x.quote.selectionKey]?.status);
       const line=x.quote.marketKey!=='ml',j=n.decisions[x.quote.selectionKey];
       if(line&&x.decision.status==='PASS')continue;
-      const records=sidecar.gameIntelligenceInputs.records.filter(r=>r.eventId===g.eventId);
+      const records=recordsForGame(sidecar,g.eventId);
       const raw=line?rawFor(records,{sport:x.decision.coreAssessment.context.sport,marketDetail:x.decision.coreAssessment.context.marketDetail},x.quote,j,g,report.ts):
         records.find(r=>r.side===x.quote.side && n.reviewedWinnerIds?.includes(r.recordId));
       if(line)assert(raw&&n.reviewedLineIds?.includes(raw.recordId)&&
