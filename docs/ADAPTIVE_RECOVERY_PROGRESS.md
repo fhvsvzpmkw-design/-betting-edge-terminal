@@ -1,4 +1,10 @@
 # Adaptive recovery progress
+### December 31, 2026 · Results and Desks · V2 results 07:15 Vancouver
+
+- Missing native December 30 receipt. Fallback 5f1dc0d → grading 52980550510 passed tests and durable readback at aefd013. Verified five observation blobs and index 6931d90. All 96 cards complete across 11 finals, all hypothetical. Live index matches, 16,636 complete historically, 32 current-day cards separate. No named ATS closeout due. Week 16 excluded for missing eligible pregame pairs. Week 17 pending.
+- Meat Desk watchlist 72bd7a4 and board 9d615e8. Pages 52981250940 superseded cancelled builds 52980986330 and 52981247140. Success and exact live hashes verified for both files and results index. No pending production jobs. Next check January 1 native receipt for December 31 and refresh the desk.
+- Separate gradeResearch check on five Dec 30 archived pregame ledgers, prior Late had zero overlapping event IDs. 52 first contracts, 11 source and 52 benchmark evaluations, no public record writes. Last 24 hours five VigScope collections and indexed issues matched. Live history and Dec 31 open report checked. Older scheduler history incomplete after replacement. No expired replay.
+
 ## December 30, 2026 · 11:49 Vancouver · Partial
 
 Resume here. Preserve issued history, the five active schedules and the daily odds budget. Check current main before retrying work. A successful backup publication does not establish that ChatGPT ran or delivered a notification.
