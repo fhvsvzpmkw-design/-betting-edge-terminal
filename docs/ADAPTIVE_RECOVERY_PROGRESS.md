@@ -1,5 +1,13 @@
 # Adaptive recovery progress
 
+### January 1, 2027 · Graham · V2 graham 11:00 Vancouver DAILY_REVIEW + WEEKLY_IF_DUE
+
+Week 17 Friday review of 32 clubs. Start 8790cfb and runtime 53176911690 verified. Personnel 114ddda applied e8b6c88 via 53177772032. Five depth estimates and one unresolved rotational role. QB reconciliation 53178629199 passed. TB +4 to +6, TEN +3.5 to +5. BAL-CIN frozen. Daily sweep 8ab0b32, staging ffb7a4a, VERIFIED 26b3840, closed 2678a2e. Checks 53178666953 and 53178968170 passed. Independent replay matched all 16 exact and displayed numbers, fair decomposition passed, 13 personnel tests and completion time tests passed. Isolated weekly component check plus remote workflow verified 15/15 unstarted bases, initial baseline complete. Seven games have unresolved inputs, zero blocked groups. Recheck WAS Martin, JAX Thomas and KC Canady first. ATL Harrison and GB Banks need incremental duty assignments. NO, MIN, NYJ, PHI and NE starter confirmations open. Monitor CAR Lewis and TB Mauch.
+
+BAL-CIN gamebook 22701e1 and partial finals 57fd2af verified in queue 1/16. Reconcile Martin, Peebles, Benny, Parker and Robinson against reserve lists, separate Cook, Rucker and Wiggins relief from existing absences. No pair promoted. W7 remains 7/14, no READY pair, W16 handoff incomplete.
+
+Initial repository and deployed fair lag cleared. Weekly check 53178629626 failed DEPLOYED_RESEARCH_TIME_MISMATCH then passed on retry. Public independent comparison at 11:25 Vancouver matched ea2273e generated 18:16:32Z, 16/16, research 11:12:25. Redundant closure refresh 53178968207 pending at last check. Weekly recovery repair bf2c05d retries only transient public fair, as-of and research time mismatches, preserving strict final comparison. Eight isolated cases, YAML and shell checks passed. GitHub 53179467468 passed tests, queue persistence and public verification. Next review only on new evidence or drift.
+
 ### January 1, 2027 · Results and Desks · V2 results 07:15 Vancouver
 
 - CARD_GRADING. Native Dec 31 receipt missing at check. Fallback f9ae648 → 53150728250 passed recovery tests and durable readback at 0e2d0d1. Receipt results-20261231-20270101T141822Z and three observation blobs verified. Live index ff93dd1 matched receipt exactly and reconciled 68/68 by source, selection, grade and status across 17 finals. All hypothetical, 34–34. Historical 16,704 complete, zero unresolved. Jan 1 open 22 pending separately. No named Graham ATS closeout due Friday. Week 17 pending.
