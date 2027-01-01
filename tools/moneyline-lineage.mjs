@@ -44,6 +44,28 @@ export function unfinishedMoneylineLean(rec, sidecar) {
     row.quote.eventId === eventId && row.quote.marketKey === 'ml' && row.quote.side === side &&
     !row.decision && !row.candidateDraft && !row.evidence;
 }
+// A zero-stake prior LEAN stays in History. Reconcile it only with the
+// exact side's independently audited absence and the bound empty book.
+export function unavailableMoneylineLean(rec, report, sidecar, feed) {
+  const audit=sidecar?.coverageAudit, sha=report?.oddsSnapshot?.feedBlobSha;
+  if (rec?.status!=='LEAN'||rec.stake!=='$0'||!moneylineEventSide(rec)||rec.feed.book!=='Pinnacle'||
+      !/^[a-f0-9]{40}$/.test(sha)||sha!==sidecar?.provenance?.feedBlobSha||sha!==sidecar?.oddsSnapshot?.feedBlobSha||
+      !audit?.complete||audit.state!=='COMPLETE'||audit.feedGeneratedAt!==report.feedGeneratedAt||
+      feed?.generatedAt!==report.feedGeneratedAt||feed?.source!=='OddsPapi v4'||
+      feed.bookmakers?.length!==1||feed.bookmakers[0]!=='Pinnacle') return false;
+  const {eventId,side,eventDate,selectionKey}=rec.feed;
+  if(selectionKey!==[eventId,'ml',side,'',''].join('|')||!(Date.parse(eventDate)>Date.parse(report.ts)))return false;
+  const matches=feed.events.filter(e=>e.eventId===eventId||e.id===eventId);
+  const [event]=matches, book=event?.bookmakers?.Pinnacle;
+  if(matches.length!==1||event.eventId!==eventId||event.id!==eventId||event.date!==eventDate||
+     event.status!=='pending'||!Array.isArray(book)||book.length||Object.keys(event.bookmakers).length!==1)return false;
+  const receipts=sidecar?.primaryAnalysis?.receipts;
+  if(!Array.isArray(receipts)||receipts.some(r=>r.quote?.eventId===eventId||r.quote?.selectionKey===selectionKey)||
+     report.recs.some(r=>r.feed?.eventId===eventId))return false;
+  const rows=audit.availabilityLimitations?.filter(r=>r.eventId===eventId&&r.marketDetail==='full_game_moneyline');
+  return rows?.length===2&&['home','away'].every(s=>rows.some(r=>r.reason==='MARKET_NOT_RETURNED'&&
+    r.selections?.length===1&&r.selections[0]===s&&r.sport===majorSportKey(event,{at:report.ts})));
+}
 function exactKey(key, id, side) {
   const parts = key.split('|');
   return parts.length === 5 && parts[0] === id && parts[1] === 'ml' && parts[2] === side && parts[4] === '';
@@ -132,6 +154,12 @@ export function auditMoneylineLineage({ root = process.cwd(), report, sidecar = 
       if (event && unfinishedMoneylineLean(rec, sidecar)) {
         diagnostics.push({eventId: rec.feed.eventId, side: rec.feed.side, sport,
           state: 'RESEARCH_INCOMPLETE', sourcePath: prior.sourcePath, sourceTs: prior.sourceTs});
+        continue;
+      }
+      if (event && Array.isArray(event.bookmakers?.Pinnacle) && !event.bookmakers.Pinnacle.length &&
+          unavailableMoneylineLean(rec,report,sidecar,feed)) {
+        diagnostics.push({eventId:rec.feed.eventId,side:rec.feed.side,sport,selectionKey:rec.feed.selectionKey,
+          state:'MARKET_NOT_RETURNED',sourcePath:prior.sourcePath,sourceTs:prior.sourceTs});
         continue;
       }
       violations.push(key + ': tracked BET/LEAN/WAIT moneyline disappeared before event start');

@@ -327,3 +327,21 @@ for (const hour of ['09:30','15:15']) test('Dec 31 unfinished moneyline continui
   for(const patch of [{quote:{...quote,side:'away'}},{quote:{...quote,selectionKey:'other'}},{state:'EVALUATED'},{blocker:{reason:'OTHER'}},{decision:{}}])check([{...blocked,...patch}],false);
   for(const status of ['BET','WAIT']){rec.status=status;check([blocked],false);}
 });
+
+import {unavailableMoneylineLean} from '../tools/moneyline-lineage.mjs';
+test('Empty Pinnacle book requires paired coverage and exact prior zero-stake LEAN',()=>{
+  const eventId='id123', date='2027-01-01T02:00:00Z', ts='2027-01-01T01:20:00Z';
+  const event={id:eventId,eventId,date,status:'pending',sport:{slug:'basketball'},league:{slug:'usa-nba',name:'NBA'},bookmakers:{Pinnacle:[]}};
+  const feed={source:'OddsPapi v4',generatedAt:ts,bookmakers:['Pinnacle'],events:[event]};
+  const rec={status:'LEAN',stake:'$0',feed:{eventId,eventDate:date,marketKey:'ml',book:'Pinnacle',side:'away',selectionKey:eventId+'|ml|away||'}};
+  const oddsSnapshot={feedBlobSha:'b'.repeat(40)};
+  const report={ts,feedGeneratedAt:ts,oddsSnapshot,recs:[]};
+  const rows=['home','away'].map(side=>({eventId,sport:'NBA_WNBA',marketDetail:'full_game_moneyline',selections:[side],reason:'MARKET_NOT_RETURNED'}));
+  const sidecar={oddsSnapshot,provenance:oddsSnapshot,primaryAnalysis:{receipts:[]},coverageAudit:{complete:true,state:'COMPLETE',feedGeneratedAt:ts,availabilityLimitations:rows}};
+  const check=()=>unavailableMoneylineLean(rec,report,sidecar,feed);
+  assert.equal(check(),true);
+  for(const status of ['BET','WAIT'])assert.equal(unavailableMoneylineLean({...rec,status},report,sidecar,feed),false);
+  for(const [obj,key,value] of [[rec,'stake','$1'],[feed,'generatedAt',date],[event,'date',ts],[event.bookmakers,'Pinnacle',[{}]],[rows[0],'selections',['away']],[rows[1],'reason','OTHER'],[sidecar.primaryAnalysis,'receipts',[{quote:{eventId}}]]]){
+    const old=obj[key];obj[key]=value;assert.equal(check(),false);obj[key]=old;
+  }
+});

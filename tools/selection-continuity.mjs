@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { activeReportScope, isPlayerPropRecommendation } from './major-sport-market-coverage-gate.mjs';
 import { totalEventSide, totalLineageApplies } from './total-lineage.mjs';
-import { moneylineEventSide, moneylineApplies, unfinishedMoneylineLean } from './moneyline-lineage.mjs';
+import { moneylineEventSide, moneylineApplies, unavailableMoneylineLean, unfinishedMoneylineLean } from './moneyline-lineage.mjs';
+import {loadBoundFeed} from './primary-lineage.mjs';
 import {inspectOpinionReview} from './opinion-review.mjs';
 
 const ACTIVE = new Set(['BET', 'LEAN', 'WAIT']);
@@ -40,7 +41,7 @@ function researchIncompleteReceipt(sidecar, rec, wantedMarket) {
   return null;
 }
 
-export function auditSelectionContinuity({ previous, report, sidecar = null, scopePolicy = null }) {
+export function auditSelectionContinuity({ previous, report, sidecar = null, scopePolicy = null, feed = null, root = null }) {
   const reportMs = parseMs(report?.ts);
   if (reportMs === null) die('Report ts is invalid');
   const scope = scopePolicy ? activeReportScope(report, scopePolicy) : null;
@@ -157,6 +158,14 @@ export function auditSelectionContinuity({ previous, report, sidecar = null, sco
     if (mlKey && unfinishedMoneylineLean(rec, sidecar)) {
       diagnostics.push({selectionKey: key, priorStatus, state: 'DEFERRED_TO_MONEYLINE_LINEAGE_INCOMPLETE'});
       continue;
+    }
+    if (mlKey && priorStatus==='LEAN' && sidecar?.coverageAudit?.availabilityLimitations?.some(
+        x=>x.eventId===rec.feed.eventId && x.marketDetail==='full_game_moneyline' && x.reason==='MARKET_NOT_RETURNED')) {
+      if (!feed && root) feed=loadBoundFeed(root,report,sidecar);
+      if (feed && unavailableMoneylineLean(rec,report,sidecar,feed)) {
+        diagnostics.push({selectionKey:key,priorStatus,state:'MARKET_NOT_RETURNED'});
+        continue;
+      }
     }
     violations.push(`${rec.status} ${rec.title} [${key}] event=${eventDate || 'UNKNOWN'} vanished before event start`);
   }
@@ -281,9 +290,10 @@ function main() {
   if (!prior) { console.log('SELECTION CONTINUITY OK: no prior same-day report'); return; }
 
   const scopePolicy = readJson(path.join(root, 'data/major-sport-market-coverage-v1.json'));
-  const result = auditSelectionContinuity({ previous: prior.report, report, sidecar, scopePolicy });
+  const result = auditSelectionContinuity({ previous: prior.report, report, sidecar, scopePolicy, root });
   for (const item of result.diagnostics) {
-    if (item.state === 'RE_EVALUATED') console.log(`SELECTION CONTINUITY RE-EVALUATED: ${item.selectionKey} ${item.priorStatus} -> ${item.nextStatus}`);
+    if (item.state === 'MARKET_NOT_RETURNED') console.log('PRIOR LEAN UNAVAILABLE: '+item.selectionKey);
+    else if (item.state === 'RE_EVALUATED') console.log(`SELECTION CONTINUITY RE-EVALUATED: ${item.selectionKey} ${item.priorStatus} -> ${item.nextStatus}`);
     else if (item.state === 'DEFERRED_TO_SPREAD_LINEAGE') console.log(`SELECTION CONTINUITY DEFERRED TO SPREAD LINEAGE: ${item.selectionKey} -> ${item.currentSelectionKey || 'NEW LINE'}`);
     else if (item.state === 'DEFERRED_TO_SPREAD_LINEAGE_INCOMPLETE') console.log(`SELECTION CONTINUITY DEFERRED TO SPREAD LINEAGE INCOMPLETE: ${item.selectionKey} -> ${item.currentSelectionKey || 'NEW LINE'}`);
     else if (item.state === 'DEFERRED_TO_TOTAL_LINEAGE') console.log(`SELECTION CONTINUITY DEFERRED TO TOTAL LINEAGE: ${item.selectionKey} -> ${item.currentSelectionKey || 'NEW LINE'}`);
