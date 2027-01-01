@@ -293,3 +293,37 @@ test('a changed optional line recheck holds that market without discarding stabl
  assert.deepEqual(notes.games.g.reviewedLineIds,[]);
  assert.match(held[0][1],/retained stable baseline/);
 });
+
+import {auditSelectionContinuity} from '../tools/selection-continuity.mjs';
+import {auditMoneylineLineage} from '../tools/moneyline-lineage.mjs';
+import {mkdtempSync, writeFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+
+for (const hour of ['09:30','15:15']) test('Dec 31 unfinished moneyline continuity '+hour, t=>{
+  const root=mkdtempSync(tmpdir()+'/ml-gap-');
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const eventId='id1100013273720154', eventDate='2027-01-01T01:00:00.000Z';
+  const quote={eventId,marketKey:'ml',side:'home',selectionKey:eventId+'|ml|home||'};
+  const rec={status:'LEAN',feed:{...quote,eventDate},coreAssessment:{context:{sport:'NBA'}}};
+  const previous={ts:'2026-12-31T08:04:41-07:00',recs:[rec]};
+  const ts='2026-12-31T'+hour+':00-07:00';
+  const report={ts,feedGeneratedAt:ts,recs:[]};
+  const feed={generatedAt:ts,events:[{id:eventId,date:eventDate}]};
+  const blocked={state:'BLOCKED',blocker:{reason:'RESEARCH_INCOMPLETE'},quote};
+  writeFileSync(root+'/run-history.json',JSON.stringify({runs:[{ts:previous.ts,path:'prior.json'}]}));
+  function check(receipts,ok){
+    writeFileSync(root+'/prior.json',JSON.stringify(previous));
+    const sidecar={primaryAnalysis:{receipts}};
+    for(const audit of [auditSelectionContinuity,auditMoneylineLineage]){
+      const result=audit({root,previous,report,sidecar,feed});
+      assert.equal(result.ok,ok,JSON.stringify(result));
+      if(ok)assert.match(result.diagnostics[0].state,/INCOMPLETE/);
+    }
+    assert.deepEqual(report.recs,[]);
+  }
+  check([blocked],true);
+  check([],false);
+  check([blocked,blocked],false);
+  for(const patch of [{quote:{...quote,side:'away'}},{quote:{...quote,selectionKey:'other'}},{state:'EVALUATED'},{blocker:{reason:'OTHER'}},{decision:{}}])check([{...blocked,...patch}],false);
+  for(const status of ['BET','WAIT']){rec.status=status;check([blocked],false);}
+});
