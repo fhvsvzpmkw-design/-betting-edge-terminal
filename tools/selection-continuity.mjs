@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { activeReportScope, isPlayerPropRecommendation } from './major-sport-market-coverage-gate.mjs';
 import { totalEventSide, totalLineageApplies } from './total-lineage.mjs';
-import { moneylineEventSide, moneylineApplies } from './moneyline-lineage.mjs';
+import { moneylineEventSide, moneylineApplies, unfinishedMoneylineLean } from './moneyline-lineage.mjs';
 import {inspectOpinionReview} from './opinion-review.mjs';
 
 const ACTIVE = new Set(['BET', 'LEAN', 'WAIT']);
@@ -152,6 +152,10 @@ export function auditSelectionContinuity({ previous, report, sidecar = null, sco
     if (currentMoneyline) {
       diagnostics.push({ selectionKey: key, priorStatus, state: 'DEFERRED_TO_MONEYLINE_LINEAGE',
         currentSelectionKey: selectionKey(currentMoneyline) || null });
+      continue;
+    }
+    if (mlKey && unfinishedMoneylineLean(rec, sidecar)) {
+      diagnostics.push({selectionKey: key, priorStatus, state: 'DEFERRED_TO_MONEYLINE_LINEAGE_INCOMPLETE'});
       continue;
     }
     violations.push(`${rec.status} ${rec.title} [${key}] event=${eventDate || 'UNKNOWN'} vanished before event start`);
