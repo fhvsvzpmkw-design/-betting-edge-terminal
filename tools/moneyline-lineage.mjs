@@ -30,6 +30,20 @@ export function moneylineEventSide(rec) {
   if (detail && !['full_game_moneyline', 'moneyline'].includes(detail)) return null;
   return [feed.eventId, 'ml', feed.side].join('|');
 }
+// Only a verified unfinished review can account for an omitted pregame LEAN.
+// Keep the issued opinion in History without importing it into the new slate.
+export function unfinishedMoneylineLean(rec, sidecar) {
+  const receipts = sidecar?.primaryAnalysis?.receipts;
+  if (rec?.status !== 'LEAN' || !moneylineEventSide(rec) || !Array.isArray(receipts)) return false;
+  const {eventId, side, selectionKey} = rec.feed;
+  if (selectionKey !== [eventId, 'ml', side, '', ''].join('|')) return false;
+  const matches = receipts.filter(row => row?.quote?.selectionKey === selectionKey);
+  if (matches.length !== 1) return false;
+  const [row] = matches;
+  return row.state === 'BLOCKED' && row.blocker?.reason === 'RESEARCH_INCOMPLETE' &&
+    row.quote.eventId === eventId && row.quote.marketKey === 'ml' && row.quote.side === side &&
+    !row.decision && !row.candidateDraft && !row.evidence;
+}
 function exactKey(key, id, side) {
   const parts = key.split('|');
   return parts.length === 5 && parts[0] === id && parts[1] === 'ml' && parts[2] === side && parts[4] === '';
@@ -115,6 +129,11 @@ export function auditMoneylineLineage({ root = process.cwd(), report, sidecar = 
     const start = timestampMs(event?.date || event?.identity?.startTime || rec.feed.eventDate);
     if (!current) {
       if (!ACTIVE.has(String(prior.rec.status).toUpperCase()) || start !== null && start <= timestampMs(report.ts)) continue;
+      if (event && unfinishedMoneylineLean(rec, sidecar)) {
+        diagnostics.push({eventId: rec.feed.eventId, side: rec.feed.side, sport,
+          state: 'RESEARCH_INCOMPLETE', sourcePath: prior.sourcePath, sourceTs: prior.sourceTs});
+        continue;
+      }
       violations.push(key + ': tracked BET/LEAN/WAIT moneyline disappeared before event start');
       diagnostics.push({ eventId: String(rec.feed.eventId), side: rec.feed.side, sport, state: 'RECONCILIATION_REQUIRED', sourcePath: prior.sourcePath, sourceTs: prior.sourceTs });
       continue;
