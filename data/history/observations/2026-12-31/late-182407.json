@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "kind": "issued-card-observations",
+  "sourceRun": "data/history/runs/2026-12-31/late-182407.json",
+  "runId": "2026-12-31T18:24:07-07:00",
+  "slot": "late",
+  "resultMethod": {
+    "lifecycle": "ISSUED -> UNRESOLVED -> VERIFIED -> COMPLETE",
+    "scoreMarkets": [
+      "ml",
+      "spread",
+      "totals"
+    ],
+    "grades": [
+      "WIN",
+      "LOSS",
+      "PUSH",
+      "VOID",
+      "HALF_WIN",
+      "HALF_LOSS"
+    ],
+    "spreadHdpSemantics": "raw hdp is the home-side handicap; away selected handicap is the opposite sign",
+    "quarterLineSemantics": "quarter lines split into two equal half-stakes on the adjacent half-goal/half-point lines",
+    "unsupportedMarkets": "remain unresolved unless exact selection verification is supplied",
+    "officialOnlyWhenStatus": "BET",
+    "issuedReportMutable": false,
+    "isolation": "historical result providers and immutable issued snapshots only; no live odds or report-production inputs"
+  },
+  "recommendations": [
+    {
+      "title": "New York Rangers Moneyline",
+      "status": "PASS",
+      "book": "Pinnacle",
+      "selectionKey": "id1500023472910128|ml|away||",
+      "commenceTime": "2027-01-01T02:00:00.000Z",
+      "issued": {
+        "priceAmerican": "+117",
+        "priceDecimal": 2.17,
+        "feedGeneratedAt": "2027-01-01T01:17:39.192Z",
+        "analysisPriceState": "verified_exact_issued_snapshot",
+        "analysisPriceReason": null,
+        "analysisPriceAmerican": 117,
+        "analysisPriceDecimal": 2.17,
+        "analysisBook": "Pinnacle",
+        "analysisBookKey": "pinnacle",
+        "analysisQuoteUpdatedAt": "2026-12-31T23:54:21.113Z",
+        "analysisSnapshotBlobSha": "84b9bc75d39c7cb0ecd0b9870eaaf2d38d8c3faf",
+        "marketKey": "ml",
+        "side": "away",
+        "selectedLine": null,
+        "analysisQuoteObservedAt": "2027-01-01T01:17:39.192Z"
+      },
+      "observation": {
+        "state": "unavailable",
+        "reason": "no_later_prestart_snapshot"
+      },
+      "completion": {
+        "state": "complete",
+        "verificationState": "verified",
+        "grade": "WIN",
+        "official": false,
+        "hypothetical": true,
+        "verifiedAt": "2027-01-01T14:20:35.670Z",
+        "eventId": "id1500023472910128",
+        "finalScore": {
+          "home": "Dallas Stars",
+          "away": "New York Rangers",
+          "homeScore": 4,
+          "awayScore": 5
+        },
+        "settlementMethod": "final_score",
+        "line": null,
+        "basis": null,
+        "settlementRuleSource": null,
+        "observedValue": null,
+        "settlementComponents": null,
+        "source": {
+          "name": "ESPN NHL historical final 2026-12-31; event 401893041",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300"
+        },
+        "firstUnresolvedAt": null,
+        "lastVerificationAttemptAt": "2027-01-01T14:20:35.670Z",
+        "verificationAttempts": 1,
+        "nextRetryTier": null
+      },
+      "bookKey": "pinnacle"
+    },
+    {
+      "title": "Dallas Stars Moneyline",
+      "status": "LEAN",
+      "book": "Pinnacle",
+      "selectionKey": "id1500023472910128|ml|home||",
+      "commenceTime": "2027-01-01T02:00:00.000Z",
+      "issued": {
+        "priceAmerican": "-129",
+        "priceDecimal": 1.775,
+        "feedGeneratedAt": "2027-01-01T01:17:39.192Z",
+        "analysisPriceState": "verified_exact_issued_snapshot",
+        "analysisPriceReason": null,
+        "analysisPriceAmerican": -129,
+        "analysisPriceDecimal": 1.775,
+        "analysisBook": "Pinnacle",
+        "analysisBookKey": "pinnacle",
+        "analysisQuoteUpdatedAt": "2026-12-31T23:54:21.113Z",
+        "analysisSnapshotBlobSha": "84b9bc75d39c7cb0ecd0b9870eaaf2d38d8c3faf",
+        "marketKey": "ml",
+        "side": "home",
+        "selectedLine": null,
+        "analysisQuoteObservedAt": "2027-01-01T01:17:39.192Z"
+      },
+      "observation": {
+        "state": "unavailable",
+        "reason": "no_later_prestart_snapshot"
+      },
+      "completion": {
+        "state": "complete",
+        "verificationState": "verified",
+        "grade": "LOSS",
+        "official": false,
+        "hypothetical": true,
+        "verifiedAt": "2027-01-01T14:20:35.670Z",
+        "eventId": "id1500023472910128",
+        "finalScore": {
+          "home": "Dallas Stars",
+          "away": "New York Rangers",
+          "homeScore": 4,
+          "awayScore": 5
+        },
+        "settlementMethod": "final_score",
+        "line": null,
+        "basis": null,
+        "settlementRuleSource": null,
+        "observedValue": null,
+        "settlementComponents": null,
+        "source": {
+          "name": "ESPN NHL historical final 2026-12-31; event 401893041",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300"
+        },
+        "firstUnresolvedAt": null,
+        "lastVerificationAttemptAt": "2027-01-01T14:20:35.670Z",
+        "verificationAttempts": 1,
+        "nextRetryTier": null
+      },
+      "bookKey": "pinnacle"
+    }
+  ],
+  "method": {
+    "identity": "exact rec.feed.selectionKey",
+    "issuedPrice": "best fresh exact quote among the books named on the issued card, resolved from the immutable snapshot whose generatedAt exactly matches source feedGeneratedAt",
+    "issuedPriceFreshness": "quoteObservedAt must be no more than 30 minutes before source feedGeneratedAt; quoteUpdatedAt preserves the provider price-change timestamp",
+    "comparisonBook": "same normalized sportsbook selected for analysisPrice at issuance",
+    "window": "comparison snapshot generated after source feedGeneratedAt and before recommendation commenceTime",
+    "snapshotSource": "data/history/odds-index.json + immutable Git blob SHA",
+    "label": "last observed pre-start price; not a verified closing line",
+    "closingLine": false,
+    "newOddsApiRequests": 0
+  }
+}
