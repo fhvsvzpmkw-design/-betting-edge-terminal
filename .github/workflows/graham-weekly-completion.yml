@@ -75,7 +75,17 @@ jobs:
           fs.writeFileSync('/tmp/graham-customer-deadline',deadline?'yes':'no');
           NODE
           if [ "$(cat /tmp/graham-customer-deadline)" = yes ]; then
-            node tools/graham-independent-readback.mjs --deployed-url https://vigwirelabs.com/data/walters/nfl/current-week-terminal.json > /tmp/graham-customer-readback.json
+            # The public terminal can trail the verified repository during deployment.
+            for attempt in 1 2 3 4; do
+              if node tools/graham-independent-readback.mjs --deployed-url https://vigwirelabs.com/data/walters/nfl/current-week-terminal.json > /tmp/graham-customer-readback.json 2> /tmp/graham-readback-error; then
+                break
+              fi
+              cat /tmp/graham-readback-error >&2
+              if [ "$attempt" = 4 ] || ! grep -Eq '^GRAHAM INDEPENDENT READBACK FAILED // DEPLOYED_(RESEARCH_TIME|GAME_(ASOF|GRAHAMFAIRHOME))_MISMATCH$' /tmp/graham-readback-error; then
+                exit 1
+              fi
+              sleep 30
+            done
             node - <<'NODE'
           const readback=require('/tmp/graham-customer-readback.json');
           if(!readback.games.some(game=>Number.isFinite(game.grahamFairHome)))throw Error('CURRENT_WEEK_HAS_NO_SUPPORTED_LINES');
