@@ -3,7 +3,7 @@
   "policyId": "graham-weekly-production-v2",
   "season": 2026,
   "activeWeek": 17,
-  "generatedAt": "2027-01-01T09:54:33.054Z",
+  "generatedAt": "2027-01-01T18:09:59.845Z",
   "state": "CURRENT_WITH_LIMITATIONS",
   "counts": {
     "historicalApplied": 7,
@@ -21,9 +21,11 @@
     "nextWeek": null,
     "activeFinals": {
       "state": "UNVERIFIED",
-      "reason": "FINAL_FACTS_NOT_RECORDED",
-      "gamesVerified": 0,
-      "gamesExpected": 16
+      "reason": "EXACT_FINAL_SLATE_REQUIRED",
+      "gamesVerified": 1,
+      "gamesExpected": 16,
+      "verifiedAt": "2027-01-01T11:06:58-07:00",
+      "path": "data/walters/nfl/2026/week-17-final-facts-20270101T1806Z.json"
     },
     "blockers": [],
     "nextAction": "PREPARE_EVIDENCE_AS_GAMES_FINISH"
@@ -6656,21 +6658,81 @@
       "gameKey": "2026-W17-BAL-CIN",
       "away": "BAL",
       "home": "CIN",
-      "state": "PREPARE",
+      "state": "RECONCILE",
       "workClass": "AVAILABLE_WORK",
-      "latestEvidence": null,
-      "checklist": {},
-      "blockers": [],
+      "latestEvidence": {
+        "path": "data/walters/nfl/2026/week-17-weekly-evidence/2027-01-01-bal-cin-gamebook.json",
+        "blobSha": "85a526b9cb4203b254a3827f6d828ed1c3ffa930",
+        "recordedAt": "2027-01-01T11:07:23-07:00"
+      },
+      "checklist": {
+        "verifiedFinalResult": {
+          "state": "COMPLETE_OFFICIAL",
+          "path": "data/walters/nfl/2026/week-17-weekly-evidence/2027-01-01-bal-cin-gamebook.json"
+        },
+        "frozenKickoffRatingsAndH4": {
+          "state": "CAPTURED_PENDING_LINEAGE_REVIEW",
+          "path": "data/walters/nfl/2026/week-17-weekly-evidence/2027-01-01-bal-cin-gamebook.json"
+        },
+        "finalInactiveReserveAndElevationInventories": {
+          "state": "PARTIAL_RESERVE_RECONCILIATION",
+          "path": "data/walters/nfl/2026/week-17-weekly-evidence/2027-01-01-bal-cin-gamebook.json"
+        },
+        "pairedParticipation": {
+          "state": "CAPTURED_PENDING_RECONCILIATION",
+          "path": "data/walters/nfl/2026/week-17-weekly-evidence/2027-01-01-bal-cin-gamebook.json"
+        },
+        "quarterbackParticipation": {
+          "state": "COMPLETE_OFFICIAL",
+          "path": "data/walters/nfl/2026/week-17-weekly-evidence/2027-01-01-bal-cin-gamebook.json"
+        },
+        "specialistParticipation": {
+          "state": "COMPLETE_OFFICIAL",
+          "path": "data/walters/nfl/2026/week-17-weekly-evidence/2027-01-01-bal-cin-gamebook.json"
+        },
+        "officialInGameInjuryReporting": {
+          "state": "CAPTURED_PENDING_DUTY_REVIEW",
+          "path": "data/walters/nfl/2026/week-17-weekly-evidence/2027-01-01-bal-cin-gamebook.json"
+        },
+        "pairedGameDayInjuryLoss": {
+          "state": "BLOCKED",
+          "path": "data/walters/nfl/2026/week-17-weekly-evidence/2027-01-01-bal-cin-gamebook.json"
+        }
+      },
+      "blockers": [
+        {
+          "team": "BAL",
+          "owner": "GRAHAM_WALTERS_90_10",
+          "code": "AVAILABLE_EVIDENCE_NOT_RECONCILED",
+          "sourceIds": [
+            "book",
+            "bal"
+          ],
+          "finding": "Martin, Peebles and Benny outside archived nine. Kone DNP. Wiggins and Rucker in-game losses require distinct intervals.",
+          "nextAction": "Reconcile reserve list and baseline roles, separate Wiggins relief from pregame DB vacancies and validate Rucker replacement."
+        },
+        {
+          "team": "CIN",
+          "owner": "GRAHAM_WALTERS_90_10",
+          "code": "AVAILABLE_EVIDENCE_NOT_RECONCILED",
+          "sourceIds": [
+            "book",
+            "bal"
+          ],
+          "finding": "Parker and Robinson outside archived nine. Cook injury separate from Hill absence. Both Stewart and Johnson inactive.",
+          "nextAction": "Reconcile reserve list, OL and DL depth, allocate Cook relief and split edge duties without reusing Mafe baseline."
+        }
+      ],
       "firstSeenAt": "2027-01-01T02:18:11.974Z",
-      "lastEvidenceAt": null,
-      "unchangedSince": "2027-01-01T02:18:11.974Z",
-      "stalled": true,
-      "fingerprint": "1a1131c9bba30029ded2586d4393dd046fc78ebe103ff89b931a8513db342afc",
+      "lastEvidenceAt": "2027-01-01T11:07:23-07:00",
+      "unchangedSince": "2027-01-01T11:07:23-07:00",
+      "stalled": false,
+      "fingerprint": "a8d05cbd1ce8a02e88a767c1903ab1e8f956b0c3173e841889aa2708db40e461",
       "followUp": null,
       "receiptBlockerSuperseded": false,
       "owner": "GRAHAM_WALTERS_90_10",
-      "nextAction": "Complete the paired final-game inventory from the official gamebook, then validate supported estimates.",
-      "escalation": "UNRESOLVED_ACROSS_RUNS: report the exact missing fact or method decision; another generic pending note is insufficient."
+      "nextAction": "Reconcile reserve list and baseline roles, separate Wiggins relief from pregame DB vacancies and validate Rucker replacement.",
+      "escalation": null
     }
   ],
   "processProblems": [
@@ -6790,6 +6852,7 @@
     "data/walters/nfl/2026/week-07-weekly-evidence/2026-11-03-tb-car-targeted-reconciliation.json": "c49e33032044cd25b0c9b75d5620165de9da3078",
     "data/walters/nfl/2026/week-07-weekly-evidence/2026-11-04-pit-no-healthy-scratch-and-stopping-rule.json": "48778808b87010f7b8d53fa20ffad52f4abfe723",
     "data/walters/nfl/2026/week-07-weekly-evidence/2026-11-04-tb-car-source-confirmed-scratches.json": "9e934d0cb97bb437fc3e05c6f7dd263a414f3147",
-    "data/walters/nfl/2026/week-07-weekly-evidence/2026-11-10-nyg-hou-newsome-role-resolution.json": "8973587abf8a62d97afcd2f195bb12005aa41012"
+    "data/walters/nfl/2026/week-07-weekly-evidence/2026-11-10-nyg-hou-newsome-role-resolution.json": "8973587abf8a62d97afcd2f195bb12005aa41012",
+    "data/walters/nfl/2026/week-17-weekly-evidence/2027-01-01-bal-cin-gamebook.json": "85a526b9cb4203b254a3827f6d828ed1c3ffa930"
   }
 }
